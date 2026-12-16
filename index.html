@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest · v4.8</title><meta name="theme-color" content="#1677d2">
+<title>CommonNest · v4.9</title><meta name="theme-color" content="#1677d2">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}header{position:static;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid #bfe3ff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(30,90,140,.12)}
@@ -408,7 +408,7 @@ const refundDone=r=>r.status==="cancelled"&&refundTotal(r)>0&&!!r.refundTransfer
 function adminRefundAmounts(r,choice){if(!r.paid)return{fee:0,deposit:0,total:0};const fee=choice==="all"?(+r.fee||0):0;const deposit=choice!=="none"&&!r.depositReturned?(+r.deposit||0):0;return{fee,deposit,total:Math.round((fee+deposit)*100)/100}}
 function openManage(cid){pendingFilter=cid||currentId||"all";tab="pendientes";render()}
 function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;applyCommunityColor(c);const z=c?zone():null;const nav=$("appTabs");
- if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.8 · Reservas de zonas comunes</div></div><span class="badge">v4.8</span>`;return}
+ if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.9 · Reservas de zonas comunes</div></div><span class="badge">v4.9</span>`;return}
  if(nav){const tabs=role==="admin"?[["calendario","Calendario"],["pendientes","Gestionar / Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]}</button>`).join("")}
  const pend=pendingCount(c.id);
@@ -1639,34 +1639,51 @@ deleteNeighbor=function(id){
  }});
 
 
-/* --- Correo automático (v4.8): invitaciones y avisos ---
+/* --- Correo automático (v4.9): invitaciones y avisos ---
    La app solo pide el envío; la clave del servicio de correo vive
    como secreto en el servidor, nunca en esta app ni en pantalla.
    Si el correo automático aún no está activado, se ofrece el
    envío manual de siempre (copiar enlace / WhatsApp). */
 let lastEmailFlush=0;
-async function callEmailFunction(body){
- // Llamada directa con el error REAL a la vista: si algo falla,
- // se enseña en pantalla qué ha pasado, sin genéricos.
- const{data:sess}=await sb.auth.getSession();
- const token=sess?.session?.access_token;
+async function emailAccessToken(forceRefresh=false){
+ let{data}=await sb.auth.getSession();
+ let session=data?.session||null;
+ const exp=session?.expires_at?session.expires_at*1000:0;
+ if(forceRefresh||!session||exp<Date.now()+60000){
+  try{
+   const r=await sb.auth.refreshSession();
+   if(r.data?.session)session=r.data.session;
+   else if(!session||exp<Date.now())session=null;
+  }catch(e){if(!session||exp<Date.now())session=null}
+ }
+ return session?.access_token||"";
+}
+async function callEmailFunction(body,retried=false){
+ // Llamada directa distinguiendo puerta (Verify JWT) de error
+ // interno de la función, con refresco de sesión y un reintento.
+ const token=await emailAccessToken(false);
  if(!token)throw new Error("Tu sesión ha caducado: sal y vuelve a entrar como administrador");
  let res;
  try{
   res=await fetch(liveUrl()+"/functions/v1/enviar-correos",{
    method:"POST",
-   headers:{"Content-Type":"application/json","apikey":APP_CONFIG.publicKey,"Authorization":"Bearer "+token},
+   headers:{"Content-Type":"application/json","apikey":APP_CONFIG.publicKey,"Authorization":"Bearer "+token,"x-client-info":"commonnest-web"},
    body:JSON.stringify(body)});
  }catch(e){throw new Error("No se pudo contactar con la función de correo (revisa tu conexión)")}
  let data=null;try{data=await res.json()}catch(e){}
- if(!res.ok||(data&&data.ok===false)){
-  const detail=(data&&data.error)||"";
-  if(res.status===404)throw new Error("La función de correo no existe con ese nombre: debe llamarse enviar-correos");
-  if(res.status===401)throw new Error("La puerta de la función ha rechazado la llamada (401). En Supabase > Edge Functions > enviar-correos > Settings, desactiva «Verify JWT» y vuelve a desplegar");
-  if(res.status===501)throw new Error("Falta la clave de Resend en los secretos (RESEND_API_KEY)");
-  throw new Error(detail||("La función de correo respondió "+res.status));
+ if(res.ok&&!(data&&data.ok===false))return data;
+ const detail=(data&&data.error)||"",code=(data&&data.code)||"";
+ if(res.status===401&&code==="auth"){
+  if(!retried){
+   const fresh=await emailAccessToken(true);
+   if(fresh&&fresh!==token)return callEmailFunction(body,true);
+  }
+  throw new Error("La función no reconoce tu sesión (401 interno, no es Verify JWT): sal y vuelve a entrar como administrador"+(detail?". Detalle: "+detail:""));
  }
- return data;
+ if(res.status===401)throw new Error("La puerta de la función ha rechazado la llamada (401 sin respuesta de la función). En Supabase > Edge Functions > enviar-correos > Settings, desactiva «Verify JWT» y vuelve a desplegar"+(detail?". Detalle: "+detail:""));
+ if(res.status===404)throw new Error("La función de correo no existe con ese nombre: debe llamarse enviar-correos"+(detail?". Detalle: "+detail:""));
+ if(res.status===501)throw new Error(detail||"Falta la clave de Resend en los secretos (RESEND_API_KEY)");
+ throw new Error(detail||("La función de correo respondió "+res.status));
 }
 async function flushEmails(){
  if(!LIVE||!liveUser)return;
