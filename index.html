@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Community Hub · v3.4</title><meta name="theme-color" content="#1677d2">
+<title>Community Hub · v3.6</title><meta name="theme-color" content="#1677d2">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}header{position:static;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid #bfe3ff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(30,90,140,.12)}
@@ -65,6 +65,77 @@ button,.btn{white-space:normal;overflow-wrap:break-word;text-align:center}
  .preview,.rulesText,p,td,th{overflow-wrap:break-word}
  .monthbar h2{font-size:19px}
 }
+
+/* ===== v3.6 · Visual HomeControl Pro + color por comunidad ===== */
+:root{--comm:#0b5fa5;--comm-light:#1683d6;--comm-dark:#073763;--comm-soft:#e0f2fe;--ink:#10243e;--grey:#526a84;--line:#c7dcee}
+body{background:radial-gradient(900px 420px at 15% -80px,rgba(22,119,200,.20),transparent 60%),linear-gradient(180deg,#d7e9f7 0%,#eef6fc 52%,#e2eef8 100%);color:var(--ink);font-size:16.5px;line-height:1.45}
+#topbar{background:transparent;box-shadow:0 10px 26px rgba(5,44,80,.28)}
+header{background:linear-gradient(118deg,var(--comm-dark) 0%,var(--comm) 58%,var(--comm-light) 130%);border-bottom:1px solid rgba(255,255,255,.28);color:#fff;padding:14px 16px 12px;box-shadow:none;backdrop-filter:none}
+.logo{color:#fff;font-size:23px;letter-spacing:-.02em}.logo span{color:#bfe3ff}
+header .muted{color:#d6ecfd;font-size:13.5px;font-weight:700}
+.badge{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.demo{background:rgba(255,244,214,.95);color:#7a5600;border-color:#f2d27c}
+.headtitle{color:#fff;font-size:20px;letter-spacing:-.01em}
+.headsub{color:#d6ecfd;font-size:13.5px}
+header .headbtn{min-height:44px;border-radius:999px;padding:9px 15px;font-size:14.5px}
+header .soft{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 4px 12px rgba(0,0,0,.16)}
+header .danger{background:linear-gradient(180deg,#ef4444,#b91c1c);border:1px solid #991b1b;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 5px 14px rgba(185,28,28,.34)}
+#appTabs{background:linear-gradient(180deg,#ffffff,#eef6fc);border-bottom:1px solid var(--line);padding:9px 12px 11px;gap:7px}
+#appTabs button{border-radius:999px;min-height:46px;font-size:14.5px}
+#appTabs .soft{background:linear-gradient(180deg,#fff,#eaf3fb);color:var(--comm-dark);border:1px solid #b9d2e8;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(7,55,99,.10)}
+#appTabs .on,.tabs .on,.subtabs .on{background:linear-gradient(180deg,var(--comm-light),var(--comm-dark));color:#fff;border:1px solid var(--comm-dark);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(7,55,99,.30)}
+main{padding:18px 16px}
+.card{background:linear-gradient(180deg,#fff 0%,#f8fbfe 100%);border:1px solid var(--line);border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 10px 28px rgba(7,55,99,.11)}
+.card .card{box-shadow:0 4px 14px rgba(7,55,99,.09)}
+h1{font-size:29px;letter-spacing:-.02em;line-height:1.15}h2{font-size:22px;letter-spacing:-.01em}h3{font-size:18px}
+.muted{color:var(--grey)}
+button,.btn{border-radius:15px;min-height:54px;padding:13px 18px;font-size:16px;background:linear-gradient(180deg,var(--comm-light),var(--comm));border:1px solid var(--comm-dark);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 0 var(--comm-dark),0 12px 20px rgba(7,55,99,.22)}
+button:active,.btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 var(--comm-dark)}
+.green{background:linear-gradient(180deg,#12b981,#047857);border:1px solid #065f46;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 5px 0 #065f46,0 12px 20px rgba(4,120,87,.24)}
+.soft{background:linear-gradient(180deg,#fff,#eaf3fb);color:var(--comm-dark);border:1px solid #b9d2e8;box-shadow:inset 0 1px 0 #fff,0 5px 0 #b9d2e8,0 10px 16px rgba(7,55,99,.10)}
+.danger{background:linear-gradient(180deg,#ef4444,#b91c1c);border:1px solid #991b1b;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 0 #991b1b}
+.amber{background:linear-gradient(180deg,#fbbf24,#d97706);color:#fff;border:1px solid #b45309;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 5px 0 #b45309}
+input,select,textarea{border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;background:linear-gradient(180deg,#fff,#f8fbfe);box-shadow:inset 0 1px 3px rgba(7,55,99,.06)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--comm-light);box-shadow:0 0 0 3px var(--comm-soft)}
+label{font-size:14.5px;color:var(--ink)}
+.link{color:var(--comm)}
+.stepbar span.on{background:var(--comm)}
+.accept{background:#f3f8fd;border-color:var(--line)}
+.breakdown,.preview{background:#f3f8fd;border-color:var(--line)}
+.checks label{background:linear-gradient(180deg,#fff,#eaf3fb);border:1.5px solid #b9d2e8;box-shadow:0 3px 0 #c7dcee}
+.day{border:1.5px solid var(--line);border-radius:13px;box-shadow:0 4px 0 #c7dcee,0 7px 14px rgba(7,55,99,.08);font-size:16px}
+.day.sel{outline:4px solid var(--comm);outline-offset:-1px}
+.day.today{box-shadow:inset 0 0 0 3px var(--comm),0 4px 0 #c7dcee}
+.day.today .dnum{color:var(--comm-dark);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+.day .half.free{background:#bbf7d0}.day .half.pending{background:#fde68a}.day .half.reserved{background:#fecaca}
+.day.free{background:#bbf7d0}.day.pending{background:#fde68a}.day.reserved{background:#fecaca}
+.dow{color:var(--grey);font-size:14px}
+.monthbar h2{color:var(--comm-dark)}
+.hourbtn{border-radius:15px}
+.hourbtn.sel{outline:4px solid var(--comm-dark)}
+.durbtn.on{background:linear-gradient(180deg,var(--comm-light),var(--comm-dark))}
+.sheet{border-radius:26px;box-shadow:0 22px 55px rgba(5,44,80,.35)}
+.toast{background:var(--comm-dark);border-radius:17px}
+.commCard{border-top:8px solid var(--cardColor,var(--comm))}
+.commDot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--cardColor,var(--comm));margin-right:8px;vertical-align:-1px;box-shadow:0 2px 6px rgba(7,55,99,.25)}
+.colorRow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
+.colorSwatch{width:52px;height:52px;min-height:52px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 4px 0 rgba(7,55,99,.25),0 8px 16px rgba(7,55,99,.18)}
+.colorSwatch.on{outline:4px solid var(--ink);outline-offset:2px}
+.help{margin:4px 0 12px}.help summary{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--comm-soft);color:var(--comm-dark);border:1px solid #b9d2e8;font-weight:900;cursor:pointer;list-style:none}
+.help summary::-webkit-details-marker{display:none}
+.help p{color:var(--grey);margin:8px 0 0}
+@media(max-width:640px){
+ main{padding:12px}.card{padding:16px;border-radius:19px;margin:13px 0}
+ header{padding:10px 10px 9px;gap:7px}.logo{font-size:20px}
+ .headtitle{font-size:17px}.headsub{font-size:12px}
+ header .headbtn{min-height:42px;padding:8px 11px;font-size:13px}
+ #appTabs{padding:7px 8px 9px;gap:5px}#appTabs button{min-height:44px;font-size:12.5px;padding:7px 2px}
+ h1{font-size:25px}h2{font-size:20px}
+ button,.btn{min-height:52px;font-size:15.5px}
+ .day{border-radius:11px}
+ .colorSwatch{width:48px;height:48px;min-height:48px}
+}
+
 @media print{#topbar,header,.tabs,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
 </style></head><body>
 <div id="topbar"><header id="appHeader"></header><nav id="appTabs" class="tabs" aria-label="Secciones"></nav></div>
@@ -78,6 +149,9 @@ const addD=(n,base=new Date())=>{const d=new Date(base);d.setDate(d.getDate()+n)
 const fmt=s=>new Date(s+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
 const money=n=>Number(n||0).toLocaleString("es-ES",{style:"currency",currency:"EUR"});
 const DAYS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const COMMUNITY_COLORS={blue:{name:"Azul",main:"#0b5fa5",light:"#1683d6",dark:"#073763",soft:"#e0f2fe"},teal:{name:"Verde azulado",main:"#0f766e",light:"#14b8a6",dark:"#134e4a",soft:"#ccfbf1"},green:{name:"Verde",main:"#15803d",light:"#22c55e",dark:"#14532d",soft:"#dcfce7"},violet:{name:"Morado",main:"#6d28d9",light:"#8b5cf6",dark:"#4c1d95",soft:"#ede9fe"},rose:{name:"Rosa",main:"#be185d",light:"#ec4899",dark:"#831843",soft:"#fce7f3"},orange:{name:"Naranja",main:"#c2410c",light:"#f97316",dark:"#7c2d12",soft:"#ffedd5"},slate:{name:"Gris azulado",main:"#475569",light:"#64748b",dark:"#1e293b",soft:"#e2e8f0"}};
+const commColor=c=>COMMUNITY_COLORS[c?.color]||COMMUNITY_COLORS.blue;
+function applyCommunityColor(c){const col=commColor(c),r=document.documentElement.style;r.setProperty("--comm",col.main);r.setProperty("--comm-light",col.light);r.setProperty("--comm-dark",col.dark);r.setProperty("--comm-soft",col.soft);const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=col.main}
 const DEFAULT_RULES="12. Sobre el uso de la sala comunitaria o gastrobar\n12.1. La reserva se hará con los mismos plazos (un mes) por correo electrónico a la administración, con una excepción, cuando se trate de una reserva para celebrar un acto con fecha fija (bautizo, comunión, etc.) en que podrá reservarse sin sujetarse al plazo general de un mes.\n12.2. El solicitante deberá ser titular o inquilino de la vivienda. Cada solicitante solo podrá reservar la sala dos veces al año.\n12.3. El propietario o inquilino que acceda a la sala, se registrará previamente en conserjería. (sustituido por el 12.1)\n12.4. Hasta las 17:00 horas, solo se podrán realizar actividades que no generen ruido, compatibles con actividades laborales.\n12.5. El solicitante deberá pagar:\n12.5.1. Una cuota de 100 € de fianza, que se devolverá, tras verificar que el salón se deja en perfecto estado.\n12.5.2. Una cuota de 50 € por el uso en exclusiva del local por parte del propietario que lo reserva, más la cuota de limpieza del local.\n12.5.3. El pago de la fianza y de la cuota de exclusividad, se realizará mediante transferencia a la cuenta bancaria de la comunidad; la devolución de la parte reembolsable, se realizará igualmente mediante transferencia a la cuenta bancaria del propietario.\n12.6. El solicitante de la sala debe garantizar que esta quede recogida y limpia tras su uso, que debe finalizar antes de la hora límite.\n12.7. Queda prohibido sacar el mobiliario del local.\n12.8. La puerta del salón deberá permanecer cerrada durante su utilización.\n12.9. La sala solo podrá ser reservada en un turno al día (o de mañana o de tarde):\n12.9.1. Horario de mañana: de 10:00 a 16:30 horas.\n12.9.2. Horario de tarde: De domingo a jueves: De 17:30 a 22:00 horas, los viernes, sábados y vísperas de festivos: De 17:30 a 24:00 horas.\n12.10. En caso de dejar la sala sucia, se contratará un servicio externo de limpieza. El coste correrá a cargo del usuario, descontándose de la fianza. En caso de que los costes excedan el monto de la fianza, se cobrará el faltante al vecino.\n12.11. No se podrá acceder a la sala en traje de baño o estando mojado.\n12.12. Está prohibido pegar o anclar cualquier material en las paredes.\n12.13. El solicitante se hará responsable de todas las acciones que pudieran realizar sus invitados.\n12.14. En caso de producirse algún desperfecto, será sufragado por el solicitante.\n12.15. Los niños deberán estar acompañados por adultos.\n12.16. En todo momento, los invitados harán caso de las instrucciones que pudieran recibir de la Junta de Gobierno.\n12.17. Los actos comunitarios tendrán preferencia, a la hora de la reserva sobre actos particulares.\n12.18. La celebración de los actos estarán limitados al recinto del local.\n12.19. Las reservas solicitadas deberán abonarse como máximo en las 48 h. siguientes a su solicitud. Pasado ese plazo, si no se ha procedido a su abono, se anulará la misma.\n12.20. En caso de querer anular la reserva, deberán informarlo con una antelación mínima de 7 días a la fecha solicitada. Pasado ese plazo, en caso de anulación, se procederá a la devolución de la fianza pero no de la parte que corresponde al alquiler.\n12.21. Se preparará un sistema que permita equilibrar el número de usos por los diferentes solicitantes, dando prioridad a los nuevos usuarios sobre los que ya hayan utilizado la sala con anterioridad.\n12.22. La sala polivalente (cine, tv, etc.) se podrá reservar, sin coste, durante periodos de 1 hora, especificando si es para una actividad privada o está abierta a toda la comunidad. La reserva para una actividad comunitaria tendrá siempre prioridad. La sala debe quedar en perfecto estado tras su uso. Se seguirán por analogía las mismas normas que para la sala comunitaria. La reserva siempre deberá hacerse por el vecino.";
 const defaultTemplates=()=>({confirmed:"Hola {{nombre}}, tu reserva de {{zona}} en {{comunidad}} para el {{fecha}} ({{turno}}) está confirmada. Cuota {{cuota}} + fianza {{fianza}} = {{total}}.",
 rejected:"Hola {{nombre}}, tu reserva de {{zona}} en {{comunidad}} para el {{fecha}} ({{turno}}) no ha podido confirmarse.",
@@ -85,7 +159,7 @@ payment:"Hola {{nombre}}, recuerda pagar {{total}} (cuota {{cuota}} + fianza {{f
 paymentRequest:"Hola {{nombre}}, tienes el visto bueno para {{zona}} en {{comunidad}} el {{fecha}} ({{turno}}). Tienes {{horas}} horas para hacer el pago de {{total}} (cuota {{cuota}} + fianza {{fianza}}) por transferencia al IBAN {{iban}}, concepto: {{concepto}}. Plazo hasta el {{plazo}}. Una vez que lo hagas se te confirmará la reserva. Si no pagas en plazo, la reserva se anulará y pasará al siguiente solicitante.",
 reminder:"Hola {{nombre}}, te recordamos tu reserva de {{zona}} en {{comunidad}} el {{fecha}} ({{turno}}).",
 waitlist:"Hola {{nombre}}, se ha liberado {{zona}} en {{comunidad}} el {{fecha}} ({{turno}}). Entra y resérvalo si te interesa."});
-function normalize(S){(S.communities||[]).forEach(c=>{c.adminEmail??="";c.confirmer??="admin";c.paymentDays??=2;c.paymentHours??=(c.paymentDays*24||48);c.paymentConcept??="Reserva zona común";c.advanceDays??=30;if(c.advanceDays===90||c.advanceDays===60)c.advanceDays=30;c.minAdvanceDays??=0;c.reminderDays??=1;c.allowedDays??=[0,1,2,3,4,5,6];c.templates={...defaultTemplates(),...(c.templates||{})};
+function normalize(S){(S.communities||[]).forEach(c=>{c.adminEmail??="";if(!COMMUNITY_COLORS[c.color])c.color="blue";c.confirmer??="admin";c.paymentDays??=2;c.paymentHours??=(c.paymentDays*24||48);c.paymentConcept??="Reserva zona común";c.renewalDate??=c.trialEnds;c.advanceDays??=30;if(c.advanceDays===90||c.advanceDays===60)c.advanceDays=30;c.minAdvanceDays??=0;c.reminderDays??=1;c.allowedDays??=[0,1,2,3,4,5,6];c.templates={...defaultTemplates(),...(c.templates||{})};
  c.allocationMode??="priority";c.cancellationDays??=7;c.oneTurnPerDay??=true;c.managementMode??=(c.confirmer==="president"?"manual":"auto");if(!["auto","manual"].includes(c.managementMode))c.managementMode="auto";c.confirmer=c.managementMode==="manual"?"president":"auto";
  if(!c.rules||c.rules.length<300)c.rules=DEFAULT_RULES;
  (c.zones||[]).forEach(z=>{z.fee??=null;z.deposit??=null;z.allowedDays??=null;z.type??="turns";z.durationMin??=90;z.openTime??="09:00";z.closeTime??="22:00";z.lightsFrom??="20:00";z.lightsFeePerHour??=0;z.weekendExtraType??="none";z.weekendExtraValue??=0;z.maxConsecutive??=2;z.maxWeekly??=0;z.allowGuests??=false;z.guestFee??=0;z.cancelHours??=2;z.advanceDays??=(z.type==="hourly"?14:null);z.marginEnabled??=(z.type!=="hourly");
@@ -140,14 +214,14 @@ function renderTpl(c,key,v={}){let t=(c.templates&&c.templates[key])||defaultTem
  return t.replace(/\{\{(\w+)\}\}/g,(m,k)=>vals[k]??m)}
 function seed(){const c1=uid(),c2=uid(),z1=uid(),z2=uid(),z3=uid();return{
 communities:[
-{id:c1,name:"Escalonia 15 (demo)",invite:"ESCALONIA-DEMO",iban:"ES00 0000 0000 0000 0000 0000",fee:50,deposit:100,priorityDays:14,annualLimit:2,advanceDays:30,rules:DEFAULT_RULES,privacy:"Usamos tu nombre, vivienda y correo solo para gestionar reservas de tu comunidad.",plan:"Pro",price:129,status:"Mes gratis",trialEnds:addD(30),allocationMode:"priority",managementMode:"auto",cancellationDays:7,zones:[{id:z1,name:"Sala común",type:"turns",turns:[{id:uid(),label:"Mañana",start:"10:00",end:"16:30"},{id:uid(),label:"Tarde",start:"17:30",end:"22:00"}]},{id:z2,name:"Pista de pádel",type:"hourly",fee:0,deposit:0,durationMin:90,openTime:"09:00",closeTime:"22:30",lightsFrom:"20:00",lightsFeePerHour:3,hourExtras:[{id:uid(),start:"20:00",end:"22:30",type:"fixed",value:3,label:"Focos",days:[0,1,2,3,4,5,6]}],durations:[60,90,120],weekendExtraType:"none",weekendExtraValue:0,turns:[]},{id:uid(),name:"Sala polivalente (cine/TV)",type:"hourly",fee:0,deposit:0,durationMin:60,openTime:"09:00",closeTime:"22:00",lightsFrom:"20:00",lightsFeePerHour:0,turns:[]}]},
-{id:c2,name:"Residencial Ejemplo (demo)",invite:"EJEMPLO-DEMO",iban:"",fee:30,deposit:60,priorityDays:7,annualLimit:4,advanceDays:30,rules:DEFAULT_RULES,privacy:"Datos solo para gestionar reservas.",plan:"Básico",price:99,status:"Mes gratis",trialEnds:addD(30),allocationMode:"limit",managementMode:"manual",cancellationDays:7,zones:[{id:z3,name:"Sala social",type:"turns",turns:[{id:uid(),label:"Día completo",start:"10:00",end:"22:00"}]}]}],
+{id:c1,color:"blue",name:"Escalonia 15 (demo)",invite:"ESCALONIA-DEMO",iban:"ES00 0000 0000 0000 0000 0000",fee:50,deposit:100,priorityDays:14,annualLimit:2,advanceDays:30,rules:DEFAULT_RULES,privacy:"Usamos tu nombre, vivienda y correo solo para gestionar reservas de tu comunidad.",plan:"Pro",price:129,status:"Mes gratis",trialEnds:addD(30),allocationMode:"priority",managementMode:"auto",cancellationDays:7,zones:[{id:z1,name:"Sala común",type:"turns",turns:[{id:uid(),label:"Mañana",start:"10:00",end:"16:30"},{id:uid(),label:"Tarde",start:"17:30",end:"22:00"}]},{id:z2,name:"Pista de pádel",type:"hourly",fee:0,deposit:0,durationMin:90,openTime:"09:00",closeTime:"22:30",lightsFrom:"20:00",lightsFeePerHour:3,hourExtras:[{id:uid(),start:"20:00",end:"22:30",type:"fixed",value:3,label:"Focos",days:[0,1,2,3,4,5,6]}],durations:[60,90,120],weekendExtraType:"none",weekendExtraValue:0,turns:[]},{id:uid(),name:"Sala polivalente (cine/TV)",type:"hourly",fee:0,deposit:0,durationMin:60,openTime:"09:00",closeTime:"22:00",lightsFrom:"20:00",lightsFeePerHour:0,turns:[]}]},
+{id:c2,color:"teal",name:"Residencial Ejemplo (demo)",invite:"EJEMPLO-DEMO",iban:"",fee:30,deposit:60,priorityDays:7,annualLimit:4,advanceDays:30,rules:DEFAULT_RULES,privacy:"Datos solo para gestionar reservas.",plan:"Básico",price:99,status:"Mes gratis",trialEnds:addD(30),allocationMode:"limit",managementMode:"manual",cancellationDays:7,zones:[{id:z3,name:"Sala social",type:"turns",turns:[{id:uid(),label:"Día completo",start:"10:00",end:"22:00"}]}]}],
 neighbors:[{id:uid(),communityId:c1,name:"Vecina Demo",home:"Portal 1 · 2º B",email:"vecina@ejemplo.es",status:"joined"}],
 reservations:[],waitlist:[],blocks:[],notices:[{id:uid(),communityId:c1,to:"admin",text:"Bienvenido a la demo. Los datos se guardan solo en este dispositivo.",read:false,createdAt:Date.now()}],
 supabase:{url:"",key:""}}}
-let S;try{S=JSON.parse(localStorage.getItem("rcpro_v3_4")||localStorage.getItem("rcpro_v3_3")||localStorage.getItem("rcpro_v3_2")||localStorage.getItem("rcpro_v3_1")||localStorage.getItem("rcpro_v3")||localStorage.getItem("rcpro_v2"))||JSON.parse(localStorage.getItem("rcpro_v1"))||seed()}catch(e){S=seed()} S=normalize(S);
+let S;try{S=JSON.parse(localStorage.getItem("rcpro_v3_6")||localStorage.getItem("rcpro_v3_5")||localStorage.getItem("rcpro_v3_4")||localStorage.getItem("rcpro_v3_3")||localStorage.getItem("rcpro_v3_2")||localStorage.getItem("rcpro_v3_1")||localStorage.getItem("rcpro_v3")||localStorage.getItem("rcpro_v2"))||JSON.parse(localStorage.getItem("rcpro_v1"))||seed()}catch(e){S=seed()} S=normalize(S);
 let role=null,currentId=null,pendingFilter="all",tab="calendario",selDate=addD(1),selZone=null,monthOff=0,accepted=false,pendingTurn=null,pendingRange=null,selStart=null,selDuration=90,extraSel={},settingsTab="normas",importPreview=null;
-const save=()=>localStorage.setItem("rcpro_v3_4",JSON.stringify(S));
+const save=()=>localStorage.setItem("rcpro_v3_6",JSON.stringify(S));
 const comm=()=>S.communities.find(c=>c.id===currentId);
 const zone=()=>{const c=comm();return c&&(c.zones.find(z=>z.id===selZone)||c.zones[0])};
 function toast(t){$("toast").innerHTML='<div class="toast">'+esc(t)+'</div>';setTimeout(()=>$("toast").innerHTML="",3600)}
@@ -211,11 +285,11 @@ function checkPayments(){return processReservations()}
 function render(){processReservations();save();updateHeader();
  if(!role)return home(); if(role==="admin"&&!currentId)return adminHome(); return communityView()}
 function home(){$("app").innerHTML=`
-<section class="card"><h1>Reservas de tu comunidad, sin correos sueltos</h1><p class="muted">Sala común, pádel, piscina y otras zonas. El administrador ve todas sus comunidades; cada vecino solo la suya.</p>
+<section class="card"><h1>Reservas de tu comunidad</h1><p class="muted">Sala, pádel, piscina y más zonas.</p>
 <div class="grid"><button class="green" onclick="enterAdmin()">Entrar como administrador</button><button onclick="enterNeighbor()">Entrar como vecino demo</button></div>
 <p><span class="badge demo">Demo local</span> <span class="muted">Pruébala sin cuentas. Estos datos no se mezclan con datos reales.</span></p></section>
 <section class="card"><h2>¿Te han invitado?</h2><label>Código de invitación de tu comunidad</label><input id="inviteCode" placeholder="Ej.: ESCALONIA-DEMO"><button onclick="joinInvite()">Entrar con invitación</button></section>
-<section class="card"><h2>Conexión Supabase</h2><p class="muted">Pega aquí la URL y la clave pública <b>anon/publishable</b> de tu proyecto cuando lo crees. Nunca pegues la clave secreta <b>service_role</b>.</p>
+<section class="card"><h2>Conexión Supabase</h2><details class="help"><summary aria-label="Ayuda">?</summary><p>Pega la URL y la clave pública <b>anon/publishable</b>. Nunca la clave secreta <b>service_role</b>.</p></details>
 <label>URL del proyecto</label><input id="sbUrl" value="${esc(S.supabase.url)}" placeholder="https://xxxx.supabase.co">
 <label>Clave pública anon</label><input id="sbKey" value="${esc(S.supabase.key)}" placeholder="eyJ...">
 <div class="row"><button class="soft" onclick="saveSupabase()">Guardar conexión</button><button class="soft" onclick="testSupabase()">Probar conexión</button></div><p id="sbResult" class="muted"></p></section>`}
@@ -227,8 +301,8 @@ async function testSupabase(){saveSupabase();const r=$("sbResult");if(!S.supabas
  try{const res=await fetch(S.supabase.url+"/auth/v1/health",{headers:{apikey:S.supabase.key}});r.textContent=res.ok?"Conexión correcta con Supabase. La demo sigue usando datos locales hasta activar datos en vivo.":"Supabase respondió "+res.status+". Revisa URL y clave pública."}catch(e){r.textContent="No se pudo conectar. Revisa la URL y tu conexión."}}
 function logout(){role=null;currentId=null;render()}
 function pendingCount(cid){return S.reservations.filter(r=>(!cid||r.communityId===cid)&&["waiting_margin","pending","standby","awaiting_payment"].includes(r.status)).length}
-function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;const z=c?zone():null;const nav=$("appTabs");
- if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Community <span>Hub</span></div><div class="muted">Community Hub v3.4 · Reservas de zonas comunes</div></div><span class="badge demo" id="modeBadge">${S.supabase.url?"SUPABASE CONFIGURADO · DEMO LOCAL":"DEMO LOCAL"}</span>`;return}
+function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;applyCommunityColor(c);const z=c?zone():null;const nav=$("appTabs");
+ if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Community <span>Hub</span></div><div class="muted">Community Hub v3.6 · Reservas de zonas comunes</div></div><span class="badge demo" id="modeBadge">${S.supabase.url?"SUPABASE CONFIGURADO · DEMO LOCAL":"DEMO LOCAL"}</span>`;return}
  if(nav){const tabs=role==="admin"?[["calendario","Calendario"],["pendientes","Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]}</button>`).join("")}
  const pend=pendingCount(c.id);
@@ -251,7 +325,7 @@ function closeRulesModal(){$("rulesModal").innerHTML=""}
 function adminHome(){const pend=S.reservations.filter(r=>["waiting_margin","pending","standby","awaiting_payment"].includes(r.status)).length;
 $("app").innerHTML=`<div class="row"><h1 class="grow">Mis comunidades</h1><button class="soft" onclick="logout()">Salir</button></div>
 <p class="muted">${pend} reserva(s) pendiente(s) en total.</p><div class="grid">
-${S.communities.map(c=>`<section class="card"><h2>${esc(c.name)}</h2><p>${c.zones.length} zona(s) · ${S.neighbors.filter(n=>n.communityId===c.id).length} vecino(s)<br><span class="pill pending">${esc(c.status)} · ${money(c.price)}/año</span></p><p class="muted">Invitación: <b>${esc(c.invite)}</b></p><button class="green" onclick="openCommunity('${c.id}')">Abrir comunidad</button></section>`).join("")}
+${S.communities.map(c=>`<section class="card commCard" style="--cardColor:${commColor(c).main}"><h2><span class="commDot"></span>${esc(c.name)}</h2><p>${c.zones.length} zona(s) · ${S.neighbors.filter(n=>n.communityId===c.id).length} vecino(s)<br><span class="pill pending">${esc(c.status)} · ${money(c.price)}/año</span></p><p class="muted">Invitación: <b>${esc(c.invite)}</b></p><button class="green" onclick="openCommunity('${c.id}')">Abrir comunidad</button></section>`).join("")}
 </div><section class="card"><h2>Alta de comunidad nueva</h2><p class="muted">Asistente paso a paso con valores tipo Escalonia, todo editable: días, turnos, precios, fianza, tiempos, normas y avisos.</p><button class="green" onclick="openWizard()">Crear comunidad paso a paso</button></section>`}
 let W=null,wStep=1;
 function openWizard(){W={name:"",adminEmail:"",managementMode:"auto",iban:"",zoneName:"Sala común",zone2:"",allowedDays:[0,1,2,3,4,5,6],mStart:"10:00",mEnd:"16:30",tStart:"17:30",tEnd:"22:00",fee:50,deposit:100,paymentHours:48,paymentConcept:"Reserva zona común",annualLimit:2,priorityDays:14,minAdvanceDays:0,advanceDays:30,reminderDays:1,allocationMode:"priority",cancellationDays:7,zoneType:"turns",rules:DEFAULT_RULES,templates:defaultTemplates()};wStep=1;renderWizard()}
@@ -297,7 +371,7 @@ function toggleHomeRules(){openRulesModal()}
 function communityView(){const c=comm();if(!c){role=null;return render()}const z=zone();selZone=z?.id;
  const tomorrow=S.reservations.filter(r=>r.communityId===c.id&&r.date===addD(c.reminderDays??1)&&r.status==="confirmed");
   $("app").innerHTML=`
- ${role==="neighbor"?`<section class="card"><h2>Normas de la comunidad</h2><p class="muted">Léelas antes de reservar: plazos, cuota y fianza, anulación y prioridad.</p>
+ ${role==="neighbor"?`<section class="card"><h2>Normas de la comunidad</h2>
  <button class="green" onclick="openRulesModal()">Ver normas de la comunidad</button>
 </section>`:""}
  ${role==="neighbor"&&tomorrow.length?`<section class="card notice"><b>Recordatorio:</b> ${esc(renderTpl(c,"reminder",{nombre:"vecino/a",zona:tomorrow[0].zoneName,fecha:tomorrow[0].date,turno:tomorrow[0].turnLabel,cuota:tomorrow[0].fee,fianza:tomorrow[0].deposit}))}</section>`:""}
@@ -315,10 +389,10 @@ function viewCalendar(){const c=comm(),z=zone();const base=new Date();base.setDa
  for(let d=1;d<=days;d++){const date=dk(new Date(y,m,d));
   if(z.type==="hourly"){const st=dayHourlyState(c,z,date);
    const label=st==="free"?"Huecos":st==="pending"?"Pendiente":st==="reserved"?"Completo":"Bloqueado";
-   cells+=`<button class="day ${st} ${date===selDate?"sel":""}" title="${esc(z.name)}: ${label}" onclick="selDate='${date}';selStart=null;render()"><span class="dnum">${d}</span></button>`}
+   cells+=`<button class="day ${st} ${date===selDate?"sel":""} ${date===dk(new Date())?"today":""}" title="${esc(z.name)}: ${label}" onclick="selDate='${date}';selStart=null;render()"><span class="dnum">${d}</span></button>`}
   else{const[am,pm]=dayHalfStates(c,z,date);
    const label=am==="free"&&pm==="free"?"Libre":(am==="free"||pm==="free")?"Huecos":(am==="pending"||pm==="pending")?"Pendiente":"Completo";
-   cells+=`<button class="day ${date===selDate?"sel":""}" title="Mañana: ${stateLabel[am]} · Tarde: ${stateLabel[pm]}" onclick="selDate='${date}';render()"><span class="half am ${am}"></span><span class="half pm ${pm}"></span><span class="dnum">${d}</span></button>`}}
+   cells+=`<button class="day ${date===selDate?"sel":""} ${date===dk(new Date())?"today":""}" title="Mañana: ${stateLabel[am]} · Tarde: ${stateLabel[pm]}" onclick="selDate='${date}';render()"><span class="half am ${am}"></span><span class="half pm ${pm}"></span><span class="dnum">${d}</span></button>`}}
  const modeTxt=z.type==="hourly"?`hasta ${z.advanceDays??14} días antes`:`máx. ${c.advanceDays} días · margen ${c.priorityDays} días · pago ${c.paymentHours??48} h`;
  const extrasTxt=z.type==="hourly"&&(z.hourExtras||[]).length?` · Extras: ${z.hourExtras.map(x=>esc(x.label)+" "+x.start+"–"+x.end+" "+(x.type==="percent"?"+"+x.value+"%":"+"+money(x.value)+"/hora")).join(", ")}`:"";
  $("view").innerHTML=`<section class="card"><label>Zona</label><select onchange="selZone=this.value;selStart=null;render()">${c.zones.map(x=>`<option value="${x.id}" ${x.id===z.id?"selected":""}>${esc(x.name)}${x.type==="hourly"?" · por horas":""}</option>`).join("")}</select>
@@ -557,14 +631,13 @@ function viewPending(){processReservations();
  const conflictIds=new Set(),proposed=new Set();
  Object.values(groups).filter(g=>g.length>1).forEach(g=>{const c=S.communities.find(x=>x.id===g[0].communityId);const sorted=sortCandidates(c,g);sorted.forEach(r=>conflictIds.add(r.id));proposed.add(sorted[0].id)});
  const semRank={red:0,yellow:1,green:2};
- list.sort((a,b)=>{const ca=S.communities.find(x=>x.id===a.communityId),cb=S.communities.find(x=>x.id===b.communityId);
-   const ia=pendingInfo(ca,a),ib=pendingInfo(cb,b);
-   return semRank[ia.sem]-semRank[ib.sem]||ia.action.localeCompare(ib.action)||a.date.localeCompare(b.date)||annualCount(ca.id,a.home,a.date.slice(0,4))-annualCount(cb.id,b.home,b.date.slice(0,4))||a.createdAt-b.createdAt});
- const waits=S.waitlist.filter(w=>pendingFilter==="all"||w.communityId===pendingFilter);
+ const expiry=r=>r.status==="awaiting_payment"&&r.paymentDeadline?r.paymentDeadline:Date.parse(pendingInfo(S.communities.find(x=>x.id===r.communityId),r).action+"T12:00");
+ list.sort((a,b)=>a.date.localeCompare(b.date)||expiry(a)-expiry(b)||semRank[pendingInfo(S.communities.find(x=>x.id===a.communityId),a).sem]-semRank[pendingInfo(S.communities.find(x=>x.id===b.communityId),b).sem]||a.createdAt-b.createdAt);
+ const waits=S.waitlist.filter(w=>pendingFilter==="all"||w.communityId===pendingFilter).sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt);
  const counts={red:0,yellow:0,green:0};list.forEach(r=>counts[pendingInfo(S.communities.find(x=>x.id===r.communityId),r).sem]++);
  $("view").innerHTML=`<section class="card"><h2>Pendientes del administrador</h2>
  <p><span class="sem red"></span>Decide hoy / pago caducando: <b>${counts.red}</b> · <span class="sem yellow"></span>Pendiente / en espera: <b>${counts.yellow}</b> · <span class="sem green"></span>Confirmado / en orden: <b>${counts.green}</b></p>
- <p class="muted">Ordenados por fecha y prioridad: primero lo que hay que decidir hoy. Cada tarjeta te dice cuándo se pidió, cuándo hay que confirmarla y cuándo caduca el pago, sin que tengas que mirar las normas.</p>
+ <p class="muted">Ordenados por fecha, de más cercana a más lejana; a igual fecha, primero lo que caduca antes. Cada tarjeta te dice cuándo se pidió, cuándo hay que confirmarla y cuándo caduca el pago, sin que tengas que mirar las normas.</p>
  <label>Comunidad</label><select id="pendingFilterSel" onchange="pendingFilter=this.value;render()"><option value="all" ${pendingFilter==="all"?"selected":""}>Todas mis comunidades</option>${S.communities.map(c=>`<option value="${c.id}" ${pendingFilter===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
  ${cur?`<div class="grid"><div><label>Margen de ${esc(cur.name)} (días)</label><input id="marginDays" type="number" value="${cur.priorityDays??14}"></div><div><label>&nbsp;</label><button class="soft" onclick="saveMargin()">Guardar margen</button></div></div>`:""}
  ${list.length?list.map(r=>pendingCard(r,conflictIds.has(r.id),proposed.has(r.id))).join(""):'<p class="muted">No hay nada pendiente. Todo al día.</p>'}
@@ -668,11 +741,13 @@ function viewMoney(){const c=comm();const list=S.reservations.filter(r=>r.commun
  const fees=list.filter(r=>r.status==="confirmed").reduce((a,r)=>a+ +r.fee,0),deps=list.filter(r=>!r.depositReturned).reduce((a,r)=>a+ +r.deposit,0);
  $("view").innerHTML=`<section class="card"><h2>Dinero</h2><p>Cuotas confirmadas: <b>${money(fees)}</b><br>Fianzas pendientes de devolver: <b>${money(deps)}</b><br>IBAN: <b>${esc(c.iban||"sin configurar")}</b></p>
  <div class="row noprint"><button onclick="exportCSV()">Exportar Excel (CSV)</button><button class="soft" onclick="window.print()">Imprimir / PDF</button></div></section>
- <section class="card"><h2>Suscripción de la comunidad</h2><p>Plan <b>${esc(c.plan)}</b> · ${money(c.price)}/año · Estado <b>${esc(c.status)}</b> · Mes gratis hasta ${fmt(c.trialEnds)}</p>
- <label>Estado</label><select id="subStatus">${["Mes gratis","Activa","Pausada","Cancelada"].map(s=>`<option ${s===c.status?"selected":""}>${s}</option>`).join("")}</select>
- <button class="soft" onclick="saveSub()">Guardar estado</button><p class="muted">Stripe se conecta en fase 2; de momento el estado se controla aquí.</p></section>
+ <section class="card"><h2>Suscripción a Community Hub</h2><p class="muted">Administración: lo que paga esta comunidad por usar la aplicación. No es un precio de reserva; los precios de la sala y las pistas están en Ajustes &gt; Precios.</p><p>Plan <b>${esc(c.plan)}</b> · ${money(c.price)}/año · Estado <b>${esc(c.status)}</b><br>Mes gratis hasta <b>${fmt(c.trialEnds)}</b> · Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p>
+ <div class="grid"><div><label>Estado</label><select id="subStatus">${["Mes gratis","Activa","Pausada","Cancelada"].map(s=>`<option ${s===c.status?"selected":""}>${s}</option>`).join("")}</select></div>
+ <div><label>Precio suscripción (€/año)</label><input id="subPrice" type="number" value="${c.price}"></div>
+ <div><label>Fecha de renovación</label><input id="subRenewal" type="date" value="${c.renewalDate||c.trialEnds||""}"></div></div>
+ <button class="soft" onclick="saveSub()">Guardar suscripción</button><p class="muted">Stripe se conecta en fase 2; de momento el estado se controla aquí.</p></section>
  <section class="card"><h2>Reservas</h2>${list.length?list.map(r=>resCard(r)).join(""):'<p class="muted">Sin reservas.</p>'}</section>`}
-function saveSub(){comm().status=$("subStatus").value;render();toast("Suscripción actualizada")}
+function saveSub(){const c=comm();c.status=$("subStatus").value;c.price=+$("subPrice").value||0;c.renewalDate=$("subRenewal").value||c.trialEnds;render();toast("Suscripción actualizada")}
 function exportCSV(){const c=comm();const rows=[["Comunidad","Zona","Fecha","Turno","Vecino","Vivienda","Estado","Cuota","Fianza","Fianza devuelta"]];
  S.reservations.filter(r=>r.communityId===c.id).forEach(r=>rows.push([c.name,r.zoneName,r.date,r.turnLabel,r.name,r.home,{waiting_margin:"En espera de margen",pending:"Pendiente",standby:"En espera",awaiting_payment:"Visto bueno pendiente de pago",confirmed:"Confirmada",cancelled:"Anulada",rejected:"Rechazada"}[r.status]||r.status,r.fee,r.deposit,r.depositReturned?"Sí":"No"]));
  const csv="\ufeff"+rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(";")).join("\n");
@@ -687,14 +762,14 @@ function viewSettings(){const c=comm();
  <label>¿Cómo se adjudican las reservas?</label><select id="sAlloc">
  <option value="priority" ${c.allocationMode==="priority"?"selected":""}>Prioridad, sin máximo: si varios quieren el mismo turno dentro del plazo, gana quien menos haya reservado ese año</option>
  <option value="limit" ${c.allocationMode==="limit"?"selected":""}>Límite: máximo de reservas al año por vivienda</option></select>
- <p class="muted">En modo prioridad nadie queda bloqueado por haber reservado mucho: si nadie más quiere ese día, puede reservar 3, 4 o 5 veces. Solo si hay varias solicitudes para el mismo turno dentro del plazo se adjudica a quien menos reservas lleve ese año.</p>
+ <details class="help"><summary aria-label="Ayuda">?</summary><p>En prioridad no hay máximo: si nadie más quiere ese día, puede reservar 3, 4 o 5 veces. Si hay varias solicitudes para el mismo turno, gana quien menos lleve ese año.</p></details>
  <div class="grid"><div><label>Margen de confirmación / prioridad (días)</label><input id="sPriority" type="number" value="${c.priorityDays}"></div>
  <div><label>Máximo al año por vivienda (modo límite)</label><input id="sLimit" type="number" value="${c.annualLimit}"></div>
  <div><label>Antelación mínima (días)</label><input id="sMinAdv" type="number" value="${c.minAdvanceDays}"></div>
  <div><label>Antelación máxima (días, salvo acto con fecha fija)</label><input id="sAdvance" type="number" value="${c.advanceDays}"></div>
  <div><label>Recordatorio (días antes)</label><input id="sReminder" type="number" value="${c.reminderDays}"></div>
  <div><label>Anulación: días de antelación para recuperar la cuota</label><input id="sCancelDays" type="number" value="${c.cancellationDays}"></div>
- <div><label>Modo de gestión</label><select id="sManagement"><option value="auto" ${c.managementMode==="auto"?"selected":""}>Autogestionada: la app adjudica sola al entrar en el margen</option><option value="manual" ${c.managementMode==="manual"?"selected":""}>Confirmación manual: una persona confirma cada solicitud</option></select></div></div><p class="muted">Autogestionada: al entrar en el margen se adjudica sola, visto bueno, pago en plazo y anulación automática si no se paga. Las pistas gratuitas se confirman al instante. Manual: cada solicitud espera confirmación de una persona; la app propone el orden por prioridad. Al cambiar el modo, las solicitudes en curso siguen con el modo nuevo.</p>
+ <div><label>Modo de gestión</label><select id="sManagement"><option value="auto" ${c.managementMode==="auto"?"selected":""}>Autogestionada: la app adjudica sola al entrar en el margen</option><option value="manual" ${c.managementMode==="manual"?"selected":""}>Confirmación manual: una persona confirma cada solicitud</option></select></div></div><details class="help"><summary aria-label="Ayuda">?</summary><p>Autogestionada: la app adjudica, da el visto bueno y anula si no se paga. Manual: confirma una persona. Al cambiar el modo, las solicitudes en curso siguen con el nuevo.</p></details>
  <p class="muted">Anulación: avisando con esos días o más se devuelve cuota y fianza. Con menos antelación se devuelve la fianza, pero no la cuota. Revocar una solicitud aún pendiente siempre es gratis.</p>
  <label>Un turno al día por vivienda en salas</label><select id="sOneTurn"><option value="1" ${c.oneTurnPerDay?"selected":""}>Sí, solo mañana o tarde</option><option value="0" ${!c.oneTurnPerDay?"selected":""}>No, puede reservar los dos turnos</option></select>
  <label>Días reservables en la comunidad</label>${dayChecks("sDay",c.allowedDays)}
@@ -704,15 +779,14 @@ function viewSettings(){const c=comm();
  else if(settingsTab==="precios")body=`<section class="card"><h2>Precios y fianzas</h2>
  <div class="grid"><div><label>Precio / cuota por reserva (€)</label><input id="sFee" type="number" value="${c.fee}"></div>
  <div><label>Fianza (€)</label><input id="sDeposit" type="number" value="${c.deposit}"></div>
- <div><label>Plazo de pago tras el visto bueno (horas)</label><input id="sPayment" type="number" value="${c.paymentHours??48}"></div>
- <div><label>Precio suscripción Community Hub (€/año)</label><input id="sPrice" type="number" value="${c.price}"></div></div>
+ <div><label>Plazo de pago tras el visto bueno (horas)</label><input id="sPayment" type="number" value="${c.paymentHours??48}"></div></div>
  <label>IBAN de cobro y fianza</label><input id="sIban" value="${esc(c.iban)}"><label>Concepto de la transferencia</label><input id="sConcept" value="${esc(c.paymentConcept||"Reserva zona común")}">
- <p class="muted">Cada zona puede tener su propio precio, fianza, extra de fin de semana y extras por hora en la pestaña Zonas. Una pista puede ser gratuita: precio 0 y sin fianza, y cobrar solo el extra de focos en las horas marcadas.</p>
+ <details class="help"><summary aria-label="Ayuda">?</summary><p>Cada zona puede tener precio, fianza y extras propios en Zonas. Una pista puede ser gratis y cobrar solo focos.</p></details>
  <button class="green" onclick="saveSettings()">Guardar precios</button></section>`;
  else if(settingsTab==="avisos")body=`<section class="card"><h2>Avisos customizables</h2><p class="muted">Variables: {{nombre}} {{comunidad}} {{zona}} {{fecha}} {{turno}} {{cuota}} {{fianza}} {{total}} {{iban}} {{concepto}} {{horas}} {{plazo}}. La vista previa se actualiza al escribir.</p>
  ${tplField(c,"paymentRequest","Solicitud de pago tras el visto bueno (48h, editable antes de enviar)")}${tplField(c,"confirmed","Confirmación")}${tplField(c,"rejected","Rechazo")}${tplField(c,"payment","Recordatorio de pago")}${tplField(c,"reminder","Recordatorio previo")}${tplField(c,"waitlist","Lista de espera")}
  <button class="green" onclick="saveSettings()">Guardar avisos</button></section>`;
- else if(settingsTab==="zonas")body=`<section class="card"><h2>Zonas</h2><p class="muted">Sala por turnos largos con cuota y fianza, o pista por horas: puede ser gratuita y cobrar solo extras en ciertas horas, por ejemplo focos por la noche. Precio o fianza en blanco = usa el de la comunidad.</p>
+ else if(settingsTab==="zonas")body=`<section class="card"><h2>Zonas</h2><details class="help"><summary aria-label="Ayuda">?</summary><p>Sala por turnos o pista por horas. Precio o fianza en blanco = el de la comunidad.</p></details>
  ${c.zones.map(z=>zoneSettingsCard(c,z)).join("")}
  <label>Nueva zona</label><input id="newZone" placeholder="Pista de pádel, piscina, sala…">
  <label>Tipo</label><select id="newZoneType"><option value="turns">Sala por turnos largos</option><option value="hourly">Pista por horas</option></select>
@@ -721,6 +795,8 @@ function viewSettings(){const c=comm();
  <label>Motivo</label><input id="blockReason" placeholder="Mantenimiento, acto de la comunidad…"><button class="amber" onclick="blockDay()">Bloquear día en la zona elegida</button></section>`;
  else body=`<section class="card"><h2>Comunidad</h2>
  <label>Nombre de la comunidad</label><input id="sName" value="${esc(c.name)}">
+ <label>Color de esta comunidad</label><div class="colorRow">${Object.entries(COMMUNITY_COLORS).map(([k,col])=>`<button type="button" class="colorSwatch ${c.color===k?"on":""}" style="background:linear-gradient(180deg,${col.light},${col.dark})" title="${col.name}" aria-label="Color ${col.name}" onclick="setCommunityColor('${k}')"></button>`).join("")}</div>
+ <p class="muted">Ahora: <b>${commColor(c).name}</b>. Tiñe la cabecera y las pestañas.</p>
  <label>Correo del administrador</label><input id="sAdminEmail" value="${esc(c.adminEmail||"")}">
  <p>Código de invitación: <b>${esc(c.invite)}</b></p>
  <button class="green" onclick="saveSettings()">Guardar comunidad</button></section>`;
@@ -758,6 +834,7 @@ ${z.type==="hourly"?`<h3>Pista por horas (sin turnos)</h3><div class="grid">
  <button class="danger" onclick="deleteTurn('${z.id}','${t.id}')">Eliminar turno ${esc(t.label)}</button>`).join("")}`}
  <label>Días propios de esta zona</label>${dayChecks("zDay_"+z.id,z.allowedDays||[])}
  <div class="row" style="margin-top:12px"><button class="green" onclick="saveZone('${z.id}')">Guardar zona</button>${z.type==="turns"?`<button class="soft" onclick="addTurn('${z.id}')">Añadir turno</button>`:""}<button class="danger" onclick="deleteZone('${z.id}')">Eliminar zona</button></div></div>`}
+function setCommunityColor(k){const c=comm();if(!c||!COMMUNITY_COLORS[k])return;c.color=k;render();toast("Color de la comunidad: "+COMMUNITY_COLORS[k].name)}
 function saveSettings(){const c=comm();const v=id=>$(id)?$(id).value:null;
  if(v("sName")!==null)c.name=v("sName").trim()||c.name;if(v("sAdminEmail")!==null)c.adminEmail=v("sAdminEmail").trim();
  if(v("sManagement")!==null){c.managementMode=v("sManagement");c.confirmer=c.managementMode==="manual"?"president":"auto"}if(v("sAlloc")!==null)c.allocationMode=v("sAlloc");
@@ -765,7 +842,7 @@ function saveSettings(){const c=comm();const v=id=>$(id)?$(id).value:null;
  if(v("sPayment")!==null){c.paymentHours=+v("sPayment")||48;c.paymentDays=Math.ceil(c.paymentHours/24)}if(v("sConcept")!==null)c.paymentConcept=v("sConcept").trim()||"Reserva zona común";if(v("sReminder")!==null)c.reminderDays=+v("sReminder")||0;
  if(v("sPriority")!==null)c.priorityDays=+v("sPriority")||0;if(v("sLimit")!==null)c.annualLimit=+v("sLimit")||0;
  if(v("sMinAdv")!==null)c.minAdvanceDays=+v("sMinAdv")||0;if(v("sAdvance")!==null)c.advanceDays=+v("sAdvance")||30;
- if(v("sPrice")!==null)c.price=+v("sPrice")||0;if(v("sCancelDays")!==null)c.cancellationDays=+v("sCancelDays")||0;if(v("sOneTurn")!==null)c.oneTurnPerDay=v("sOneTurn")==="1";
+ if(v("sCancelDays")!==null)c.cancellationDays=+v("sCancelDays")||0;if(v("sOneTurn")!==null)c.oneTurnPerDay=v("sOneTurn")==="1";
  if(document.querySelector(".sDay"))c.allowedDays=readDays("sDay");
  if(v("sIban")!==null)c.iban=v("sIban").trim();if(v("sRules")!==null)c.rules=v("sRules");if(v("sPrivacy")!==null)c.privacy=v("sPrivacy");
  ["paymentRequest","confirmed","rejected","payment","reminder","waitlist"].forEach(k=>{const el=$("tpl_"+k);if(el)c.templates[k]=el.value});
