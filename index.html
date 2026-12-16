@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest · v4.7</title><meta name="theme-color" content="#1677d2">
+<title>CommonNest · v4.8</title><meta name="theme-color" content="#1677d2">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}header{position:static;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid #bfe3ff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(30,90,140,.12)}
@@ -137,7 +137,7 @@ label{font-size:14.5px;color:var(--ink)}
 }
 
 
-/* ===== v4.7 · Interfaz compacta (heredada de v4.5): botones proporcionados, menos scroll ===== */
+/* ===== v4.8 · Interfaz compacta (heredada de v4.5): botones proporcionados, menos scroll ===== */
 body{font-size:15px;line-height:1.38;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 main{max-width:920px;padding:10px 12px}
 .card{border-radius:16px;padding:13px 14px;margin:10px 0;box-shadow:0 6px 18px rgba(7,55,99,.10)}
@@ -201,10 +201,11 @@ th,td{padding:6px}
  .colorSwatch{width:38px;height:38px;min-height:38px}
 }
 
+.proofBox{margin-top:9px;padding:9px 11px;border:1.5px solid #c7dcee;border-radius:12px;background:#f3f8fd}.proofBox p{margin:3px 0}
 @media print{#topbar,header,.tabs,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
 </style></head><body>
 <div id="topbar"><header id="appHeader"></header><nav id="appTabs" class="tabs" aria-label="Secciones"></nav></div>
-<main id="app"></main><div id="modal"></div><div id="rulesModal"></div><div id="toast"></div>
+<main id="app"></main><input id="proofFile" type="file" hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif" onchange="proofFileChosen(this)"><div id="modal"></div><div id="rulesModal"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
@@ -249,7 +250,7 @@ function normalize(S){S.communities??=[];S.neighbors??=[];S.reservations??=[];S.
   z.durations=cleanDurations(z.durations);
   if(!Array.isArray(z.hourExtras)){z.hourExtras=(+z.lightsFeePerHour||0)>0?[{id:uid(),start:z.lightsFrom||"20:00",end:z.closeTime||"22:00",type:"fixed",value:+z.lightsFeePerHour,label:"Focos",days:[0,1,2,3,4,5,6]}]:[]}
   z.hourExtras.forEach(x=>{x.id??=uid();x.type??="fixed";x.value=+x.value||0;x.label??="Extra";x.days=Array.isArray(x.days)&&x.days.length?x.days:[0,1,2,3,4,5,6]})})});
- (S.neighbors||[]).forEach(n=>{n.status??="invited";n.mobile??="";n.inviteToken??=uid()+uid()});(S.reservations||[]).forEach(r=>{r.refundFee??=0;r.refundDeposit??=0;r.refundTransferredAt??=null;if(r.status==="cancelled"&&r.depositReturned)r.refundDeposit=0});(S.communities||[]).forEach(c=>delete c.invite);return S}
+ (S.neighbors||[]).forEach(n=>{n.status??="invited";n.mobile??="";n.inviteToken??=uid()+uid()});(S.reservations||[]).forEach(r=>{r.paymentProof??=null;if(r.paymentProof&&!["uploaded","accepted","rejected"].includes(r.paymentProof.status))r.paymentProof=null;r.refundFee??=0;r.refundDeposit??=0;r.refundTransferredAt??=null;if(r.status==="cancelled"&&r.depositReturned)r.refundDeposit=0});(S.communities||[]).forEach(c=>delete c.invite);return S}
 const toMin=t=>{const[a,b]=String(t||"0:0").split(":").map(Number);return a*60+(b||0)};
 const toTime=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 function zoneTurns(z){return z.type==="hourly"?[]:(z.turns||[])}
@@ -407,7 +408,7 @@ const refundDone=r=>r.status==="cancelled"&&refundTotal(r)>0&&!!r.refundTransfer
 function adminRefundAmounts(r,choice){if(!r.paid)return{fee:0,deposit:0,total:0};const fee=choice==="all"?(+r.fee||0):0;const deposit=choice!=="none"&&!r.depositReturned?(+r.deposit||0):0;return{fee,deposit,total:Math.round((fee+deposit)*100)/100}}
 function openManage(cid){pendingFilter=cid||currentId||"all";tab="pendientes";render()}
 function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;applyCommunityColor(c);const z=c?zone():null;const nav=$("appTabs");
- if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.7 · Reservas de zonas comunes</div></div><span class="badge">v4.7</span>`;return}
+ if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.8 · Reservas de zonas comunes</div></div><span class="badge">v4.8</span>`;return}
  if(nav){const tabs=role==="admin"?[["calendario","Calendario"],["pendientes","Gestionar / Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]}</button>`).join("")}
  const pend=pendingCount(c.id);
@@ -685,7 +686,7 @@ function viewMine(){const c=comm();const me=currentNeighbor();const list=S.reser
  const yr=String(new Date().getFullYear());const homes=[...new Set(list.map(r=>r.home))];
  const counter=homes.map(h=>`<p>${esc(h)}: <b>${annualCount(c.id,h,yr)}</b> reserva(s) en ${yr}${c.allocationMode==="limit"?` de ${c.annualLimit}`:" · modo prioridad, sin máximo"}</p>`).join("");
  $("view").innerHTML=`<section class="card"><h2>Mis reservas</h2>${counter}${list.length?list.map(r=>resCard(r,true)).join(""):'<p class="muted">Todavía no tienes reservas.</p>'}</section>`}
-function resCard(r,mine=false,showAdminActions=true){const c=S.communities.find(x=>x.id===r.communityId);
+function resCard(r,mine=false,showAdminActions=true,proofMode=null){const c=S.communities.find(x=>x.id===r.communityId);
  const st=r.status==="confirmed"?"confirmed":r.status==="awaiting_payment"?((r.paymentDeadline||0)-Date.now()<24*3600000?"reserved":"pending"):["waiting_margin","pending","standby"].includes(r.status)?"pending":"blocked";
  const label={confirmed:"Confirmada",awaiting_payment:"Visto bueno · pendiente de pago",waiting_margin:"En espera de margen",pending:"Pendiente",standby:"En espera (adjudicada a otra vivienda)",cancelled:"Anulada",rejected:"Rechazada"}[r.status]||r.status;
  const extra=r.status==="waiting_margin"&&c?`<br><b>Se confirmará al entrar en los ${c.priorityDays??14} días antes de la fecha.</b> Todavía no tienes que pagar nada.`
@@ -694,12 +695,14 @@ function resCard(r,mine=false,showAdminActions=true){const c=S.communities.find(
   :r.status==="cancelled"&&r.cancelReason?`<br>${esc(r.cancelReason)}`:"";
  return `<div class="card ${r.status==="confirmed"?"confirmedCard":""}"><b>${esc(r.zoneName||"Zona")}</b> · ${fmt(r.date)} · ${esc(r.turnLabel)} <span class="pill ${st}">${label}</span>
  <br><span class="muted">${esc(r.name)} · ${esc(r.home)}${r.reason?" · "+esc(r.reason):""}${r.eventType==="fixed"?" · ★ Acto con fecha fija":r.eventType==="community"?" · Acto comunitario (preferencia)":""}${r.status==="confirmed"&&(r.fee+r.deposit)>0?(r.paid?" · Pagado ✓":" · Pendiente de pago"):""} · ${r.priceDetail?esc(priceText(r.priceDetail)):`Cuota ${money(r.fee)} · Fianza ${money(r.deposit)}`} ${r.depositReturned?"(fianza devuelta)":""}${refundPending(r)?` · <b>Devolución pendiente: cuota ${money(r.refundFee)} y fianza ${money(r.refundDeposit)} · Total ${money(refundTotal(r))}</b>`:refundDone(r)?` · Devolución hecha el ${new Date(r.refundTransferredAt).toLocaleDateString("es-ES")}: cuota ${money(r.refundFee)} y fianza ${money(r.refundDeposit)} · Total ${money(refundTotal(r))}`:""}</span>${extra}
+ ${proofBlock(r,proofMode===null?(mine||showAdminActions):proofMode)}
  <div class="row" style="margin-top:10px">${mine&&["pending","waiting_margin","standby"].includes(r.status)?`<button class="danger" onclick="revokeReservation('${r.id}')">Revocar solicitud</button>`:""}${mine&&["confirmed","awaiting_payment"].includes(r.status)?`<button class="danger" onclick="cancelReservation('${r.id}')">Anular reserva</button>`:""}
  ${role==="admin"&&showAdminActions?adminResActions(r):""}</div></div>`}
 function adminResActions(r){const c=S.communities.find(x=>x.id===r.communityId);
  return `${["waiting_margin","pending","standby"].includes(r.status)?`<button class="green" onclick="decide('${r.id}','confirmed')">Visto bueno ${c?.paymentHours??48}h</button><button class="danger" onclick="decide('${r.id}','rejected')">No autorizar</button>`:""}
  ${ACTIVE.includes(r.status)?`<button class="danger" onclick="openAdminCancel('${r.id}')">Cancelar reserva</button>`:""}
- ${(r.fee+r.deposit)>0&&["awaiting_payment","confirmed"].includes(r.status)?`<button class="soft" onclick="togglePaid('${r.id}')">${r.paid?"Pagado ✓":"Confirmar pago"}</button>`:""}
+ ${(r.fee+r.deposit)>0&&["awaiting_payment","confirmed"].includes(r.status)?`<button class="soft" onclick="togglePaid('${r.id}')">${r.paid?"Desmarcar pago":"Confirmar pago"}</button>`:""}
+ ${r.paymentProof?.status==="uploaded"&&r.status==="awaiting_payment"&&!r.paid?`<button class="danger" onclick="rejectPaymentProof('${r.id}')">No válido, pedir otro</button>`:""}
  ${(+r.deposit||0)>0&&r.paid&&ACTIVE.includes(r.status)?`<button class="soft" onclick="toggleDeposit('${r.id}')">${r.depositReturned?"Fianza devuelta ✓":"Marcar fianza devuelta"}</button>`:""}
  ${r.email&&r.status==="awaiting_payment"&&!r.paid?`<a class="btn soft" href="mailto:${esc(r.email)}?subject=${encodeURIComponent("Solicitud de pago ("+(c?.paymentHours??48)+"h) - "+(c?.paymentConcept||"Reserva")+" "+fmt(r.date))}&body=${encodeURIComponent(c?renderTpl(c,"paymentRequest",tplVars(r)):"")}">Correo solicitud de pago ${c?.paymentHours??48}h</a>`:""}`}
 function decide(id,status){const r=S.reservations.find(x=>x.id===id),c=S.communities.find(x=>x.id===r.communityId);
@@ -707,8 +710,8 @@ function decide(id,status){const r=S.reservations.find(x=>x.id===id),c=S.communi
   giveApproval(r);render();toast(r.status==="confirmed"?"Reserva confirmada":"Visto bueno dado: pago en "+(c.paymentHours??48)+" horas");return}
  r.status="rejected";notice(r.communityId,r.home,renderTpl(c,"rejected",tplVars(r)));promoteNext(r);render();toast("No autorizado")}
 function togglePaid(id){const r=S.reservations.find(x=>x.id===id),c=S.communities.find(x=>x.id===r.communityId);r.paid=!r.paid;
- if(r.paid&&r.status==="awaiting_payment"){r.status="confirmed";r.paymentDeadline=null;notice(r.communityId,r.home,renderTpl(c,"confirmed",tplVars(r)))}
- else if(!r.paid&&r.status==="confirmed"&&(+r.fee||0)+(+r.deposit||0)>0){r.status="awaiting_payment";r.paymentDeadline=Date.now()+(c.paymentHours??48)*3600000}
+ if(r.paid&&r.status==="awaiting_payment"){r.status="confirmed";r.paymentDeadline=null;if(r.paymentProof){r.paymentProof.status="accepted";r.paymentProof.reviewNote="";r.paymentProof.reviewedAt=Date.now()}notice(r.communityId,r.home,renderTpl(c,"confirmed",tplVars(r)))}
+ else if(!r.paid&&r.status==="confirmed"&&(+r.fee||0)+(+r.deposit||0)>0){r.status="awaiting_payment";r.paymentDeadline=Date.now()+(c.paymentHours??48)*3600000;if(r.paymentProof&&r.paymentProof.status==="accepted"){r.paymentProof.status="uploaded";r.paymentProof.reviewedAt=null}}
  render();toast(r.paid?"Pago confirmado: reserva confirmada":"Pago desmarcado")}
 function toggleDeposit(id){const r=S.reservations.find(x=>x.id===id);r.depositReturned=!r.depositReturned;render()}
 function markRefundTransferred(id,done=true){const r=S.reservations.find(x=>x.id===id);if(!r||refundTotal(r)<=0)return;
@@ -717,6 +720,190 @@ function markRefundTransferred(id,done=true){const r=S.reservations.find(x=>x.id
  if((+r.refundDeposit||0)>0)r.depositReturned=!!done;
  if(done&&r.eventType!=="community")notice(r.communityId,r.home,"Devolución realizada de tu reserva de "+r.zoneName+" el "+fmt(r.date)+": cuota "+money(r.refundFee)+" y fianza "+money(r.refundDeposit)+" (total "+money(refundTotal(r))+").");
  render();toast(done?"Transferencia de devolución marcada como hecha":"Devolución vuelta a pendientes")}
+/* --- Justificante de pago (v4.8) ---
+   Foto/PDF privado adjunto a la reserva. Subirlo NO confirma el
+   pago: lo revisa el administrador y confirma o lo marca no válido.
+   En vivo vive en Supabase Storage privado con URL firmada temporal;
+   en datos de este dispositivo se guarda una copia pequeña local. */
+const PROOF_BUCKET="payment-proofs";
+const PROOF_MAX_BYTES=10*1024*1024;
+const PROOF_LOCAL_MAX_BYTES=2500000;
+const PROOF_TYPES={pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",heic:"image/heic",heif:"image/heif"};
+let pendingProofReservationId=null,paymentProofsAvailable=true;
+const proofAmount=r=>(+r.fee||0)+(+r.deposit||0);
+const proofStatusLabel=p=>!p?"Sin justificante":p.status==="accepted"?"Justificante aceptado ✓":p.status==="rejected"?"Justificante no válido":"Justificante subido · pendiente de revisar";
+const proofSize=n=>{n=+n||0;return n>=1048576?(n/1048576).toLocaleString("es-ES",{maximumFractionDigits:1})+" MB":Math.max(1,Math.round(n/1024))+" KB"};
+function validatePaymentProofFile(file){
+ if(!file)throw new Error("Elige una foto o un PDF del justificante");
+ if(!file.size)throw new Error("Ese archivo está vacío");
+ if(file.size>PROOF_MAX_BYTES)throw new Error("El justificante supera 10 MB. Haz una foto más ligera o un PDF más pequeño");
+ const ext=String(file.name||"").split(".").pop().toLowerCase();
+ const mime=PROOF_TYPES[ext];
+ if(!mime)throw new Error("Solo se admite foto JPG, PNG, WEBP, HEIC/HEIF o PDF");
+ const given=String(file.type||"").toLowerCase();
+ if(given&&given!=="application/octet-stream"&&given!==mime&&!(ext==="jpg"&&given==="image/jpg"))
+  throw new Error("El tipo de archivo no coincide con su extensión. Sube la foto o el PDF original");
+ return{ext,mime};
+}
+function canUploadProof(r){
+ if(!r||proofAmount(r)<=0)return false;
+ if(role==="admin")return["awaiting_payment","confirmed"].includes(r.status);
+ return role==="neighbor"&&r.status==="awaiting_payment"&&!r.paid;
+}
+function canDeleteProof(r){
+ if(!r||!r.paymentProof)return false;
+ if(role==="admin")return true;
+ return role==="neighbor"&&r.status==="awaiting_payment"&&!r.paid&&r.paymentProof.status!=="accepted";
+}
+function proofBlock(r,interactive=true){
+ if(!r||proofAmount(r)<=0)return"";
+ const p=r.paymentProof||null;
+ if(interactive==="view"){
+  if(!["awaiting_payment","confirmed","cancelled"].includes(r.status))return"";
+  const meta=p?`<br><span class="muted">${esc(p.fileName||"Justificante")} · ${proofSize(p.sizeBytes)} · Subido el ${new Date(p.uploadedAt||Date.now()).toLocaleString("es-ES")}</span>`:"";
+  const buttons=p?`<div class="row" style="margin-top:8px"><button class="soft" onclick="openPaymentProof('${r.id}',false)">Ver justificante</button><button class="soft" onclick="openPaymentProof('${r.id}',true)">Descargar</button></div>`:"";
+  return `<div class="proofBox"><p><span class="pill ${p?.status==="accepted"?"confirmed":p?.status==="rejected"?"reserved":"pending"}">${proofStatusLabel(p)}</span></p>${meta}${buttons}</div>`;
+ }
+ if(!interactive)return"";
+ if(!p&&!["awaiting_payment","confirmed"].includes(r.status))return"";
+ const unavailable=LIVE&&!paymentProofsAvailable;
+ const meta=p?`<br><span class="muted">${esc(p.fileName||"Justificante")} · ${proofSize(p.sizeBytes)} · Subido el ${new Date(p.uploadedAt||Date.now()).toLocaleString("es-ES")}${p.uploadedByRole==="admin"?" por administración":" por el vecino"}${p.status==="rejected"&&p.reviewNote?"<br>Motivo: "+esc(p.reviewNote):""}</span>`:"";
+ const warning=canUploadProof(r)?`<p class="muted">Sube solo el recibo de la transferencia, no el extracto completo. Foto o PDF, máximo 10 MB. <b>Subirlo no confirma el pago</b> hasta que administración lo revise.</p>`:"";
+ const migration=unavailable?`<p class="muted"><b>Falta activar justificantes:</b> ejecuta la migración v4.8 en Supabase.</p>`:"";
+ const buttons=[
+  canUploadProof(r)?`<button class="soft" onclick="choosePaymentProof('${r.id}')">${p?"Reemplazar justificante":role==="admin"?"Adjuntar justificante":"Subir justificante"}</button>`:"",
+  p?`<button class="soft" onclick="openPaymentProof('${r.id}',false)">Ver justificante</button>`:"",
+  p?`<button class="soft" onclick="openPaymentProof('${r.id}',true)">Descargar</button>`:"",
+  canDeleteProof(r)?`<button class="danger" onclick="deletePaymentProof('${r.id}')">Borrar justificante</button>`:""
+ ].join("");
+ return `<div class="proofBox"><p><span class="pill ${p?.status==="accepted"?"confirmed":p?.status==="rejected"?"reserved":"pending"}">${proofStatusLabel(p)}</span></p>${meta}${warning}${migration}${buttons?`<div class="row" style="margin-top:8px">${buttons}</div>`:""}</div>`;
+}
+function choosePaymentProof(id){
+ const r=S.reservations.find(x=>x.id===id);
+ if(!canUploadProof(r))return toast("Este justificante ya no se puede subir o reemplazar desde aquí");
+ if(LIVE&&!paymentProofsAvailable)return toast("Falta ejecutar la migración v4.8 en Supabase para activar los justificantes privados");
+ pendingProofReservationId=id;
+ const input=$("proofFile");if(!input)return toast("No se pudo abrir el selector de archivos");
+ input.value="";input.click();
+}
+function proofFileChosen(input){
+ const file=input.files&&input.files[0],id=pendingProofReservationId;
+ pendingProofReservationId=null;input.value="";
+ if(file&&id)uploadPaymentProof(id,file);
+}
+function proofErrorText(e){
+ const m=(e&&e.message)||String(e||"Error");
+ if(/payment-proofs|payment_proofs|register_payment_proof|bucket not found|row-level security|violates row-level/i.test(m))
+  return m+" · Revisa que la migración v4.8 esté ejecutada en Supabase";
+ return m;
+}
+const fileToDataUrl=file=>new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=()=>reject(new Error("No se pudo leer el archivo"));fr.readAsDataURL(file)});
+async function uploadPaymentProof(id,file){
+ const r=S.reservations.find(x=>x.id===id);
+ if(!canUploadProof(r))return toast("Este justificante ya no se puede subir o reemplazar desde aquí");
+ let checked;
+ try{checked=validatePaymentProofFile(file)}catch(e){return toast(e.message)}
+ if(LIVE){
+  if(liveBusy)return;liveBusy=true;
+  const path=r.communityId+"/"+r.id+"/"+crypto.randomUUID()+"."+checked.ext;
+  let registered=false;
+  try{
+   toast("Subiendo justificante privado…");
+   const{error:upErr}=await sb.storage.from(PROOF_BUCKET)
+    .upload(path,file,{contentType:checked.mime,upsert:false,cacheControl:"3600"});
+   if(upErr)throw upErr;
+   const rows=await liveRpc("register_payment_proof",{p_reservation:id,p_storage_path:path,
+    p_file_name:file.name,p_mime_type:checked.mime,p_size_bytes:file.size});
+   registered=true;
+   const row=Array.isArray(rows)?rows[0]:rows;
+   if(row?.old_storage_path&&row.old_storage_path!==path){
+    const{error:delErr}=await sb.storage.from(PROOF_BUCKET).remove([row.old_storage_path]);
+    if(delErr)console.warn("[CommonNest] No se pudo borrar el justificante anterior",delErr);
+   }
+   await loadLive();
+   toast(row?.status==="accepted"?"Justificante adjuntado y aceptado":"Justificante subido. Falta que administración lo revise; el pago aún no está confirmado");
+  }catch(e){
+   if(!registered){try{await sb.storage.from(PROOF_BUCKET).remove([path])}catch(_){}}
+   toast(proofErrorText(e));console.error("[CommonNest]",e);
+   try{await loadLive()}catch(_){}
+  }finally{liveBusy=false}
+  return;
+ }
+ try{
+  if(file.size>PROOF_LOCAL_MAX_BYTES)throw new Error("En datos de este dispositivo el justificante debe pesar menos de 2,5 MB");
+  const dataUrl=await fileToDataUrl(file);
+  const accepted=role==="admin"&&r.paid&&r.status==="confirmed";
+  r.paymentProof={fileName:file.name,mimeType:checked.mime,sizeBytes:file.size,
+   status:accepted?"accepted":"uploaded",uploadedAt:Date.now(),uploadedByRole:role,
+   reviewNote:"",reviewedAt:accepted?Date.now():null,dataUrl};
+  if(role==="neighbor")notice(r.communityId,"admin","Justificante subido para "+r.zoneName+" el "+fmt(r.date)+" ("+r.home+"). Revísalo en Gestionar / Pendientes: subirlo no confirma el pago automáticamente.");
+  else if(r.eventType!=="community")notice(r.communityId,r.home,"Administración ha adjuntado el justificante de tu reserva de "+r.zoneName+" el "+fmt(r.date)+".");
+  render();toast(accepted?"Justificante adjuntado y aceptado":"Justificante subido. Falta revisión de administración");
+ }catch(e){toast(e.message)}
+}
+async function openPaymentProof(id,download=false){
+ const r=S.reservations.find(x=>x.id===id),p=r?.paymentProof;
+ if(!p)return toast("Esta reserva no tiene justificante");
+ const popup=!download?window.open("about:blank","_blank"):null;
+ try{
+  let url;
+  if(LIVE){
+   const{data,error}=await sb.storage.from(PROOF_BUCKET)
+    .createSignedUrl(p.storagePath,300,download?{download:p.fileName||"justificante"}:undefined);
+   if(error)throw error;url=data.signedUrl;
+  }else{
+   if(!p.dataUrl)throw new Error("El archivo local ya no está disponible en este dispositivo");
+   url=URL.createObjectURL(await(await fetch(p.dataUrl)).blob());
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  if(download){
+   const a=document.createElement("a");a.href=url;a.download=p.fileName||"justificante";
+   document.body.appendChild(a);a.click();a.remove();
+  }else if(popup){popup.opener=null;popup.location.href=url}
+  else window.open(url,"_blank","noopener");
+ }catch(e){if(popup)popup.close();toast(proofErrorText(e));console.error("[CommonNest]",e)}
+}
+async function deletePaymentProof(id){
+ const r=S.reservations.find(x=>x.id===id);
+ if(!canDeleteProof(r))return toast("Este justificante no se puede borrar desde aquí");
+ if(!confirm("¿Borrar el justificante de esta reserva? Se eliminará el archivo privado y quedará sin justificante."))return;
+ if(LIVE){
+  if(liveBusy)return;liveBusy=true;
+  try{
+   const rows=await liveRpc("delete_payment_proof",{p_reservation:id});
+   const row=Array.isArray(rows)?rows[0]:rows;
+   let warning="";
+   if(row?.old_storage_path){
+    const{error}=await sb.storage.from(PROOF_BUCKET).remove([row.old_storage_path]);
+    if(error)warning=" El archivo privado no se pudo eliminar del almacén; avisa para revisarlo.";
+   }
+   await loadLive();toast("Justificante borrado."+warning);
+  }catch(e){toast(proofErrorText(e));console.error("[CommonNest]",e);try{await loadLive()}catch(_){}}
+  finally{liveBusy=false}
+  return;
+ }
+ r.paymentProof=null;
+ if(role==="neighbor")notice(r.communityId,"admin","El vecino ha borrado el justificante de "+r.zoneName+" el "+fmt(r.date)+" ("+r.home+").");
+ else if(r.eventType!=="community")notice(r.communityId,r.home,"Administración ha borrado el justificante adjunto a tu reserva de "+r.zoneName+" el "+fmt(r.date)+".");
+ render();toast("Justificante borrado");
+}
+async function rejectPaymentProof(id){
+ const r=S.reservations.find(x=>x.id===id);
+ if(role!=="admin"||!r?.paymentProof||r.paymentProof.status!=="uploaded"||r.status!=="awaiting_payment"||r.paid)
+  return toast("Este justificante no está pendiente de revisión");
+ const reason=prompt("Motivo para pedir otro justificante:","No se ve claro el importe o el concepto");
+ if(reason===null)return;
+ const note=reason.trim()||"No se ve claro el importe o el concepto";
+ if(LIVE){
+  await liveAction(()=>liveRpc("reject_payment_proof",{p_reservation:id,p_reason:note}),
+   "Justificante marcado no válido. Se ha avisado al vecino para que suba otro");
+  return;
+ }
+ r.paymentProof.status="rejected";r.paymentProof.reviewNote=note;r.paymentProof.reviewedAt=Date.now();
+ if(r.eventType!=="community")notice(r.communityId,r.home,"El justificante de tu reserva de "+r.zoneName+" el "+fmt(r.date)+" no es válido: "+note+". Sube otro recibo desde Mis reservas. El plazo de pago no cambia.");
+ render();toast("Justificante marcado no válido. Se ha avisado al vecino");
+}
+
 function adjudicationDate(c,r){const d=new Date(r.date+"T12:00");d.setDate(d.getDate()-(c.priorityDays??14));return dk(d)}
 function countdownText(deadline,now=Date.now()){if(!deadline)return"";const ms=deadline-now;
  if(ms<=0)return"plazo vencido";const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
@@ -727,8 +914,8 @@ function pendingInfo(c,r,now=Date.now()){
  if(r.status==="awaiting_payment"){action=dk(r.paymentDeadline||now);
    const left=(r.paymentDeadline||now)-now;
    sem=left<24*3600000?"red":left<72*3600000?"yellow":"green";
-   semTxt=sem==="red"?"Decide hoy: pago a punto de caducar":"Esperando pago";
-   actionTxt="Visto bueno dado. Tiene hasta el "+new Date(r.paymentDeadline||now).toLocaleString("es-ES")+" para pagar "+money((+r.fee||0)+(+r.deposit||0))+" (quedan "+countdownText(r.paymentDeadline,now)+"). Si caduca sin pagar, se anula sola y pasa al siguiente solicitante."}
+   semTxt=r.paymentProof?.status==="uploaded"?(sem==="red"?"Decide hoy: justificante por revisar":"Justificante por revisar"):sem==="red"?"Decide hoy: pago a punto de caducar":"Esperando pago";
+   actionTxt="Visto bueno dado. Tiene hasta el "+new Date(r.paymentDeadline||now).toLocaleString("es-ES")+" para pagar "+money((+r.fee||0)+(+r.deposit||0))+" (quedan "+countdownText(r.paymentDeadline,now)+"). "+(r.paymentProof?.status==="uploaded"?"Ya subió el justificante: revísalo y confirma el pago o márcalo no válido. Subirlo no lo ha confirmado automáticamente.":r.paymentProof?.status==="rejected"?"El justificante anterior se marcó no válido y se le pidió otro.":"Todavía no ha subido justificante; puedes adjuntarlo si te lo mandó por correo.")+" Si caduca sin pagar, se anula sola y pasa al siguiente solicitante."}
  else if(r.status==="waiting_margin"){sem="yellow";semTxt=daysAdj<=1?"Entra en margen ya":"En espera de margen";
    actionTxt="Se adjudica el "+fmt(adj)+", al entrar en el margen de "+(c.priorityDays??14)+" días de esta comunidad. Hasta entonces no hay que confirmar ni pagar nada."}
  else if(r.status==="pending"){action=dk(now);sem="red";semTxt="Decide hoy";
@@ -745,6 +932,7 @@ function pendingCard(r,conflict,proposed){const c=S.communities.find(x=>x.id===r
  <p class="muted">Norma de esta comunidad en cristiano: ${c.managementMode==="manual"?"confirmación manual":"autogestionada"} · antelación máxima ${c.advanceDays} días salvo acto con fecha fija · margen ${c.priorityDays??14} días · pago en ${c.paymentHours??48} horas tras el visto bueno · anulación con ${c.cancellationDays} días para recuperar la cuota · ${c.allocationMode==="priority"?"prioridad a quien menos haya reservado ese año":"límite "+c.annualLimit+" al año"}.</p>
  ${conflict?`<p><span class="pill pending">Varias solicitudes para el mismo turno</span> ${esc(r.home)} lleva ${annualCount(c.id,r.home,yr)} reserva(s) confirmada(s) este año${proposed?" · <b>Propuesta: adjudicar a esta vivienda</b>":""}</p>`:""}
  <p class="muted">${r.priceDetail?esc(priceText(r.priceDetail)):"Cuota "+money(r.fee)+" · Fianza "+money(r.deposit)}${r.paid?" · Pagado ✓":""}</p>
+ ${r.status==="awaiting_payment"?proofBlock(r,true):""}
  <div class="row">${adminResActions(r)}</div></div>`}
 function viewPending(){processReservations();
  const cur=comm();
@@ -872,7 +1060,7 @@ function addNeighbor(){const name=$("nName").value.trim(),home=$("nHome").value.
  S.neighbors.push({id:uid(),communityId:currentId,name,home,email:$("nEmail").value.trim(),mobile:"",inviteToken:uid()+uid(),status:"invited",invitedAt:Date.now()});render();toast("Vecino añadido. Envíale su enlace personal")}
 function deleteNeighbor(id){const n=S.neighbors.find(x=>x.id===id);if(!confirm("¿Borrar los datos de "+(n.name||n.email)+"? Sus reservas quedarán anonimizadas."))return;
  S.neighbors=S.neighbors.filter(x=>x.id!==id);S.waitlist=S.waitlist.filter(w=>!(w.communityId===currentId&&w.home===n.home));
- S.reservations.forEach(r=>{if(r.communityId===currentId&&r.home===n.home){r.name="Vecino eliminado";r.email=""}});render();toast("Datos borrados")}
+ S.reservations.forEach(r=>{if(r.communityId===currentId&&r.home===n.home){r.name="Vecino eliminado";r.email="";r.paymentProof=null}});render();toast("Datos borrados")}
 function refundCard(r,done=false){return `<div class="card"><b>${esc(r.zoneName||"Zona")}</b> · ${fmt(r.date)} · ${esc(r.turnLabel||"")}
  <br><span class="muted">${esc(r.name)} · ${esc(r.home)}${r.cancelledAt?" · Cancelada el "+new Date(r.cancelledAt).toLocaleDateString("es-ES"):""}${r.cancelReason?" · "+esc(r.cancelReason):""}</span>
  <p>Cuota a devolver: <b>${money(r.refundFee)}</b> · Fianza a devolver: <b>${money(r.refundDeposit)}</b><br>Total: <b>${money(refundTotal(r))}</b>${done&&r.refundTransferredAt?" · Transferencia hecha el "+new Date(r.refundTransferredAt).toLocaleString("es-ES"):""}</p>
@@ -896,10 +1084,10 @@ function viewMoney(){const c=comm();const all=S.reservations.filter(r=>!r._occ&&
  <div><label>Precio suscripción (€/año)</label><input id="subPrice" type="number" value="${c.price}"></div>
  <div><label>Fecha de renovación</label><input id="subRenewal" type="date" value="${c.renewalDate||c.trialEnds||""}"></div></div>
  <button class="soft" onclick="saveSub()">Guardar suscripción</button><p class="muted">Controla aquí el estado y la renovación de la suscripción de esta comunidad.</p></section>
- <section class="card"><h2>Reservas</h2><p class="muted">Listado de consulta. Para decidir o cancelar, entra en Gestionar / Pendientes.</p>${list.length?list.map(r=>resCard(r,false,false)).join(""):'<p class="muted">Sin reservas.</p>'}</section>`}
+ <section class="card"><h2>Reservas</h2><p class="muted">Listado de consulta. Para decidir o cancelar, entra en Gestionar / Pendientes.</p>${list.length?list.map(r=>resCard(r,false,false,"view")).join(""):'<p class="muted">Sin reservas.</p>'}</section>`}
 function saveSub(){const c=comm();c.status=$("subStatus").value;c.price=+$("subPrice").value||0;c.renewalDate=$("subRenewal").value||c.trialEnds;render();toast("Suscripción actualizada")}
-function exportCSV(){const c=comm();const rows=[["Comunidad","Zona","Fecha","Turno","Vecino","Vivienda","Estado","Cuota","Fianza","Fianza devuelta","Devolución cuota","Devolución fianza","Devolución total","Estado devolución","Transferencia devolución"]];
- S.reservations.filter(r=>r.communityId===c.id).forEach(r=>rows.push([c.name,r.zoneName,r.date,r.turnLabel,r.name,r.home,{waiting_margin:"En espera de margen",pending:"Pendiente",standby:"En espera",awaiting_payment:"Visto bueno pendiente de pago",confirmed:"Confirmada",cancelled:"Anulada",rejected:"Rechazada"}[r.status]||r.status,r.fee,r.deposit,r.depositReturned?"Sí":"No",r.refundFee||0,r.refundDeposit||0,refundTotal(r),refundPending(r)?"Pendiente":refundDone(r)?"Hecha":"Sin devolución",r.refundTransferredAt?new Date(r.refundTransferredAt).toISOString():""]));
+function exportCSV(){const c=comm();const rows=[["Comunidad","Zona","Fecha","Turno","Vecino","Vivienda","Estado","Cuota","Fianza","Fianza devuelta","Justificante","Archivo justificante","Fecha subida justificante","Devolución cuota","Devolución fianza","Devolución total","Estado devolución","Transferencia devolución"]];
+ S.reservations.filter(r=>r.communityId===c.id).forEach(r=>rows.push([c.name,r.zoneName,r.date,r.turnLabel,r.name,r.home,{waiting_margin:"En espera de margen",pending:"Pendiente",standby:"En espera",awaiting_payment:"Visto bueno pendiente de pago",confirmed:"Confirmada",cancelled:"Anulada",rejected:"Rechazada"}[r.status]||r.status,r.fee,r.deposit,r.depositReturned?"Sí":"No",proofStatusLabel(r.paymentProof),r.paymentProof?.fileName||"",r.paymentProof?.uploadedAt?new Date(r.paymentProof.uploadedAt).toISOString():"",r.refundFee||0,r.refundDeposit||0,refundTotal(r),refundPending(r)?"Pendiente":refundDone(r)?"Hecha":"Sin devolución",r.refundTransferredAt?new Date(r.refundTransferredAt).toISOString():""]));
  const csv="\ufeff"+rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(";")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="reservas-"+c.name.replace(/\W+/g,"-")+".csv";a.click();URL.revokeObjectURL(a.href)}
 function tplField(c,key,label){return `<label>${label}</label><textarea id="tpl_${key}" rows="3" oninput="previewTpl('${key}')">${esc(c.templates[key])}</textarea><div class="preview" id="prev_${key}">${esc(renderTpl(c,key,{nombre:"María",zona:c.zones[0]?.name,fecha:addD(7),turno:c.zones[0]?.turns[0]?.label}))}</div>`}
@@ -1047,7 +1235,7 @@ function deleteZone(zid){const c=comm();if(c.zones.length<2)return toast("Debe q
  c.zones=c.zones.filter(z=>z.id!==zid);selZone=c.zones[0].id;render()}
 function blockDay(){const z=zone();S.blocks.push({id:uid(),communityId:currentId,zoneId:z.id,date:$("blockDate").value,turnId:null,reason:$("blockReason").value});render();toast("Día bloqueado en "+z.name)}
 /* ============================================================
-   DATOS EN VIVO (v4.7)
+   DATOS EN VIVO (v4.8)
    Si APP_CONFIG tiene dirección y clave pública, la app lee y
    guarda en el servidor: acceso real, reglas por comunidad y
    rol, y reservas validadas por las funciones del servidor.
@@ -1095,6 +1283,10 @@ async function loadLive(){
   liveQuery(sb.from("blocks").select("*")),
   liveQuery(sb.from("notices").select("*").order("created_at",{ascending:false})),
   liveQuery(sb.from("waitlist").select("*").order("created_at"))]);
+ let proofRows=[];
+ try{proofRows=await liveQuery(sb.from("payment_proofs").select("*"));paymentProofsAvailable=true}
+ catch(e){paymentProofsAvailable=false;console.warn("[CommonNest] Justificantes no activados: falta migración v4.8",e)}
+ const proofByReservation=new Map(proofRows.map(x=>[x.reservation_id,x]));
  const communities=comms.map(c=>commFromRow(c,zones,turns,extras));
  const zoneName=id=>{for(const c of communities){const z=c.zones.find(z=>z.id===id);if(z)return z.name}return"Zona"};
  const turnLabel=(zid,tid,start,end)=>{for(const c of communities){const z=c.zones.find(z=>z.id===zid);
@@ -1110,6 +1302,7 @@ async function loadLive(){
   neighborId:memberOf(r.community_id,r.user_id)?.id||null,_userId:r.user_id,
   refundFee:r.refund_fee===null?undefined:+r.refund_fee,refundDeposit:r.refund_deposit===null?undefined:+r.refund_deposit,
   refundChoice:r.refund_choice,cancelledBy:r.cancelled_by,cancelledAt:msOf(r.cancelled_at),cancelReason:r.cancel_reason||"",refundTransferredAt:msOf(r.refund_transferred_at),
+  paymentProof:(()=>{const x=proofByReservation.get(r.id);return x?{id:x.id,storagePath:x.storage_path,fileName:x.file_name,mimeType:x.mime_type,sizeBytes:+x.size_bytes||0,status:x.status,uploadedAt:msOf(x.uploaded_at),uploadedByRole:x.uploaded_by_role,reviewNote:x.review_note||"",reviewedAt:msOf(x.reviewed_at)}:null})(),
   priceDetail:{base:+r.base_fee||0,extra:+r.weekend_extra||0,hourExtras:+r.hour_extras_fee||0,lights:+r.lights_fee||0,
    lines:Array.isArray(r.price_lines)?r.price_lines:[],guestTotal:+r.guest_fee_total||0,fee:+r.fee||0,deposit:+r.deposit||0}}));
  // Ocupación anónima del calendario (sin datos personales de otros vecinos)
@@ -1415,6 +1608,15 @@ deleteNeighbor=function(id){
  const n=S.neighbors.find(x=>x.id===id);
  if(!confirm("¿Borrar los datos de "+(n.name||n.email)+"? Sus reservas quedarán anonimizadas."))return;
  liveAction(async()=>{
+  const own=S.reservations.filter(r=>r.communityId===currentId&&r.home===n.home&&r.paymentProof);
+  for(const r of own){
+   const rows=await liveRpc("delete_payment_proof",{p_reservation:r.id});
+   const row=Array.isArray(rows)?rows[0]:rows;
+   if(row?.old_storage_path){
+    const{error:proofErr}=await sb.storage.from(PROOF_BUCKET).remove([row.old_storage_path]);
+    if(proofErr)throw proofErr;
+   }
+  }
   const{error:e1}=await sb.from("reservations").update({neighbor_name:"Vecino eliminado",email:""})
     .eq("community_id",currentId).eq("home",n.home);if(e1)throw e1;
   const{error:e2}=await sb.from("community_members").delete().eq("id",id);if(e2)throw e2;
@@ -1437,7 +1639,7 @@ deleteNeighbor=function(id){
  }});
 
 
-/* --- Correo automático (v4.7): invitaciones y avisos ---
+/* --- Correo automático (v4.8): invitaciones y avisos ---
    La app solo pide el envío; la clave del servicio de correo vive
    como secreto en el servidor, nunca en esta app ni en pantalla.
    Si el correo automático aún no está activado, se ofrece el
