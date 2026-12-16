@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Community Hub · v4.5</title><meta name="theme-color" content="#1677d2">
+<title>CommonNest · v4.6</title><meta name="theme-color" content="#1677d2">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}header{position:static;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid #bfe3ff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(30,90,140,.12)}
@@ -137,7 +137,7 @@ label{font-size:14.5px;color:var(--ink)}
 }
 
 
-/* ===== v4.5 · Interfaz compacta: botones proporcionados, menos scroll ===== */
+/* ===== v4.6 · Interfaz compacta (heredada de v4.5): botones proporcionados, menos scroll ===== */
 body{font-size:15px;line-height:1.38;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 main{max-width:920px;padding:10px 12px}
 .card{border-radius:16px;padding:13px 14px;margin:10px 0;box-shadow:0 6px 18px rgba(7,55,99,.10)}
@@ -220,14 +220,17 @@ th,td{padding:6px}
    Con las dos rellenas, la app trabaja con datos en vivo.
    Si quedan vacías, trabaja con datos de este dispositivo.
    ============================================================ */
-const APP_CONFIG={backendUrl:"https://jstyfpoqjfpoanptdalu.supabase.co",publicKey:"sb_publishable_dxh_M8NUmREmgulbSHfaQQ_uUglCFgf"};
-console.info("[Community Hub] Datos en vivo:",APP_CONFIG.backendUrl&&APP_CONFIG.publicKey?"configurados":"sin configurar; datos en este dispositivo");
+const APP_CONFIG={backendUrl:"https://jstyfpoqjfpoanptdalu.supabase.co",publicKey:""};
+console.info("[CommonNest] Datos en vivo:",APP_CONFIG.backendUrl&&APP_CONFIG.publicKey?"configurados":"sin configurar; datos en este dispositivo");
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>(APP_CONFIG.backendUrl&&APP_CONFIG.publicKey&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dk=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
 const addD=(n,base=new Date())=>{const d=new Date(base);d.setDate(d.getDate()+n);return dk(d)};
 const fmt=s=>new Date(s+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
 const money=n=>Number(n||0).toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+const DURATION_OPTIONS=[30,45,60,90];
+const durationLabel=d=>d===60?"1 h":d===90?"1 h 30":d+" min";
+const cleanDurations=v=>{const out=[...new Set((Array.isArray(v)?v:[]).map(Number).filter(x=>DURATION_OPTIONS.includes(x)))].sort((a,b)=>a-b);return out.length?out:[60,90]};
 const DAYS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const COMMUNITY_COLORS={blue:{name:"Azul",main:"#0b5fa5",light:"#1683d6",dark:"#073763",soft:"#e0f2fe"},teal:{name:"Verde azulado",main:"#0f766e",light:"#14b8a6",dark:"#134e4a",soft:"#ccfbf1"},green:{name:"Verde",main:"#15803d",light:"#22c55e",dark:"#14532d",soft:"#dcfce7"},violet:{name:"Morado",main:"#6d28d9",light:"#8b5cf6",dark:"#4c1d95",soft:"#ede9fe"},rose:{name:"Rosa",main:"#be185d",light:"#ec4899",dark:"#831843",soft:"#fce7f3"},orange:{name:"Naranja",main:"#c2410c",light:"#f97316",dark:"#7c2d12",soft:"#ffedd5"},slate:{name:"Gris azulado",main:"#475569",light:"#64748b",dark:"#1e293b",soft:"#e2e8f0"}};
 const commColor=c=>COMMUNITY_COLORS[c?.color]||COMMUNITY_COLORS.blue;
@@ -243,16 +246,18 @@ function normalize(S){S.communities??=[];S.neighbors??=[];S.reservations??=[];S.
  c.allocationMode??="priority";c.cancellationDays??=7;c.oneTurnPerDay??=true;c.managementMode??=(c.confirmer==="president"?"manual":"auto");if(!["auto","manual"].includes(c.managementMode))c.managementMode="auto";c.confirmer=c.managementMode==="manual"?"president":"auto";
  if(!c.rules||c.rules.length<300)c.rules=DEFAULT_RULES;
  (c.zones||[]).forEach(z=>{z.fee??=null;z.deposit??=null;z.allowedDays??=null;z.type??="turns";z.durationMin??=90;z.openTime??="09:00";z.closeTime??="22:00";z.lightsFrom??="20:00";z.lightsFeePerHour??=0;z.weekendExtraType??="none";z.weekendExtraValue??=0;z.maxConsecutive??=2;z.maxWeekly??=0;z.allowGuests??=false;z.guestFee??=0;z.cancelHours??=2;z.advanceDays??=(z.type==="hourly"?14:null);z.marginEnabled??=(z.type!=="hourly");
-  z.durations=Array.isArray(z.durations)&&z.durations.length?[...new Set(z.durations.map(Number).filter(x=>[60,90,120].includes(x)))]:[60,90,120];if(!z.durations.length)z.durations=[60,90,120];
+  z.durations=cleanDurations(z.durations);
   if(!Array.isArray(z.hourExtras)){z.hourExtras=(+z.lightsFeePerHour||0)>0?[{id:uid(),start:z.lightsFrom||"20:00",end:z.closeTime||"22:00",type:"fixed",value:+z.lightsFeePerHour,label:"Focos",days:[0,1,2,3,4,5,6]}]:[]}
   z.hourExtras.forEach(x=>{x.id??=uid();x.type??="fixed";x.value=+x.value||0;x.label??="Extra";x.days=Array.isArray(x.days)&&x.days.length?x.days:[0,1,2,3,4,5,6]})})});
  (S.neighbors||[]).forEach(n=>{n.status??="invited";n.mobile??="";n.inviteToken??=uid()+uid()});(S.communities||[]).forEach(c=>delete c.invite);return S}
 const toMin=t=>{const[a,b]=String(t||"0:0").split(":").map(Number);return a*60+(b||0)};
 const toTime=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 function zoneTurns(z){return z.type==="hourly"?[]:(z.turns||[])}
-// Pistas por horas: parrilla de medias horas, sin turnos mañana/tarde.
-function hourSlots(z){const out=[];let m=toMin(z.openTime||"09:00");const end=toMin(z.closeTime||"22:00");
- while(m+30<=end){out.push({start:toTime(m),end:toTime(m+30)});m+=30}return out}
+// Pistas por horas: inicios cada 15 minutos (para que encajen las
+// reservas de 45 min), sin turnos mañana/tarde. Los extras por hora
+// se siguen marcando en medias horas: hourSlots(z,30).
+function hourSlots(z,step=15){const out=[];let m=toMin(z.openTime||"09:00");const end=toMin(z.closeTime||"22:00");
+ while(m+step<=end){out.push({start:toTime(m),end:toTime(m+step)});m+=step}return out}
 const overlaps=(a1,a2,b1,b2)=>a1<b2&&b1<a2;
 function extrasAt(z,date,start,end){const dow=new Date(date+"T12:00").getDay();
  return (z.hourExtras||[]).filter(x=>(x.days||[0,1,2,3,4,5,6]).includes(dow)&&overlaps(toMin(start),toMin(end),toMin(x.start),toMin(x.end)))}
@@ -397,7 +402,7 @@ function loginAdmin(){const email=$("aEmail").value.trim().toLowerCase(),pass=$(
 function logout(){role=null;currentId=null;currentNeighborId=null;saveSession();render()}
 function pendingCount(cid){return S.reservations.filter(r=>!r._occ&&(!cid||r.communityId===cid)&&(role!=="neighbor"||r.neighborId===currentNeighborId)&&["waiting_margin","pending","standby","awaiting_payment"].includes(r.status)).length}
 function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;applyCommunityColor(c);const z=c?zone():null;const nav=$("appTabs");
- if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Community <span>Hub</span></div><div class="muted">Community Hub v4.5 · Reservas de zonas comunes</div></div><span class="badge">v4.5</span>`;return}
+ if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.6 · Reservas de zonas comunes</div></div><span class="badge">v4.6</span>`;return}
  if(nav){const tabs=role==="admin"?[["calendario","Calendario"],["pendientes","Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]}</button>`).join("")}
  const pend=pendingCount(c.id);
@@ -423,7 +428,7 @@ $("app").innerHTML=`<div class="row"><h1 class="grow">Mis comunidades</h1><butto
 ${S.communities.map(c=>`<section class="card commCard" style="--cardColor:${commColor(c).main}"><h2><span class="commDot"></span>${esc(c.name)}</h2><p>${c.zones.length} zona(s) · ${S.neighbors.filter(n=>n.communityId===c.id).length} vecino(s)<br><span class="pill pending">${esc(c.status)} · ${money(c.price)}/año</span></p><button class="green" onclick="openCommunity('${c.id}')">Abrir comunidad</button></section>`).join("")}
 </div><section class="card"><h2>Alta de comunidad nueva</h2><p class="muted">Asistente paso a paso con valores tipo Escalonia, todo editable: días, turnos, precios, fianza, tiempos, normas y avisos.</p><button class="green" onclick="openWizard()">Crear comunidad paso a paso</button></section>`}
 let W=null,wStep=1;
-function openWizard(){W={name:"",adminEmail:"",managementMode:"auto",iban:"",zoneName:"Sala común",zone2:"",allowedDays:[0,1,2,3,4,5,6],mStart:"10:00",mEnd:"16:30",tStart:"17:30",tEnd:"22:00",fee:50,deposit:100,paymentHours:48,paymentConcept:"Reserva zona común",annualLimit:2,priorityDays:14,minAdvanceDays:0,advanceDays:30,reminderDays:1,allocationMode:"priority",cancellationDays:7,zoneType:"turns",rules:DEFAULT_RULES,templates:defaultTemplates()};wStep=1;renderWizard()}
+function openWizard(){W={name:"",adminEmail:"",managementMode:"auto",iban:"",zoneName:"Sala común",zone2:"",allowedDays:[0,1,2,3,4,5,6],mStart:"10:00",mEnd:"16:30",tStart:"17:30",tEnd:"22:00",fee:50,deposit:100,paymentHours:48,paymentConcept:"Reserva zona común",annualLimit:2,priorityDays:14,minAdvanceDays:0,advanceDays:30,reminderDays:1,allocationMode:"priority",cancellationDays:7,zoneType:"turns",zone2Type:"turns",durations:[30,45,60,90],rules:DEFAULT_RULES,templates:defaultTemplates()};wStep=1;renderWizard()}
 function dayChecks(id,sel){return `<div class="checks">${DAYS.map((d,i)=>`<label><input type="checkbox" class="${id}" value="${i}" ${sel.includes(i)?"checked":""}>${d.slice(0,3)}</label>`).join("")}</div>`}
 const readDays=cls=>[...document.querySelectorAll("."+cls+":checked")].map(x=>+x.value);
 function renderWizard(){const steps=["Comunidad","Zonas, días y turnos","Precios y tiempos","Normas y avisos"];let body="";
@@ -432,7 +437,9 @@ function renderWizard(){const steps=["Comunidad","Zonas, días y turnos","Precio
  <label>¿Cómo se gestionan las reservas?</label><select id="wManagement"><option value="auto" ${W.managementMode==="auto"?"selected":""}>Autogestionada: la app adjudica sola al entrar en el margen, da el visto bueno, abre el pago y anula si no se paga</option><option value="manual" ${W.managementMode==="manual"?"selected":""}>Confirmación manual: una persona confirma cada solicitud antes del visto bueno y el pago (la app propone el orden por prioridad)</option></select>
  <label>IBAN de cobro y fianza</label><input id="wIban" value="${esc(W.iban)}"><label>¿Cómo se adjudican las reservas?</label><select id="wAlloc"><option value="priority" ${W.allocationMode==="priority"?"selected":""}>Prioridad: si varios quieren el mismo turno dentro del plazo, gana quien menos haya reservado ese año</option><option value="limit" ${W.allocationMode==="limit"?"selected":""}>Límite: máximo de reservas al año por vivienda</option></select>`;
  else if(wStep===2)body=`<label>Zona principal</label><input id="wZone" value="${esc(W.zoneName)}">
- <label>Tipo de zona principal</label><select id="wZoneType"><option value="turns" ${W.zoneType==="turns"?"selected":""}>Sala por turnos largos (mañana/tarde)</option><option value="hourly" ${W.zoneType==="hourly"?"selected":""}>Pista por horas (pádel/tenis)</option></select><label>Segunda zona (opcional)</label><input id="wZone2" value="${esc(W.zone2)}" placeholder="Pista de pádel, piscina…">
+  <label>Tipo de zona principal</label><select id="wZoneType" onchange="saveWizardStep();renderWizard()"><option value="turns" ${W.zoneType==="turns"?"selected":""}>Sala por turnos largos (mañana/tarde)</option><option value="hourly" ${W.zoneType==="hourly"?"selected":""}>Pista por horas (pádel/tenis)</option></select><label>Segunda zona (opcional)</label><input id="wZone2" value="${esc(W.zone2)}" placeholder="Pista de pádel, piscina…">
+  <label>Tipo de la segunda zona</label><select id="wZone2Type" onchange="saveWizardStep();renderWizard()"><option value="turns" ${W.zone2Type==="turns"?"selected":""}>Sala por turnos largos (mañana/tarde)</option><option value="hourly" ${W.zone2Type==="hourly"?"selected":""}>Pista por horas (pádel/tenis)</option></select>
+  ${W.zoneType==="hourly"||W.zone2Type==="hourly"?`<label>Duraciones permitidas en las pistas por horas (según las normas de la comunidad)</label><div class="checks">${DURATION_OPTIONS.map(d=>`<label><input type="checkbox" class="wDur" value="${d}" ${W.durations.includes(d)?"checked":""}>${durationLabel(d)}</label>`).join("")}</div><p class="muted">El vecino solo verá las duraciones marcadas. Podrás cambiarlas luego en Ajustes &gt; Zonas.</p>`:""}
  <label>Días reservables</label>${dayChecks("wDay",W.allowedDays)}
  <div class="grid"><div><label>Turno mañana: inicio</label><input id="wMStart" type="time" value="${W.mStart}"></div><div><label>fin</label><input id="wMEnd" type="time" value="${W.mEnd}"></div>
  <div><label>Turno tarde: inicio</label><input id="wTStart" type="time" value="${W.tStart}"></div><div><label>fin</label><input id="wTEnd" type="time" value="${W.tEnd}"></div></div>`;
@@ -451,13 +458,13 @@ function renderWizard(){const steps=["Comunidad","Zonas, días y turnos","Precio
  ${wStep<4?`<button class="green grow" onclick="wizardStep(1)">Siguiente →</button>`:`<button class="green grow" onclick="finishWizard()">Crear comunidad</button>`}
  <button class="soft" onclick="closeModal()">Cancelar</button></div></div></div>`}
 function saveWizardStep(){if(wStep===1){W.name=$("wName").value.trim();W.adminEmail=$("wAdminEmail").value.trim();W.managementMode=$("wManagement").value;W.iban=$("wIban").value.trim();W.allocationMode=$("wAlloc").value}
- else if(wStep===2){W.zoneName=$("wZone").value.trim()||"Sala común";W.zoneType=$("wZoneType").value;W.zone2=$("wZone2").value.trim();W.allowedDays=readDays("wDay");W.mStart=$("wMStart").value;W.mEnd=$("wMEnd").value;W.tStart=$("wTStart").value;W.tEnd=$("wTEnd").value}
+ else if(wStep===2){W.zoneName=$("wZone").value.trim()||"Sala común";W.zoneType=$("wZoneType").value;W.zone2=$("wZone2").value.trim();W.zone2Type=$("wZone2Type")?$("wZone2Type").value:W.zone2Type;if(document.querySelector(".wDur"))W.durations=[...document.querySelectorAll(".wDur:checked")].map(x=>+x.value);W.allowedDays=readDays("wDay");W.mStart=$("wMStart").value;W.mEnd=$("wMEnd").value;W.tStart=$("wTStart").value;W.tEnd=$("wTEnd").value}
  else if(wStep===3){W.fee=+$("wFee").value||0;W.deposit=+$("wDeposit").value||0;W.paymentHours=+$("wPayment").value||48;W.annualLimit=+$("wLimit").value||0;W.priorityDays=+$("wPriority").value||0;W.reminderDays=+$("wReminder").value||0;W.minAdvanceDays=+$("wMinAdv").value||0;W.advanceDays=+$("wMaxAdv").value||30}
  else{W.rules=$("wRules").value;W.templates.confirmed=$("wTplConfirmed").value;W.templates.reminder=$("wTplReminder").value}}
-function wizardStep(d){saveWizardStep();if(d>0&&wStep===1&&!W.name)return toast("Pon el nombre de la comunidad");wStep=Math.min(4,Math.max(1,wStep+d));renderWizard()}
+function wizardStep(d){saveWizardStep();if(d>0&&wStep===1&&!W.name)return toast("Pon el nombre de la comunidad");if(d>0&&wStep===2&&(W.zoneType==="hourly"||(W.zone2&&W.zone2Type==="hourly"))&&!W.durations.length)return toast("Elige al menos una duración permitida para la pista (30 min, 45 min, 1 h o 1 h 30)");wStep=Math.min(4,Math.max(1,wStep+d));renderWizard()}
 function finishWizard(){saveWizardStep();const turns=()=>[{id:uid(),label:"Mañana",start:W.mStart,end:W.mEnd},{id:uid(),label:"Tarde",start:W.tStart,end:W.tEnd}];
- const zones=[{id:uid(),name:W.zoneName,type:W.zoneType,fee:W.zoneType==="hourly"?0:null,deposit:W.zoneType==="hourly"?0:null,allowedDays:null,turns:W.zoneType==="hourly"?[]:turns()}];
- if(W.zone2)zones.push({id:uid(),name:W.zone2,fee:null,deposit:null,allowedDays:null,turns:turns()});
+  const zones=[{id:uid(),name:W.zoneName,type:W.zoneType,fee:W.zoneType==="hourly"?0:null,deposit:W.zoneType==="hourly"?0:null,allowedDays:null,durations:cleanDurations(W.durations),turns:W.zoneType==="hourly"?[]:turns()}];
+  if(W.zone2)zones.push({id:uid(),name:W.zone2,type:W.zone2Type,fee:W.zone2Type==="hourly"?0:null,deposit:W.zone2Type==="hourly"?0:null,allowedDays:null,durations:cleanDurations(W.durations),turns:W.zone2Type==="hourly"?[]:turns()});
  const c=normalize({communities:[{id:uid(),name:W.name,iban:W.iban,adminEmail:W.adminEmail,managementMode:W.managementMode,fee:W.fee,deposit:W.deposit,paymentHours:W.paymentHours,paymentConcept:W.paymentConcept,priorityDays:W.priorityDays,annualLimit:W.annualLimit,minAdvanceDays:W.minAdvanceDays,advanceDays:W.advanceDays,reminderDays:W.reminderDays,allowedDays:W.allowedDays,rules:W.rules,templates:W.templates,privacy:"Datos solo para gestionar reservas de la comunidad.",allocationMode:W.allocationMode,cancellationDays:W.cancellationDays,plan:"Pro",price:129,status:"Mes gratis",trialEnds:addD(30),zones}]}).communities[0];
  S.communities.push(c);closeModal();openCommunity(c.id);toast("Comunidad creada con sus normas")}
 function openCommunity(id){currentId=id;selZone=comm().zones[0]?.id;tab="calendario";render()}
@@ -499,12 +506,12 @@ function viewCalendar(){const c=comm(),z=zone();const base=new Date();base.setDa
 function hourlySection(c,z){const dayRes=S.reservations.filter(r=>r.communityId===c.id&&r.zoneId===z.id&&r.date===selDate&&ACTIVE.includes(r.status)).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
  let selHtml="";
  if(selStart){const end=toTime(toMin(selStart)+selDuration);const pb=priceBreakdown(c,z,selDate,{start:selStart,end});
-  selHtml=`<div class="breakdown" style="margin-top:14px"><h3>Tramo elegido: ${selStart}–${end} (${selDuration} min)</h3>${priceBreakdownHtml(pb)}
+  selHtml=`<div class="breakdown" style="margin-top:14px"><h3>Tramo elegido: ${selStart}–${end} (${durationLabel(selDuration)})</h3>${priceBreakdownHtml(pb)}
   <div class="row" style="margin-top:12px">${role==="neighbor"?`<button class="green grow" onclick="openReserveHourly()">Reservar ${selStart}–${end}</button>`:`<button class="green grow" onclick="communityActRange()">Acto comunitario</button><button class="amber" onclick="blockRange('${selStart}','${end}')">Bloquear tramo</button>`}
   <button class="soft" onclick="selStart=null;render()">Quitar selección</button></div></div>`}
  return `<section class="card"><h2>${esc(z.name)} · ${fmt(selDate)}</h2>
- <p class="muted">1. Elige duración. 2. Clica la hora de inicio en la parrilla. Verde libre, amarillo pendiente, rojo ocupado, gris bloqueado.</p>
- <div class="row">${z.durations.map(d=>`<button class="durbtn ${selDuration===d?"on":"soft"}" onclick="selDuration=${d};selStart=null;render()">${d} min</button>`).join("")}</div>
+ <p class="muted">1. Elige duración. 2. Clica la hora de inicio: los inicios van cada 15 minutos. Verde libre, amarillo pendiente, rojo ocupado, gris bloqueado.</p>
+ <div class="row">${z.durations.map(d=>`<button class="durbtn ${selDuration===d?"on":"soft"}" onclick="selDuration=${d};selStart=null;render()">${durationLabel(d)}</button>`).join("")}</div>
  <div class="hourgrid" style="margin-top:12px">${hourSlots(z).map(t=>hourBtn(c,z,t)).join("")}</div>
  ${selHtml}
  ${dayRes.length?`<h3>Reservas de este día</h3>${dayRes.map(r=>role==="admin"?resCard(r):`<div class="card turn"><div><b>${esc(r.start||"")}–${esc(r.end||"")}</b> <span class="pill ${r.status==="confirmed"?"confirmed":r.status==="awaiting_payment"?"pending":"pending"}">${r.status==="confirmed"?"Confirmado":r.status==="awaiting_payment"?"Visto bueno · pendiente de pago":"Pendiente"}</span></div><button class="amber" onclick="joinWaitRange('${r.start}','${r.end}')">Lista de espera</button></div>`).join("")}`:""}
@@ -515,17 +522,17 @@ function hourBtn(c,z,t){const st=rangeState(c,z,selDate,t.start,t.end);
  const end=toTime(toMin(t.start)+selDuration);
  const rangeFree=toMin(end)<=toMin(z.closeTime)&&rangeState(c,z,selDate,t.start,end)==="free";
  const pb=rangeFree?priceBreakdown(c,z,selDate,{start:t.start,end}):null;
- const inner=`<b>${t.start}</b>${ex.map(x=>`<span class="extraTag">${esc(x.label)} ${x.type==="percent"?"+"+x.value+"%":"+"+money(x.value)+"/hora"}</span>`).join("")}<small>${stateLabel[st]}${st==="free"&&pb?" · "+selDuration+" min: "+(pb.fee===0?"Gratis":money(pb.fee)):""}</small>`;
- const dis=st!=="free"&&!(role==="admin"&&st==="blocked");
+ const inner=`<b>${t.start}</b>${ex.map(x=>`<span class="extraTag">${esc(x.label)} ${x.type==="percent"?"+"+x.value+"%":"+"+money(x.value)+"/hora"}</span>`).join("")}<small>${stateLabel[st]}${st==="free"?(pb?" · "+durationLabel(selDuration)+": "+(pb.fee===0?"Gratis":money(pb.fee)):" · No cabe "+durationLabel(selDuration)):""}</small>`;
+ const dis=!rangeFree&&!(role==="admin"&&st==="blocked");
  return `<button class="hourbtn ${st} ${inSel?"sel":""}" ${dis?"disabled":""} title="${t.start}–${t.end}: ${stateLabel[st]}${ex.length?" · "+ex.map(extraLabel).join(", "):""}" onclick="clickHour('${t.start}')">${inner}</button>`}
 function clickHour(start){const c=comm(),z=zone();const end=toTime(toMin(start)+selDuration);
- const slotSt=rangeState(c,z,selDate,start,toTime(toMin(start)+30));
- if(role==="admin"&&slotSt==="blocked")return unblockRange(start,toTime(toMin(start)+30));
+ const slotSt=rangeState(c,z,selDate,start,toTime(toMin(start)+15));
+ if(role==="admin"&&slotSt==="blocked")return unblockRange(start,toTime(toMin(start)+15));
  if(slotSt!=="free")return toast("Esa hora está "+stateLabel[slotSt].toLowerCase()+", no se puede clicar");
  if(toMin(end)>toMin(z.closeTime))return toast("Ese tramo se sale del horario de la pista (cierra a las "+z.closeTime+")");
- if(rangeState(c,z,selDate,start,end)!=="free")return toast("Ese tramo de "+selDuration+" min pisa una reserva o un bloqueo. Elige otra hora o una duración menor.");
+ if(rangeState(c,z,selDate,start,end)!=="free")return toast("Ese tramo de "+durationLabel(selDuration)+" pisa una reserva o un bloqueo. Elige otra hora o una duración menor.");
  selStart=start;render();return true}
-function openReserveHourly(){const z=zone();if(!selStart)return toast("Clica primero la hora de inicio");
+function openReserveHourly(){const z=zone();if(!z.durations.includes(selDuration))return toast("Esa duración no está permitida en esta pista");if(!selStart)return toast("Clica primero la hora de inicio");
  const end=toTime(toMin(selStart)+selDuration);
  if(rangeState(comm(),z,selDate,selStart,end)!=="free")return toast("Ese tramo ya no está libre");
  openReserveModal({id:"h-"+selStart+"-"+selDuration,label:selStart+"–"+end,start:selStart,end})}
@@ -590,8 +597,9 @@ function confirmReserve(){const c=comm(),z=zone(),home=$("rHome").value.trim(),n
  const maxAdvance=z.type==="hourly"?(z.advanceDays??14):c.advanceDays;
  if(eventType!=="fixed"&&diffDays>maxAdvance)return toast("Este tipo de acto no se puede reservar con más de "+maxAdvance+" días de antelación ("+diffDays+" días). Solo está permitido si eliges \"Acto con fecha fija (Bautizo / Comunión / Evento señalado)\".");
  if(c.allocationMode==="limit"&&z.type!=="hourly"&&annualCount(c.id,home,selDate.slice(0,4))>=c.annualLimit)return toast("Has llegado al límite de "+c.annualLimit+" reserva(s) este año");
- const turnObj=pendingRange;
- const stNow=rangeState(c,z,selDate,turnObj.start,turnObj.end);
+  const turnObj=pendingRange;
+  if(z.type==="hourly"&&!z.durations.includes(toMin(turnObj.end)-toMin(turnObj.start)))return toast("Esa duración no está permitida en esta pista según las normas de la comunidad");
+  const stNow=rangeState(c,z,selDate,turnObj.start,turnObj.end);
  const competing=z.type==="turns"&&stNow==="pending"&&c.allocationMode==="priority";
  if(stNow!=="free"&&!competing)return toast(z.type==="hourly"?"Ese tramo ya no está libre: pisa una reserva o un bloqueo":"Ese turno ya no está libre");
  if(z.type==="hourly"&&z.maxWeekly>0){const wk=S.reservations.filter(r=>r.communityId===c.id&&r.zoneId===z.id&&r.home===home&&ACTIVE.includes(r.status)&&Math.abs(new Date(r.date)-new Date(selDate))<7*86400000).length;
@@ -746,7 +754,7 @@ function viewNotices(){const me=currentNeighbor();const list=S.notices.filter(n=
  $("view").innerHTML=`<section class="card"><h2>Avisos</h2>${list.length?list.map(n=>`<div class="card notice">${esc(n.text)}<br><small class="muted">${new Date(n.createdAt).toLocaleString("es-ES")}</small></div>`).join(""):'<p class="muted">Sin avisos.</p>'}
  <p class="muted">Aquí verás confirmaciones, plazos de pago y recordatorios de tu comunidad.</p></section>`}
 function inviteLinkFor(n){return location.href.split("#")[0]+"#invitacion="+n.inviteToken}
-function inviteMessage(n,c){return "Hola"+(n.name?" "+n.name:"")+", ya puedes reservar las zonas comunes de "+c.name+" en Community Hub. Abre tu enlace personal y entra directamente: "+inviteLinkFor(n)}
+function inviteMessage(n,c){return "Hola"+(n.name?" "+n.name:"")+", ya puedes reservar las zonas comunes de "+c.name+" en CommonNest. Abre tu enlace personal y entra directamente: "+inviteLinkFor(n)}
 async function copyNeighborInvite(id){const n=S.neighbors.find(x=>x.id===id);try{await navigator.clipboard.writeText(inviteLinkFor(n));toast("Enlace de invitación copiado")}catch(e){prompt("Copia el enlace de invitación:",inviteLinkFor(n))}}
 function viewNeighbors(){const c=comm();const list=S.neighbors.filter(n=>n.communityId===c.id);
  const inside=list.filter(n=>n.status==="joined").length;
@@ -840,7 +848,7 @@ function viewMoney(){const c=comm();const list=S.reservations.filter(r=>r.commun
  const fees=list.filter(r=>r.status==="confirmed").reduce((a,r)=>a+ +r.fee,0),deps=list.filter(r=>!r.depositReturned).reduce((a,r)=>a+ +r.deposit,0);
  $("view").innerHTML=`<section class="card"><h2>Dinero</h2><p>Cuotas confirmadas: <b>${money(fees)}</b><br>Fianzas pendientes de devolver: <b>${money(deps)}</b><br>IBAN: <b>${esc(c.iban||"sin configurar")}</b></p>
  <div class="row noprint"><button onclick="exportCSV()">Exportar Excel (CSV)</button><button class="soft" onclick="window.print()">Imprimir / PDF</button></div></section>
- <section class="card"><h2>Suscripción a Community Hub</h2><p class="muted">Administración: lo que paga esta comunidad por usar la aplicación. No es un precio de reserva; los precios de la sala y las pistas están en Ajustes &gt; Precios.</p><p>Plan <b>${esc(c.plan)}</b> · ${money(c.price)}/año · Estado <b>${esc(c.status)}</b><br>Mes gratis hasta <b>${fmt(c.trialEnds)}</b> · Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p>
+ <section class="card"><h2>Suscripción a CommonNest</h2><p class="muted">Administración: lo que paga esta comunidad por usar la aplicación. No es un precio de reserva; los precios de la sala y las pistas están en Ajustes &gt; Precios.</p><p>Plan <b>${esc(c.plan)}</b> · ${money(c.price)}/año · Estado <b>${esc(c.status)}</b><br>Mes gratis hasta <b>${fmt(c.trialEnds)}</b> · Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p>
  <div class="grid"><div><label>Estado</label><select id="subStatus">${["Mes gratis","Activa","Pausada","Cancelada"].map(s=>`<option ${s===c.status?"selected":""}>${s}</option>`).join("")}</select></div>
  <div><label>Precio suscripción (€/año)</label><input id="subPrice" type="number" value="${c.price}"></div>
  <div><label>Fecha de renovación</label><input id="subRenewal" type="date" value="${c.renewalDate||c.trialEnds||""}"></div></div>
@@ -888,8 +896,9 @@ function viewSettings(){const c=comm();
  else if(settingsTab==="zonas")body=`<section class="card"><h2>Zonas</h2><details class="help"><summary aria-label="Ayuda">?</summary><p>Sala por turnos o pista por horas. Precio o fianza en blanco = el de la comunidad.</p></details>
  ${c.zones.map(z=>zoneSettingsCard(c,z)).join("")}
  <label>Nueva zona</label><input id="newZone" placeholder="Pista de pádel, piscina, sala…">
- <label>Tipo</label><select id="newZoneType"><option value="turns">Sala por turnos largos</option><option value="hourly">Pista por horas</option></select>
- <button onclick="addZone()">Añadir zona</button></section>
+  <label>Tipo</label><select id="newZoneType" onchange="document.getElementById('newZoneDurWrap').style.display=this.value==='hourly'?'block':'none'"><option value="turns">Sala por turnos largos</option><option value="hourly">Pista por horas</option></select>
+  <div id="newZoneDurWrap" style="display:none"><label>Duraciones permitidas en la pista (según las normas)</label><div class="checks">${DURATION_OPTIONS.map(d=>`<label><input type="checkbox" class="newZoneDur" value="${d}" checked>${durationLabel(d)}</label>`).join("")}</div></div>
+  <button onclick="addZone()">Añadir zona</button></section>
  <section class="card"><h2>Bloquear una fecha completa</h2><label>Fecha</label><input id="blockDate" type="date" value="${selDate}">
  <label>Motivo</label><input id="blockReason" placeholder="Mantenimiento, acto de la comunidad…"><button class="amber" onclick="blockDay()">Bloquear día en la zona elegida</button></section>`;
  else body=`<section class="card"><h2>Comunidad</h2>
@@ -915,10 +924,10 @@ ${z.type==="hourly"?`<h3>Pista por horas (sin turnos)</h3><div class="grid">
  <div><label>Máx. reservas por semana y vivienda (0 = sin máximo)</label><input id="zMaxWeekly_${z.id}" type="number" value="${z.maxWeekly}"></div>
  <div><label>Precio por invitado de fuera (€)</label><input id="zGuestFee_${z.id}" type="number" value="${z.guestFee}"></div>
  <div><label>Invitados</label><select id="zGuests_${z.id}"><option value="0" ${!z.allowGuests?"selected":""}>No se cobran invitados</option><option value="1" ${z.allowGuests?"selected":""}>Permitir invitados con precio</option></select></div></div>
- <label>Duraciones que puede elegir el vecino</label><div class="checks">${[60,90,120].map(d=>`<label><input type="checkbox" class="zDur_${z.id}" value="${d}" ${z.durations.includes(d)?"checked":""}>${d} min</label>`).join("")}</div>
+ <label>Duraciones permitidas en esta pista (según las normas de la comunidad)</label><div class="checks">${DURATION_OPTIONS.map(d=>`<label><input type="checkbox" class="zDur_${z.id}" value="${d}" ${z.durations.includes(d)?"checked":""}>${durationLabel(d)}</label>`).join("")}</div><p class="muted">El vecino solo verá las duraciones marcadas. Los inicios van cada 15 minutos.</p>
  <h3>Extras por hora</h3>
  <p class="muted">Clica las horas concretas en la parrilla, pon etiqueta e importe y pulsa «Aplicar extra». Ejemplo: clica 19:00, 19:30, 20:00… y aplica Focos +3 €/hora. Para quitar un extra, clica de nuevo una hora que ya lo tenga.</p>
- <div class="hourgrid extraGrid">${hourSlots(z).map(t=>extraHourBtn(z,t)).join("")}</div>
+ <div class="hourgrid extraGrid">${hourSlots(z,30).map(t=>extraHourBtn(z,t)).join("")}</div>
  <div class="grid" style="margin-top:12px">
  <div><label>Etiqueta del extra</label><input id="zExtraLabel_${z.id}" placeholder="Focos, Hora punta…" value="Focos"></div>
  <div><label>Tipo</label><select id="zExtraType_${z.id}"><option value="fixed">Importe fijo €/hora</option><option value="percent">Porcentaje % del precio</option></select></div>
@@ -946,13 +955,15 @@ function saveSettings(){const c=comm();const v=id=>$(id)?$(id).value:null;
  if(v("sIban")!==null)c.iban=v("sIban").trim();if(v("sRules")!==null)c.rules=v("sRules");if(v("sPrivacy")!==null)c.privacy=v("sPrivacy");
  ["paymentRequest","confirmed","rejected","payment","reminder","waitlist"].forEach(k=>{const el=$("tpl_"+k);if(el)c.templates[k]=el.value});
  render();toast("Ajustes guardados")}
-function saveZone(zid){const c=comm(),z=c.zones.find(x=>x.id===zid);z.name=$("zName_"+zid).value.trim()||z.name;z.type=$("zType_"+zid).value;
+function saveZone(zid){const c=comm(),z=c.zones.find(x=>x.id===zid);
+  if($("zType_"+zid).value==="hourly"&&document.querySelector(".zDur_"+zid)&&![...document.querySelectorAll(".zDur_"+zid+":checked")].length)return toast("Elige al menos una duración permitida para la pista (30 min, 45 min, 1 h o 1 h 30)");
+  z.name=$("zName_"+zid).value.trim()||z.name;z.type=$("zType_"+zid).value;
  z.fee=$("zFee_"+zid).value===""?null:+$("zFee_"+zid).value;z.deposit=$("zDeposit_"+zid).value===""?null:+$("zDeposit_"+zid).value;
  z.weekendExtraType=$("zWeType_"+zid).value;z.weekendExtraValue=+$("zWeVal_"+zid).value||0;
  z.advanceDays=$("zAdvance_"+zid).value===""?(z.type==="hourly"?14:null):+$("zAdvance_"+zid).value;z.marginEnabled=$("zMargin_"+zid).value==="1";
  const days=readDays("zDay_"+zid);z.allowedDays=days.length?days:null;
  if(z.type==="hourly"){z.openTime=$("zOpen_"+zid)?.value||z.openTime;z.closeTime=$("zClose_"+zid)?.value||z.closeTime;
-  const durs=[...document.querySelectorAll(".zDur_"+zid+":checked")].map(x=>+x.value);if(durs.length)z.durations=durs.sort((a,b)=>a-b);
+   const durs=[...document.querySelectorAll(".zDur_"+zid+":checked")].map(x=>+x.value);z.durations=cleanDurations(durs.length?durs:z.durations);
   z.maxWeekly=+$("zMaxWeekly_"+zid)?.value||0;z.guestFee=+$("zGuestFee_"+zid)?.value||0;z.allowGuests=$("zGuests_"+zid)?.value==="1"}
  else z.turns.forEach(t=>{if($("tLabel_"+t.id)){t.label=$("tLabel_"+t.id).value.trim()||t.label;t.start=$("tStart_"+t.id).value||t.start;t.end=$("tEnd_"+t.id).value||t.end}});
  render();toast("Zona guardada")}
@@ -982,7 +993,9 @@ function applyHourExtra(zid){const z=comm().zones.find(x=>x.id===zid);const star
 function removeHourExtra(zid,xid){const z=comm().zones.find(x=>x.id===zid);z.hourExtras=(z.hourExtras||[]).filter(x=>x.id!==xid);render();toast("Extra quitado")}
 function deleteTurn(zid,tid){const z=comm().zones.find(x=>x.id===zid);if(z.turns.length<2)return toast("Debe quedar al menos un turno");if(!confirm("¿Eliminar este turno?"))return;z.turns=z.turns.filter(t=>t.id!==tid);render()}
 function addZone(){const name=$("newZone").value.trim();if(!name)return toast("Pon el nombre de la zona");const type=$("newZoneType").value;
- comm().zones.push(normalize({communities:[{zones:[{id:uid(),name,type,fee:type==="hourly"?0:null,deposit:type==="hourly"?0:null,turns:type==="hourly"?[]:[{id:uid(),label:"Mañana",start:"10:00",end:"14:00"},{id:uid(),label:"Tarde",start:"16:00",end:"22:00"}]}]}]}).communities[0].zones[0]);
+  const durs=[...document.querySelectorAll(".newZoneDur:checked")].map(x=>+x.value);
+  if(type==="hourly"&&!durs.length)return toast("Elige al menos una duración permitida para la pista (30 min, 45 min, 1 h o 1 h 30)");
+  comm().zones.push(normalize({communities:[{zones:[{id:uid(),name,type,fee:type==="hourly"?0:null,deposit:type==="hourly"?0:null,durations:durs,turns:type==="hourly"?[]:[{id:uid(),label:"Mañana",start:"10:00",end:"14:00"},{id:uid(),label:"Tarde",start:"16:00",end:"22:00"}]}]}]}).communities[0].zones[0]);
  render();toast("Zona añadida")}
 function addTurn(zid){const z=comm().zones.find(x=>x.id===zid);const label=prompt("Nombre del turno:","Mediodía");if(!label)return;
  const start=prompt("Hora de inicio (HH:MM):","14:00"),end=prompt("Hora de fin (HH:MM):","16:00");if(!start||!end)return;
@@ -991,7 +1004,7 @@ function deleteZone(zid){const c=comm();if(c.zones.length<2)return toast("Debe q
  c.zones=c.zones.filter(z=>z.id!==zid);selZone=c.zones[0].id;render()}
 function blockDay(){const z=zone();S.blocks.push({id:uid(),communityId:currentId,zoneId:z.id,date:$("blockDate").value,turnId:null,reason:$("blockReason").value});render();toast("Día bloqueado en "+z.name)}
 /* ============================================================
-   DATOS EN VIVO (v4.5)
+   DATOS EN VIVO (v4.6)
    Si APP_CONFIG tiene dirección y clave pública, la app lee y
    guarda en el servidor: acceso real, reglas por comunidad y
    rol, y reservas validadas por las funciones del servidor.
@@ -1003,7 +1016,7 @@ let sb=null,liveUser=null,liveInvitePreview=null,liveSnapshot=null,liveBusy=fals
 const liveUrl=()=>String(APP_CONFIG.backendUrl||"").trim().replace(/\/rest\/v1\/?$/,"").replace(/\/+$/,"");
 const t5=t=>t?String(t).slice(0,5):"";
 const msOf=t=>t?new Date(t).getTime():null;
-function liveErr(e){const m=(e&&e.message)||String(e||"Error");toast(m.length>180?m.slice(0,180):m);console.error("[Community Hub]",e)}
+function liveErr(e){const m=(e&&e.message)||String(e||"Error");toast(m.length>180?m.slice(0,180):m);console.error("[CommonNest]",e)}
 async function liveRpc(name,args){const{data,error}=await sb.rpc(name,args||{});if(error)throw error;return data}
 async function liveQuery(p){const{data,error}=await p;if(error)throw error;return data||[]}
 if(LIVE)processReservations=()=>false;
@@ -1012,7 +1025,7 @@ function zoneFromRow(z,turns,extras){return{id:z.id,name:z.name,type:z.zone_type
  allowedDays:z.allowed_days,durationMin:z.duration_minutes,openTime:t5(z.open_time),closeTime:t5(z.close_time),
  lightsFrom:t5(z.lights_from),lightsFeePerHour:+z.lights_fee_per_hour||0,weekendExtraType:z.weekend_extra_type,
  weekendExtraValue:+z.weekend_extra_value||0,maxWeekly:z.max_weekly_reservations,allowGuests:z.allow_guests,
- guestFee:+z.guest_fee||0,advanceDays:z.advance_days,marginEnabled:z.margin_enabled,durations:z.durations||[60,90,120],
+ guestFee:+z.guest_fee||0,advanceDays:z.advance_days,marginEnabled:z.margin_enabled,durations:cleanDurations(z.durations),
  turns:turns.filter(t=>t.zone_id===z.id).map(t=>({id:t.id,label:t.label,start:t5(t.start_time),end:t5(t.end_time)})),
  hourExtras:extras.filter(x=>x.zone_id===z.id).map(x=>({id:x.id,start:t5(x.start_time),end:t5(x.end_time),type:x.extra_type,value:+x.value||0,label:x.label,days:x.days||[0,1,2,3,4,5,6]}))}}
 function commFromRow(c,zones,turns,extras){return{id:c.id,_managerId:c.manager_id,name:c.name,color:c.color||"blue",
@@ -1367,7 +1380,7 @@ deleteNeighbor=function(id){
  }});
 
 
-/* --- Correo automático (v4.5): invitaciones y avisos ---
+/* --- Correo automático (v4.6): invitaciones y avisos ---
    La app solo pide el envío; la clave del servicio de correo vive
    como secreto en el servidor, nunca en esta app ni en pantalla.
    Si el correo automático aún no está activado, se ofrece el
@@ -1400,7 +1413,7 @@ async function flushEmails(){
  if(!LIVE||!liveUser)return;
  const now=Date.now();if(now-lastEmailFlush<60000)return;lastEmailFlush=now;
  try{await callEmailFunction({action:"flush"})}
- catch(e){console.info("[Community Hub] Correo:",e.message)}
+ catch(e){console.info("[CommonNest] Correo:",e.message)}
 }
 async function sendInviteEmail(id){
  const n=S.neighbors.find(x=>x.id===id),c=comm();
