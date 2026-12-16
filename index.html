@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reserva Sala Común Escalonia 15 — v1.9.7</title>
+  <title>Reserva Sala Común Escalonia 15 — v2 · Interfaz clara</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -173,6 +173,31 @@
     .swipe-card-foreground.dragging {
       transition: none;
     }
+
+    /* ===== v2 · Interfaz clara ===== */
+    body{background:linear-gradient(180deg,#eef7f1,#f7faf8 260px,#f3f6f4)!important;font-size:16px}
+    button{min-height:44px;border-bottom:3px solid rgba(15,41,34,.22)!important;box-shadow:0 3px 8px rgba(15,41,34,.13),inset 0 1px 0 rgba(255,255,255,.55)!important;transition:transform .08s,box-shadow .08s,filter .12s!important}
+    button:active{transform:translateY(2px);border-bottom-width:1px!important;box-shadow:0 1px 3px rgba(15,41,34,.16)!important}
+    button:disabled{box-shadow:none!important}
+    input,select,textarea{min-height:44px;font-size:16px!important;box-shadow:inset 0 2px 4px rgba(15,41,34,.08)}
+    .bg-white.rounded-2xl,.admin-panel{box-shadow:0 8px 22px rgba(15,41,34,.10),inset 0 1px 0 #fff!important;border-color:#d7e5dc!important}
+    header{position:sticky!important;top:0;z-index:40!important;background:rgba(255,255,255,.96)!important;color:#10241c!important;backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(15,41,34,.12)!important}
+    header nav{background:#e9f5ee!important}
+    header h2,header p{color:#10241c!important}
+    header .text-emerald-300,header .text-emerald-100,header .text-slate-200{color:#166534!important}
+    #landingScreen{background:linear-gradient(160deg,#e7f6ec,#ffffff 58%,#e0f2fe)!important;color:#10241c!important}
+    #landingScreen>div{background:rgba(255,255,255,.92)!important;border-color:#cfe5d7!important;color:#10241c}
+    #landingScreen .text-emerald-200{color:#166534!important;background:#dcfce7!important}
+    .day-tile{height:88px;border-radius:14px;box-shadow:0 4px 10px rgba(15,41,34,.10),inset 0 1px 0 #fff}
+    @media(min-width:640px){.day-tile{height:96px}}
+    .slot-label{font-size:.68rem}
+    .st-libre{background:#dcfce7;color:#14532d}.st-pendiente{background:#fef3c7;color:#92400e}.st-reservado{background:#fee2e2;color:#991b1b}
+    .st-bloqueado{background:repeating-linear-gradient(45deg,#e2e8f0,#e2e8f0 7px,#cbd5e1 7px,#cbd5e1 14px);color:#334155}
+    .v2-card{background:#fff;border:1px solid #d7e5dc;border-radius:18px;box-shadow:0 8px 22px rgba(15,41,34,.10);padding:16px}
+    .v2-btn{min-height:48px;padding:10px 16px;border-radius:14px;font-weight:800;cursor:pointer}
+    .v2-help{width:32px;height:32px;min-height:32px;border-radius:999px;background:#e0f2fe;color:#075985;font-weight:900}
+    details.v2-rules summary{cursor:pointer;font-weight:800;color:#14532d;min-height:44px;display:flex;align-items:center}
+    @media print{body{background:#fff!important}header,nav,button,#landingScreen,#toastBox{display:none!important}#adminFullInterface{position:static!important;overflow:visible!important}.admin-panel{box-shadow:none!important}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -418,6 +443,7 @@
     </header>
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-3.5 sm:py-5 space-y-4">
+      <div id="v2OwnerNotices" class="hidden space-y-2" aria-live="polite"></div>
       <!-- TAB 1: RESERVAR SALA -->
       <section id="tab-calendario" class="tab-panel space-y-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
@@ -469,9 +495,7 @@
           <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 shadow-sm space-y-3 h-fit">
             <div class="border-b border-slate-100 pb-2.5">
               <h3 class="text-sm sm:text-base font-bold text-slate-900">Solicitar Reserva en Exclusiva</h3>
-              <p class="text-xs text-slate-500 mt-0.5">
-                Cuota: <strong>50,00 €</strong> + Fianza: <strong>100,00 €</strong> (Total: <strong>150,00 €</strong>). Pago en 48 h.
-              </p>
+              <p id="v2FeeLine" class="text-sm text-slate-600 mt-0.5">Cuota: <strong>50,00 €</strong> + Fianza: <strong>100,00 €</strong> (Total: <strong>150,00 €</strong>). Pago en 48 h.</p>
             </div>
 
             <div class="space-y-2.5 text-xs">
@@ -535,6 +559,10 @@
                 </span>
               </label>
 
+              <details class="v2-rules rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1">
+                <summary>Normas de uso (resumen)</summary>
+                <div id="v2RulesText" class="pb-3 text-sm leading-relaxed text-slate-700 whitespace-pre-line"></div>
+              </details>
               <div id="annualLimitNotice" class="hidden p-2.5 rounded-xl text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-300"></div>
 
               <div id="ruleValidationMsg" class="hidden p-3 rounded-xl text-xs font-bold shadow-sm"></div>
@@ -546,6 +574,9 @@
               >
                 Solicitar reserva
               </button>
+              <button id="v2WaitlistBtn" type="button" class="hidden w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-sm cursor-pointer">Apuntarme a la lista de espera</button>
+              <div id="v2WaitlistInfo" class="hidden text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl p-3"></div>
+              <button id="v2PrivacyBtn" type="button" class="w-full py-2 text-sm font-bold text-emerald-800 underline cursor-pointer">Privacidad y datos personales</button>
             </div>
           </div>
         </div>
@@ -706,7 +737,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
-            <input id="loginPasswordInput" type="password" autocomplete="current-password" placeholder="123456 o tu contraseña" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <input id="loginPasswordInput" type="password" autocomplete="current-password" placeholder="Tu contraseña" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
           </div>
 
           <div class="flex items-center justify-between text-xs">
@@ -760,7 +791,7 @@
 
         <div>
           <label for="newOwnerPasswordInput" class="block text-xs font-semibold text-slate-700 mb-1">Nueva contraseña (mínimo 6 caracteres)</label>
-          <input id="newOwnerPasswordInput" type="password" minlength="6" autocomplete="new-password" placeholder="Elige una contraseña distinta a 123456" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+          <input id="newOwnerPasswordInput" type="password" minlength="6" autocomplete="new-password" placeholder="Elige una contraseña nueva" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
         </div>
 
         <div>
@@ -849,7 +880,7 @@
       <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-start justify-between gap-2">
         <div class="min-w-0">
           <span class="inline-block px-2 py-0.5 rounded bg-emerald-600/30 border border-emerald-400/40 text-[10px] font-bold uppercase tracking-wider text-emerald-200">
-            Admin · v1.9.7
+            Admin · v2 · Interfaz clara
           </span>
           <h2 id="adminHeaderTitle" class="text-sm sm:text-lg font-bold leading-snug truncate">
             Administrador — Escalonia 15
@@ -1002,13 +1033,35 @@
         </div>
       </div>
 
+      <details class="v2-card space-y-4"><summary class="text-base sm:text-lg font-extrabold cursor-pointer min-h-[44px] flex items-center">Herramientas v2: bloqueos, exportar y RGPD</summary>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <section class="space-y-2"><h4 class="font-extrabold">Bloquear fecha/turno</h4>
+            <input id="v2BlockDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+            <select id="v2BlockShift" class="w-full rounded-xl border border-slate-300 px-3 py-2"><option value="manana">Mañana</option><option value="tarde">Tarde</option><option value="ambos">Todo el día</option></select>
+            <input id="v2BlockReason" placeholder="Motivo: mantenimiento, acto…" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+            <button id="v2BlockBtn" class="v2-btn w-full bg-slate-800 text-white">Bloquear</button>
+            <div id="v2BlocksList" class="space-y-1 text-sm"></div>
+          </section>
+          <section class="space-y-2"><h4 class="font-extrabold">Exportar</h4>
+            <button id="v2ExportCsvBtn" class="v2-btn w-full bg-emerald-700 text-white">Descargar CSV (Excel)</button>
+            <button id="v2PrintBtn" class="v2-btn w-full bg-sky-700 text-white">Imprimir / guardar PDF</button>
+            <p class="text-sm text-slate-600">Incluye reservas, estados y fianzas devueltas.</p>
+            <h4 class="font-extrabold pt-2">Lista de espera</h4><div id="v2AdminWaitlist" class="space-y-1 text-sm"></div>
+          </section>
+          <section class="space-y-2"><h4 class="font-extrabold">Borrar datos de un vecino</h4>
+            <input id="v2DeleteNeighborEmail" type="email" placeholder="correo@vecino.es" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+            <button id="v2DeleteNeighborBtn" class="v2-btn w-full bg-red-700 text-white">Borrar datos personales</button>
+            <p class="text-sm text-slate-600">Borra perfil, autorización, lista de espera y anonimiza sus reservas. No borra su cuenta de acceso de Firebase Auth.</p>
+          </section>
+        </div>
+      </details>
       <!-- PESTAÑA 3: ALTA DE PROPIETARIOS -->
       <div id="admin-tab-alta-propietarios" class="admin-panel hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-base sm:text-lg font-bold text-slate-900">Alta de propietarios</h3>
             <p class="text-xs text-slate-500">
-              Escribe uno o varios correos separados por punto y coma (<code>;</code>). Se asignará la contraseña inicial <strong>123456</strong> y se abrirá tu correo con los datos de acceso.
+              Escribe uno o varios correos separados por punto y coma (<code>;</code>). Se asignará una contraseña inicial temporal y se abrirá tu correo con los datos de acceso.
             </p>
           </div>
           <span id="authorizedCountLabel" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold"></span>
@@ -1023,7 +1076,7 @@
               Abrir correo manualmente
             </a>
             <button id="saveBulkEmailsBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
-              Autorizar y abrir correo (123456)
+              Autorizar y abrir correo
             </button>
           </div>
         </div>
@@ -1053,6 +1106,22 @@
           </div>
         </div>
 
+        <div class="v2-card space-y-3">
+          <h4 class="font-extrabold text-slate-900">Comunidad y normas <button type="button" class="v2-help" data-v2-help="Estos datos se guardan en la configuración actual. Cambiar el nombre no mueve los datos existentes.">?</button></h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="text-xs font-semibold">Nombre de la comunidad<input id="cfgCommunityName" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></label>
+            <label class="text-xs font-semibold">Cuota (€)<input id="cfgFee" type="number" min="0" step="0.01" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></label>
+            <label class="text-xs font-semibold">Fianza (€)<input id="cfgDeposit" type="number" min="0" step="0.01" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></label>
+            <label class="text-xs font-semibold">Límite reservas/año<input id="cfgAnnualLimit" type="number" min="0" max="99" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></label>
+            <label class="text-xs font-semibold">Mañana inicio<input id="cfgMorningStart" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></label>
+            <label class="text-xs font-semibold">Mañana fin<input id="cfgMorningEnd" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></label>
+            <label class="text-xs font-semibold">Tarde inicio<input id="cfgAfternoonStart" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></label>
+            <label class="text-xs font-semibold">Tarde fin (dom-jue)<input id="cfgAfternoonEnd" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></label>
+            <label class="text-xs font-semibold">Tarde fin (vie/sáb/víspera)<input id="cfgAfternoonLateEnd" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></label>
+          </div>
+          <label class="block text-xs font-semibold">Resumen de normas al reservar<textarea id="cfgRulesSummary" rows="4" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea></label>
+          <label class="block text-xs font-semibold">Aviso de privacidad<textarea id="cfgPrivacyText" rows="4" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea></label>
+        </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Concepto por defecto</label>
           <input id="cfgPaymentConcept" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
@@ -1107,6 +1176,20 @@
       const INITIAL_OWNER_PASS = "123456";
       const PAYMENT_WINDOW_MS = 48 * 60 * 60 * 1000;
       const DEFAULT_PRIORITY_MARGIN_DAYS = 14;
+      const APP_CONFIG = Object.freeze({
+        communityName: "Escalonia 15", dbNode: "escalonia15", fee: 50, deposit: 100, annualLimit: 2,
+        morningStart: "10:00", morningEnd: "16:30", afternoonStart: "17:30", afternoonEnd: "22:00", afternoonLateEnd: "24:00",
+        rulesSummary: "Deja la sala recogida y limpia, respeta el horario del turno, no saques mobiliario, mantén la puerta cerrada y hazte responsable de tus invitados y de cualquier desperfecto.",
+        privacyText: "La comunidad usa tu correo, vivienda y reservas solo para gestionar la sala común y las fianzas. Puedes pedir acceso, rectificación o supresión a la administración. No se ceden datos a terceros salvo obligación legal o proveedores técnicos necesarios."
+      });
+      const dbPath = (...parts) => [APP_CONFIG.dbNode, ...parts].join("/");
+      const money = n => Number(n || 0).toLocaleString("es-ES", {style:"currency", currency:"EUR"});
+      function getCfg() {
+        const c = (typeof state !== "undefined" && state.adminConfig) || {};
+        const num = (v, d) => Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : d;
+        return { ...APP_CONFIG, ...c, fee:num(c.fee,APP_CONFIG.fee), deposit:num(c.deposit,APP_CONFIG.deposit),
+          annualLimit:Math.floor(num(c.annualLimit,APP_CONFIG.annualLimit)) };
+      }
 
       const firebaseConfig = {
         apiKey: "AIzaSyCB15Exkb3uDkYrSzapnXNGbpHJsb32EHs",
@@ -1166,7 +1249,7 @@ La administración ha dado el visto bueno a tu solicitud de reserva en exclusiva
 
 - Fecha: {{FECHA}}
 - Turno: {{TURNO}} ({{HORARIO}})
-- Importe total: 150,00 € (50,00 € cuota de exclusividad + 100,00 € fianza reembolsable)
+- Importe total: {{TOTAL}} ({{CUOTA}} cuota de exclusividad + {{FIANZA}} fianza reembolsable)
 - IBAN: {{IBAN}}
 - Concepto: {{CONCEPTO}}
 
@@ -1175,7 +1258,7 @@ Tienes 48 horas para hacer el pago. Una vez que lo hagas se te confirmará la re
         admins: [{ email: ADMIN_EMAIL, uid: ADMIN_UID }],
         authorizedEmails: {},
         users: {},
-        reservations: []
+        reservations: [], waitlist: {}, blockedSlots: {}
       };
 
       function setModalError(elementId, message) {
@@ -1314,13 +1397,13 @@ Tienes 48 horas para hacer el pago. Una vez que lo hagas se te confirmará la re
       }
 
       function getShiftScheduleText(isoStr, shift) {
-        if (normalizeShift(shift) === "manana") return "10:00 a 16:30 h";
-        const [y, m, d] = isoStr.split("-").map(Number);
-        const dayOfWeek = new Date(y, m - 1, d).getDay();
-        if (dayOfWeek === 5 || dayOfWeek === 6) {
-          return "17:30 a 24:00 h (Viernes/Sábado/Víspera)";
-        }
-        return "17:30 a 22:00 h (Domingo a Jueves)";
+        const c = getCfg();
+        if (normalizeShift(shift) === "manana") return `${c.morningStart} a ${c.morningEnd} h`;
+        const [y, m, d] = String(isoStr).split("-").map(Number);
+        const dow = new Date(y, m - 1, d).getDay();
+        return (dow === 5 || dow === 6)
+          ? `${c.afternoonStart} a ${c.afternoonLateEnd} h (Viernes/Sábado/Víspera)`
+          : `${c.afternoonStart} a ${c.afternoonEnd} h (Domingo a Jueves)`;
       }
 
       function showToast(message, isError = false) {
@@ -1540,6 +1623,8 @@ Administración Escalonia 15`
             normalizeShift(r.shift) === targetShift
         );
 
+        const blockKey = `${targetDate}__${targetShift}`;
+        if (state.blockedSlots && state.blockedSlots[blockKey]) return "bloqueado";
         if (slotItems.some(isBlockingSlotReservation)) {
           return "reservado";
         }
@@ -1643,7 +1728,7 @@ Administración Escalonia 15`
                 paymentWindowStartedAt: startedAt,
                 paymentWindowOnMarginOnly: false
               }, false);
-              db.ref(`escalonia15/reservations/${item.id}`).update({
+              db.ref(`${APP_CONFIG.dbNode}/reservations/${item.id}`).update({
                 paymentWindowStartedAt: startedAt,
                 paymentWindowOnMarginOnly: false
               }).catch(() => {});
@@ -1682,7 +1767,7 @@ Administración Escalonia 15`
             };
             upsertReservationInLocalState(id, patch, false);
             try {
-              await db.ref(`escalonia15/reservations/${id}`).update(patch);
+              await db.ref(`${APP_CONFIG.dbNode}/reservations/${id}`).update(patch);
             } catch (_) {}
           }
 
@@ -1690,7 +1775,7 @@ Administración Escalonia 15`
             const patch = { requiresManualMarginDecision: true };
             upsertReservationInLocalState(id, patch, false);
             try {
-              await db.ref(`escalonia15/reservations/${id}`).update(patch);
+              await db.ref(`${APP_CONFIG.dbNode}/reservations/${id}`).update(patch);
             } catch (_) {}
           }
 
@@ -1714,7 +1799,7 @@ Administración Escalonia 15`
           welcomeEl.textContent = "Bienvenido";
           document.getElementById("formUserEmail").textContent = "Sin sesión";
           document.getElementById("formUserUnit").textContent = "-";
-          document.getElementById("formUserCount").textContent = "0 / 2";
+          document.getElementById("formUserCount").textContent = `0 / ${getCfg().annualLimit}`;
           document.getElementById("annualLimitNotice").classList.add("hidden");
           return;
         }
@@ -1728,11 +1813,11 @@ Administración Escalonia 15`
 
         const targetYear = selectedSlot ? Number(selectedSlot.date.split("-")[0]) : new Date().getFullYear();
         const usedCount = getUserYearReservationCount(authUser.email, targetYear);
-        document.getElementById("formUserCount").textContent = `${usedCount} / 2 (${targetYear})`;
+        document.getElementById("formUserCount").textContent = `${usedCount} / ${getCfg().annualLimit} (${targetYear})`;
 
         const limitNotice = document.getElementById("annualLimitNotice");
-        limitNotice.textContent = usedCount >= 2
-          ? `Llevas ${usedCount} reservas en el año ${targetYear} (límite habitual: 2). Puedes enviar la solicitud para revisión de administración.`
+        limitNotice.textContent = usedCount >= getCfg().annualLimit
+          ? `Llevas ${usedCount} reservas en el año ${targetYear} (límite habitual: ${getCfg().annualLimit}). Puedes enviar la solicitud para revisión de administración.`
           : `Llevas ${usedCount} reserva(s) en el año ${targetYear}.`;
         limitNotice.classList.remove("hidden");
       }
@@ -1784,6 +1869,11 @@ Administración Escalonia 15`
           return false;
         }
 
+        if (getSlotVisualState(selectedSlot.date, selectedSlot.shift) === "bloqueado") {
+          msgBox.textContent = "Este turno está bloqueado por mantenimiento o un acto de la comunidad.";
+          msgBox.className = "p-3 rounded-xl text-sm font-bold bg-slate-100 text-slate-800 border border-slate-400";
+          btn.disabled = true; return false;
+        }
         const existingBlocking = state.reservations.find(
           r => r &&
             normalizeDateISO(r.date) === selectedSlot.date &&
@@ -1846,6 +1936,7 @@ Administración Escalonia 15`
       function getShiftClass(dateISO, shift, isAdminView = false) {
         const visual = getSlotVisualState(dateISO, shift);
         if (visual === "reservado") return "st-reservado";
+        if (visual === "bloqueado") return "st-bloqueado";
         if (visual === "pendiente") return "st-pendiente";
 
         if (!isAdminView && authUser) {
@@ -1864,6 +1955,7 @@ Administración Escalonia 15`
         if (visual === "reservado") {
           return `<span class="slot-label">${prefix}: Reservado</span>`;
         }
+        if (visual === "bloqueado") return `<span class="slot-label">${prefix}: Bloqueado</span>`;
         if (visual === "pendiente") {
           return `<span class="slot-label">${prefix}: Pendiente</span>`;
         }
@@ -2088,7 +2180,7 @@ Administración Escalonia 15`
         const updated = { ...reservation, ...patch };
         upsertReservationInLocalState(reservation.id, patch);
 
-        db.ref(`escalonia15/reservations/${reservation.id}`)
+        db.ref(`${APP_CONFIG.dbNode}/reservations/${reservation.id}`)
           .update(patch)
           .catch(err => {
             showToast("No se pudo guardar el plazo de pago de 48h: " + err.message, true);
@@ -2113,7 +2205,11 @@ Administración Escalonia 15`
           .replace(/\{\{TURNO\}\}/g, shiftLabel)
           .replace(/\{\{HORARIO\}\}/g, schedule)
           .replace(/\{\{IBAN\}\}/g, state.adminConfig.iban || "(IBAN pendiente)")
-          .replace(/\{\{CONCEPTO\}\}/g, concept);
+          .replace(/\{\{CONCEPTO\}\}/g, concept)
+          .replace(/\{\{CUOTA\}\}/g, money(getCfg().fee))
+          .replace(/\{\{FIANZA\}\}/g, money(getCfg().deposit))
+          .replace(/\{\{TOTAL\}\}/g, money(getCfg().fee + getCfg().deposit))
+          .replace(/\{\{COMUNIDAD\}\}/g, getCfg().communityName);
 
         document.getElementById("mailToInput").value = reservation.ownerEmail || "";
         document.getElementById("mailFromInput").value = state.adminConfig.adminEmail || ADMIN_EMAIL;
@@ -2380,7 +2476,7 @@ Administración Escalonia 15`
             hiddenCancelledIds.add(id);
             renderMyReservations();
             try {
-              await db.ref(`escalonia15/reservations/${id}`).update({ hiddenByOwner: true });
+              await db.ref(`${APP_CONFIG.dbNode}/reservations/${id}`).update({ hiddenByOwner: true });
             } catch (_) {}
             showToast("Reserva anulada eliminada de tu lista.");
           });
@@ -2531,6 +2627,11 @@ Administración Escalonia 15`
         document.getElementById("cfgPaymentConcept").value = state.adminConfig.concept || "";
         document.getElementById("cfgPriorityMarginDays").value = String(marginDays);
         document.getElementById("cfgMailTemplate").value = state.adminConfig.mailTemplate || "";
+        const c2 = getCfg();
+        [["cfgCommunityName",c2.communityName],["cfgFee",c2.fee],["cfgDeposit",c2.deposit],["cfgAnnualLimit",c2.annualLimit],
+         ["cfgMorningStart",c2.morningStart],["cfgMorningEnd",c2.morningEnd],["cfgAfternoonStart",c2.afternoonStart],
+         ["cfgAfternoonEnd",c2.afternoonEnd],["cfgAfternoonLateEnd",c2.afternoonLateEnd],["cfgRulesSummary",c2.rulesSummary],
+         ["cfgPrivacyText",c2.privacyText]].forEach(([id,v])=>{const el=document.getElementById(id); if(el && document.activeElement!==el) el.value=v;});
         document.getElementById("adminsListSummary").innerHTML =
           `Administradores: <strong>${(state.admins || []).map(a => a.email || a).join(", ")}</strong>`;
 
@@ -2724,7 +2825,7 @@ Administración Escalonia 15`
             const nextVal = chk.checked;
             upsertReservationInLocalState(id, { depositReturned: nextVal });
             try {
-              await db.ref(`escalonia15/reservations/${id}`).update({ depositReturned: nextVal });
+              await db.ref(`${APP_CONFIG.dbNode}/reservations/${id}`).update({ depositReturned: nextVal });
             } catch (err) {
               showToast("Error al guardar marca de fianza: " + err.message, true);
             }
@@ -2854,7 +2955,7 @@ Administración Escalonia 15`
                 if (!other || other.id === id || other.createdByAdmin) return;
                 if (other.status === "cancelada" || other.status === "no_autorizada" || other.status === "no_adjudicada") return;
                 if (normalizeDateISO(other.date) === targetDate && normalizeShift(other.shift) === targetShift) {
-                  siblingUpdates[`escalonia15/reservations/${other.id}`] = {
+                  siblingUpdates[`${APP_CONFIG.dbNode}/reservations/${other.id}`] = {
                     status: "no_adjudicada",
                     paymentWindowStartedAt: null,
                     paymentWindowOnMarginOnly: false,
@@ -2872,7 +2973,7 @@ Administración Escalonia 15`
 
             upsertReservationInLocalState(id, patch);
             try {
-              await db.ref(`escalonia15/reservations/${id}`).update(patch);
+              await db.ref(`${APP_CONFIG.dbNode}/reservations/${id}`).update(patch);
               if (Object.keys(siblingUpdates).length) {
                 await db.ref().update(siblingUpdates);
               }
@@ -3137,7 +3238,7 @@ Administración Escalonia 15`
         evaluateMarginTransitions();
       }
 
-      const reservationsDbRef = db.ref("escalonia15/reservations");
+      const reservationsDbRef = db.ref(APP_CONFIG.dbNode + "/reservations");
       reservationsDbRef.on("value", snap => {
         const rawObj = snap.val() || {};
         const prevById = new Map(state.reservations.map(r => [r.id, r]));
@@ -3169,7 +3270,7 @@ Administración Escalonia 15`
         syncReservationsFromSnapshot(rawObj);
       });
 
-      db.ref("escalonia15/adminConfig").on("value", snap => {
+      db.ref(APP_CONFIG.dbNode + "/adminConfig").on("value", snap => {
         if (snap.exists()) {
           const cfgVal = snap.val() || {};
           state.adminConfig = { ...state.adminConfig, ...cfgVal };
@@ -3191,12 +3292,12 @@ Administración Escalonia 15`
         }
       });
 
-      db.ref("escalonia15/authorizedEmails").on("value", snap => {
+      db.ref(APP_CONFIG.dbNode + "/authorizedEmails").on("value", snap => {
         state.authorizedEmails = snap.val() || {};
         refreshAllViewsNow();
       });
 
-      db.ref("escalonia15/users").on("value", snap => {
+      db.ref(APP_CONFIG.dbNode + "/users").on("value", snap => {
         state.users = snap.val() || {};
         if (authUser && !isCurrentUserAdmin && state.users[authUser.uid]) {
           currentUserProfile = state.users[authUser.uid];
@@ -3247,7 +3348,7 @@ Administración Escalonia 15`
 
         if (authUser) {
           try {
-            await db.ref("escalonia15/adminConfig").set(updatedConfig);
+            await db.ref(APP_CONFIG.dbNode + "/adminConfig").set(updatedConfig);
           } catch (_) {}
         }
         showToast(`Margen actualizado a ${priorityMarginDays} días.`);
@@ -3301,7 +3402,7 @@ Administración Escalonia 15`
         refreshAllViewsNow();
 
         try {
-          await db.ref(`escalonia15/users/${targetUid}`).set(updatedUserRecord);
+          await db.ref(`${APP_CONFIG.dbNode}/users/${targetUid}`).set(updatedUserRecord);
           showToast("Datos y contador de reservas del vecino actualizados.");
         } catch (err) {
           setModalError("editNeighborError", "Error al guardar cambios del vecino: " + err.message);
@@ -3321,7 +3422,7 @@ Administración Escalonia 15`
           dismissedDepositIds.add(id);
           upsertReservationInLocalState(id, { depositReturned: true, depositConfirmedAndDismissed: true });
           try {
-            await db.ref(`escalonia15/reservations/${id}`).update({
+            await db.ref(`${APP_CONFIG.dbNode}/reservations/${id}`).update({
               depositReturned: true,
               depositConfirmedAndDismissed: true
             });
@@ -3342,7 +3443,7 @@ Administración Escalonia 15`
           upsertReservationInLocalState(found.id, patch);
 
           try {
-            await db.ref(`escalonia15/reservations/${found.id}`).update(patch);
+            await db.ref(`${APP_CONFIG.dbNode}/reservations/${found.id}`).update(patch);
             showToast(
               found.status === "reservado" && daysBefore !== null && daysBefore < 7
                 ? "Reserva confirmada anulada con menos de 7 días de antelación."
@@ -3359,7 +3460,7 @@ Administración Escalonia 15`
           const patch = { status: "cancelada", cancelledByOwner: false };
           upsertReservationInLocalState(id, patch);
           try {
-            await db.ref(`escalonia15/reservations/${id}`).update(patch);
+            await db.ref(`${APP_CONFIG.dbNode}/reservations/${id}`).update(patch);
             showToast("Reserva anulada.");
           } catch (err) {
             showToast("Error al anular: " + err.message, true);
@@ -3371,7 +3472,7 @@ Administración Escalonia 15`
           const id = action.id;
           removeReservationFromLocalState(id);
           try {
-            await db.ref(`escalonia15/reservations/${id}`).remove();
+            await db.ref(`${APP_CONFIG.dbNode}/reservations/${id}`).remove();
             showToast("Registro eliminado.");
           } catch (err) {
             showToast("Error al eliminar registro: " + err.message, true);
@@ -3384,7 +3485,7 @@ Administración Escalonia 15`
           const patch = { status: "no_autorizada", cancelledByOwner: false };
           upsertReservationInLocalState(id, patch);
           try {
-            await db.ref(`escalonia15/reservations/${id}`).update(patch);
+            await db.ref(`${APP_CONFIG.dbNode}/reservations/${id}`).update(patch);
             showToast("Reserva marcada como NO AUTORIZADA.");
           } catch (err) {
             showToast("Error al marcar no autorizada: " + err.message, true);
@@ -3443,7 +3544,7 @@ Administración Escalonia 15`
           activeScreen = (savedScreen === "admin" && !isCurrentUserAdmin) ? "owner" : savedScreen;
         }
 
-        const targetRef = db.ref(`escalonia15/users/${user.uid}`);
+        const targetRef = db.ref(`${APP_CONFIG.dbNode}/users/${user.uid}`);
         const listener = async profSnap => {
           if (!auth.currentUser || auth.currentUser.uid !== user.uid || isSigningOut) return;
           currentUserProfile = profSnap.val();
@@ -3538,7 +3639,7 @@ Administración Escalonia 15`
         try {
           await authUser.updatePassword(p1);
           lastEnteredPassword = p1;
-          await db.ref(`escalonia15/users/${authUser.uid}`).update({
+          await db.ref(`${APP_CONFIG.dbNode}/users/${authUser.uid}`).update({
             mustChangePassword: false,
             updatedAt: new Date().toISOString()
           });
@@ -3650,9 +3751,9 @@ Administración Escalonia 15`
         upsertReservationInLocalState(tempId, payload);
 
         try {
-          const newRef = db.ref("escalonia15/reservations").push();
+          const newRef = db.ref(APP_CONFIG.dbNode + "/reservations").push();
           const realId = newRef.key;
-          const txResult = await db.ref("escalonia15/reservations").transaction(currentAll => {
+          const txResult = await db.ref(APP_CONFIG.dbNode + "/reservations").transaction(currentAll => {
             const map = (currentAll && typeof currentAll === "object") ? { ...currentAll } : {};
             const hasConflict = Object.values(map).some(existing => {
               if (!existing || typeof existing !== "object") return false;
@@ -3680,12 +3781,12 @@ Administración Escalonia 15`
           state.reservations = state.reservations.filter(r => r.id !== tempId);
           if (!txResult.committed) {
             try {
-              const freshSnap = await db.ref("escalonia15/reservations").once("value");
+              const freshSnap = await db.ref(APP_CONFIG.dbNode + "/reservations").once("value");
               syncReservationsFromSnapshot(freshSnap.val() || {});
             } catch (_) {}
             const stillBlocked = Boolean(getActiveSlotReservation(cleanDate, cleanShift) || getActiveSlotReservation(cleanDate, otherShift));
             if (!stillBlocked) {
-              await db.ref(`escalonia15/reservations/${realId}`).set(payload);
+              await db.ref(`${APP_CONFIG.dbNode}/reservations/${realId}`).set(payload);
               upsertReservationInLocalState(realId, payload);
               showToast(
                 isOutsideMargin
@@ -3846,7 +3947,7 @@ Administración Escalonia 15`
             mustChangePassword: false,
             updatedAt: new Date().toISOString()
           };
-          await db.ref(`escalonia15/users/${authUser.uid}`).set(updatedProfile);
+          await db.ref(`${APP_CONFIG.dbNode}/users/${authUser.uid}`).set(updatedProfile);
           currentUserProfile = updatedProfile;
           state.users[authUser.uid] = updatedProfile;
 
@@ -3962,9 +4063,9 @@ Administración Escalonia 15`
         upsertReservationInLocalState(tempId, payload);
 
         try {
-          const newRef = db.ref("escalonia15/reservations").push();
+          const newRef = db.ref(APP_CONFIG.dbNode + "/reservations").push();
           const realId = newRef.key;
-          const txResult = await db.ref("escalonia15/reservations").transaction(currentAll => {
+          const txResult = await db.ref(APP_CONFIG.dbNode + "/reservations").transaction(currentAll => {
             const map = (currentAll && typeof currentAll === "object") ? currentAll : {};
             const hasBlocking = Object.values(map).some(existing => {
               if (!existing || typeof existing !== "object") return false;
@@ -4028,7 +4129,7 @@ Administración Escalonia 15`
 
             try {
               const secCred = await secondaryAuth.createUserWithEmailAndPassword(email, INITIAL_OWNER_PASS);
-              await secondaryDb.ref(`escalonia15/users/${secCred.user.uid}`).set({
+              await secondaryDb.ref(`${APP_CONFIG.dbNode}/users/${secCred.user.uid}`).set({
                 email,
                 role: "owner",
                 active: true,
@@ -4044,7 +4145,7 @@ Administración Escalonia 15`
             }
           }
 
-          await db.ref("escalonia15/authorizedEmails").update(updates);
+          await db.ref(APP_CONFIG.dbNode + "/authorizedEmails").update(updates);
           Object.entries(updates).forEach(([k, v]) => {
             state.authorizedEmails[k] = v;
           });
@@ -4076,6 +4177,17 @@ Administración Escalonia 15`
           iban: document.getElementById("cfgAdminIban").value.trim(),
           concept: document.getElementById("cfgPaymentConcept").value.trim(),
           priorityMarginDays,
+          communityName: document.getElementById("cfgCommunityName").value.trim() || APP_CONFIG.communityName,
+          fee: Math.max(0, Number(document.getElementById("cfgFee").value) || 0),
+          deposit: Math.max(0, Number(document.getElementById("cfgDeposit").value) || 0),
+          annualLimit: Math.max(0, Math.floor(Number(document.getElementById("cfgAnnualLimit").value) || 0)),
+          morningStart: document.getElementById("cfgMorningStart").value || APP_CONFIG.morningStart,
+          morningEnd: document.getElementById("cfgMorningEnd").value || APP_CONFIG.morningEnd,
+          afternoonStart: document.getElementById("cfgAfternoonStart").value || APP_CONFIG.afternoonStart,
+          afternoonEnd: document.getElementById("cfgAfternoonEnd").value || APP_CONFIG.afternoonEnd,
+          afternoonLateEnd: document.getElementById("cfgAfternoonLateEnd").value || APP_CONFIG.afternoonLateEnd,
+          rulesSummary: document.getElementById("cfgRulesSummary").value.trim(),
+          privacyText: document.getElementById("cfgPrivacyText").value.trim(),
           mailTemplate: document.getElementById("cfgMailTemplate").value,
           admins: state.admins
         };
@@ -4085,7 +4197,7 @@ Administración Escalonia 15`
         evaluateMarginTransitions();
 
         try {
-          await db.ref("escalonia15/adminConfig").set(updatedConfig);
+          await db.ref(APP_CONFIG.dbNode + "/adminConfig").set(updatedConfig);
           showToast(`Plantilla, IBAN y margen (${priorityMarginDays} días) guardados.`);
         } catch (err) {
           showToast("Error al guardar configuración: " + err.message, true);
@@ -4113,7 +4225,7 @@ Administración Escalonia 15`
         refreshAllViewsNow();
 
         try {
-          await db.ref("escalonia15/adminConfig/admins").set(state.admins);
+          await db.ref(APP_CONFIG.dbNode + "/adminConfig/admins").set(state.admins);
           document.getElementById("newAdminEmailInput").value = "";
           document.getElementById("newAdminUidInput").value = "";
           showToast("Administrador guardado.");
@@ -4162,6 +4274,100 @@ Administración Escalonia 15`
           });
         }
       } catch (_) {}
+
+
+      /* ===== v2: lista de espera, bloqueos, avisos, exportación y RGPD ===== */
+      const v2Esc = v => String(v ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      const slotKey = (date, shift) => `${normalizeDateISO(date)}__${normalizeShift(shift)}`;
+      const waitlistItems = () => Object.entries(state.waitlist || {}).map(([id,v])=>({id,...v})).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+      function v2ApplyConfigText() {
+        const c=getCfg();
+        document.title=`Reserva Sala Común ${c.communityName} — v2 · Interfaz clara`;
+        const fee=document.getElementById("v2FeeLine");
+        if(fee) fee.innerHTML=`Cuota: <strong>${money(c.fee)}</strong> + Fianza: <strong>${money(c.deposit)}</strong> (Total: <strong>${money(c.fee+c.deposit)}</strong>). Pago en 48 h.`;
+        const rules=document.getElementById("v2RulesText"); if(rules) rules.textContent=c.rulesSummary;
+      }
+      function v2RenderNotices() {
+        const box=document.getElementById("v2OwnerNotices"); if(!box) return;
+        const notes=[];
+        if(authUser && !isCurrentUserAdmin){
+          const tomorrow=new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+          const tIso=formatDateISO(tomorrow);
+          state.reservations.filter(r=>r.status==="reservado"&&normalizeDateISO(r.date)===tIso&&(r.ownerEmail||"").toLowerCase()===authUser.email.toLowerCase())
+            .forEach(r=>notes.push(`<div class="v2-card !bg-sky-50 border-sky-300"><strong>Recordatorio:</strong> mañana tienes la sala, turno ${getShiftLabel(r.shift)} (${getShiftScheduleText(r.date,r.shift)}).</div>`));
+          waitlistItems().filter(w=>(w.ownerEmail||"").toLowerCase()===authUser.email.toLowerCase()).forEach(w=>{
+            if(getSlotVisualState(w.date,w.shift)==="libre") notes.push(`<div class="v2-card !bg-emerald-50 border-emerald-400"><strong>¡Turno libre!</strong> ${formatDateSpanish(w.date)} · ${getShiftLabel(w.shift)}. Estabas en lista de espera: selecciónalo en el calendario para solicitarlo.</div>`);
+          });
+        }
+        box.innerHTML=notes.join(""); box.classList.toggle("hidden",!notes.length);
+      }
+      function v2RenderWaitlistUI() {
+        const btn=document.getElementById("v2WaitlistBtn"), info=document.getElementById("v2WaitlistInfo");
+        if(!btn||!info) return;
+        let show=false,msg="";
+        if(authUser && selectedSlot){
+          const visual=getSlotVisualState(selectedSlot.date,selectedSlot.shift);
+          const mine=waitlistItems().filter(w=>slotKey(w.date,w.shift)===slotKey(selectedSlot.date,selectedSlot.shift));
+          const pos=mine.findIndex(w=>(w.ownerEmail||"").toLowerCase()===authUser.email.toLowerCase());
+          show=(visual==="reservado"||visual==="pendiente")&&pos<0;
+          if(pos>=0) msg=`Estás en lista de espera para este turno (posición ${pos+1}). Te avisaremos aquí si se libera.`;
+          else if(mine.length) msg=`Hay ${mine.length} persona(s) en lista de espera para este turno.`;
+        }
+        btn.classList.toggle("hidden",!show); info.textContent=msg; info.classList.toggle("hidden",!msg);
+        const admin=document.getElementById("v2AdminWaitlist");
+        if(admin){ const items=waitlistItems(); admin.innerHTML=items.length?items.map(w=>`<div class="flex justify-between gap-2 border-b py-1"><span>${v2Esc(formatDateSpanish(w.date))} · ${getShiftLabel(w.shift)}<br><small>${v2Esc(w.housing||w.ownerEmail||"")}</small></span><button class="underline font-bold" data-v2-wait-mail="${v2Esc(w.id)}">Correo</button></div>`).join(""):"Sin lista de espera.";
+          admin.querySelectorAll("[data-v2-wait-mail]").forEach(b=>b.onclick=()=>{const w=items.find(x=>x.id===b.dataset.v2WaitMail); if(!w)return;
+            location.href=`mailto:${encodeURIComponent(w.ownerEmail||"")}?subject=${encodeURIComponent("Sala común: turno en lista de espera")}&body=${encodeURIComponent(`Hola, el turno ${formatDateSpanish(w.date)} (${getShiftLabel(w.shift)}) está ${getSlotVisualState(w.date,w.shift)==="libre"?"libre":"ocupado"}. Entra en la app para solicitarlo si sigue libre.`)}`;});
+        }
+        const blocks=document.getElementById("v2BlocksList");
+        if(blocks){ const items=Object.entries(state.blockedSlots||{}).sort(); blocks.innerHTML=items.length?items.map(([k,v])=>`<div class="flex justify-between gap-2 border-b py-1"><span>${v2Esc(formatDateSpanish(k.split("__")[0]))} · ${getShiftLabel(k.split("__")[1])}<br><small>${v2Esc(v.reason||"Bloqueado")}</small></span><button class="underline font-bold text-red-700" data-v2-unblock="${v2Esc(k)}">Quitar</button></div>`).join(""):"Sin bloqueos.";
+          blocks.querySelectorAll("[data-v2-unblock]").forEach(b=>b.onclick=async()=>{try{await db.ref(dbPath("blockedSlots",b.dataset.v2Unblock)).remove();showToast("Bloqueo eliminado.");}catch(e){showToast("No se pudo quitar: "+e.message,true);}});}
+      }
+      function v2Refresh(){ v2ApplyConfigText(); v2RenderNotices(); v2RenderWaitlistUI(); }
+      db.ref(dbPath("waitlist")).on("value",snap=>{state.waitlist=snap.val()||{};v2Refresh();},()=>{});
+      db.ref(dbPath("blockedSlots")).on("value",snap=>{state.blockedSlots=snap.val()||{};refreshAllViewsNow();v2Refresh();},()=>{});
+      document.getElementById("v2WaitlistBtn").addEventListener("click",async()=>{
+        if(!authUser||!selectedSlot){showToast("Inicia sesión y elige un turno ocupado.",true);return;}
+        const payload={date:selectedSlot.date,shift:selectedSlot.shift,ownerEmail:authUser.email,ownerUid:authUser.uid,
+          housing:getUserHousingLabel(currentUserProfile),createdAt:new Date().toISOString(),status:"espera"};
+        try{await db.ref(dbPath("waitlist")).push(payload);showToast("Apuntado a la lista de espera. Te avisaremos en la app si se libera.");}
+        catch(e){showToast("No se pudo apuntar: "+e.message,true);}
+      });
+      document.getElementById("v2PrivacyBtn").addEventListener("click",()=>alert(getCfg().privacyText));
+      document.querySelectorAll("[data-v2-help]").forEach(b=>b.addEventListener("click",()=>alert(b.dataset.v2Help)));
+      document.getElementById("v2BlockBtn").addEventListener("click",async()=>{
+        const date=normalizeDateISO(document.getElementById("v2BlockDate").value), shift=document.getElementById("v2BlockShift").value,
+          reason=document.getElementById("v2BlockReason").value.trim()||"Mantenimiento / acto de la comunidad";
+        if(!date){showToast("Elige una fecha.",true);return;}
+        const shifts=shift==="ambos"?["manana","tarde"]:[shift], updates={};
+        shifts.forEach(sh=>updates[dbPath("blockedSlots",slotKey(date,sh))]={date,shift:sh,reason,createdAt:new Date().toISOString(),createdBy:authUser?authUser.email:""});
+        try{await db.ref().update(updates);showToast("Turno bloqueado.");}catch(e){showToast("No se pudo bloquear: "+e.message,true);}
+      });
+      document.getElementById("v2ExportCsvBtn").addEventListener("click",()=>{
+        const rows=[["Fecha","Turno","Estado","Vivienda","Correo","Acto","Cuota","Fianza","Fianza devuelta","Creada"]];
+        [...state.reservations].sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(r=>rows.push([
+          normalizeDateISO(r.date)||r.date||"",getShiftLabel(r.shift),r.status||"",r.housing||"",r.ownerEmail||"",r.eventType||"",
+          getCfg().fee,getCfg().deposit,r.depositReturned?"Sí":"No",r.createdAt||""]));
+        const csv="\ufeff"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\r\n");
+        const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+        a.download=`reservas-sala-${formatDateISO(new Date())}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+      });
+      document.getElementById("v2PrintBtn").addEventListener("click",()=>window.print());
+      document.getElementById("v2DeleteNeighborBtn").addEventListener("click",async()=>{
+        const email=document.getElementById("v2DeleteNeighborEmail").value.trim().toLowerCase();
+        if(!email||!confirm(`¿Borrar los datos personales de ${email}? Se anonimizarán sus reservas.`))return;
+        const updates={};
+        Object.entries(state.users||{}).forEach(([uid,u])=>{if(String(u.email||"").toLowerCase()===email)updates[dbPath("users",uid)]=null;});
+        Object.entries(state.authorizedEmails||{}).forEach(([k,v])=>{if(String((v&&v.email)||k).toLowerCase().includes(email))updates[dbPath("authorizedEmails",k)]=null;});
+        waitlistItems().filter(w=>String(w.ownerEmail||"").toLowerCase()===email).forEach(w=>updates[dbPath("waitlist",w.id)]=null);
+        state.reservations.filter(r=>String(r.ownerEmail||"").toLowerCase()===email).forEach(r=>{
+          updates[dbPath("reservations",r.id,"ownerEmail")]="vecino-borrado@anonimo.local";
+          updates[dbPath("reservations",r.id,"ownerUid")]=null;
+          updates[dbPath("reservations",r.id,"housing")]="Vivienda anonimizada";});
+        try{await db.ref().update(updates);showToast("Datos personales borrados/anonimizados.");}
+        catch(e){showToast("No se pudo borrar: "+e.message,true);}
+      });
+      window.setInterval(v2Refresh,1500); v2Refresh();
 
       populatePortalSelects();
       applyScreenVisibility();
