@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Community Hub · v4.1</title><meta name="theme-color" content="#1677d2">
+<title>Community Hub · v4.4</title><meta name="theme-color" content="#1677d2">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}header{position:static;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid #bfe3ff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(30,90,140,.12)}
@@ -136,6 +136,71 @@ label{font-size:14.5px;color:var(--ink)}
  .colorSwatch{width:48px;height:48px;min-height:48px}
 }
 
+
+/* ===== v4.4 · Interfaz compacta: botones proporcionados, menos scroll ===== */
+body{font-size:15px;line-height:1.38;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+main{max-width:920px;padding:10px 12px}
+.card{border-radius:16px;padding:13px 14px;margin:10px 0;box-shadow:0 6px 18px rgba(7,55,99,.10)}
+.card .card{padding:10px 12px;margin:8px 0}
+h1{font-size:23px;margin:4px 0 8px}h2{font-size:18px;margin:2px 0 8px}h3{font-size:15.5px;margin:10px 0 6px}
+p{margin:6px 0}
+button,.btn{min-height:40px;padding:8px 13px;font-size:14px;border-radius:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 var(--comm-dark),0 7px 13px rgba(7,55,99,.18)}
+button:active,.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 0 var(--comm-dark)}
+.green{box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 3px 0 #065f46,0 7px 13px rgba(4,120,87,.20)}
+.soft{box-shadow:inset 0 1px 0 #fff,0 3px 0 #b9d2e8,0 6px 11px rgba(7,55,99,.09)}
+.danger{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 #991b1b}
+.amber{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 #b45309}
+header{padding:8px 12px 7px;gap:7px}
+.logo{font-size:19px}header .muted{font-size:12px}
+.headtitle{font-size:16.5px}.headsub{font-size:12px}
+header .headbtn{min-height:36px;padding:6px 11px;font-size:13px}
+#appTabs{padding:6px 9px 7px;gap:5px}
+#appTabs button{min-height:36px;font-size:13px;padding:6px 4px}
+.tabs,.subtabs{gap:5px;padding:4px 2px 8px}
+.subtabs button{min-height:36px;padding:6px 10px;font-size:13px}
+input,select,textarea{padding:9px 11px;border-radius:11px;margin:3px 0 9px}
+label{font-size:13.5px}
+.grid{gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.row{gap:7px}.turn{gap:8px}
+.pill{padding:2px 8px;font-size:12px}
+.day{border-radius:10px;font-size:14.5px;box-shadow:0 3px 0 #c7dcee}
+.day .dnum{font-size:14.5px}
+.cal{gap:4px}.dow{font-size:12.5px}
+.monthbar{margin:3px 0 7px}.monthbar h2{font-size:18px}
+.monthbtn{min-height:36px;min-width:42px;padding:5px 10px;font-size:17px}
+.legend{font-size:11.5px;margin:7px 0 2px}.calinfo{font-size:12.5px}
+.hourgrid{gap:7px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.hourbtn{min-height:54px;padding:6px 4px;font-size:14px;border-radius:11px}
+.hourbtn small{font-size:11px}
+.extraGrid .hourbtn{min-height:48px}
+.accept{padding:10px 12px;font-size:15px;gap:10px;border-radius:13px}
+.circle{width:27px;height:27px;flex-basis:27px}
+.sheet{border-radius:19px;padding:14px;max-height:94dvh}
+.toast{padding:11px 13px;border-radius:13px}
+.checks{gap:6px;margin:4px 0 10px}.checks label{padding:6px 10px;font-size:13px}
+.preview,.breakdown{padding:9px 11px;border-radius:12px}
+.breakdown .total{font-size:15.5px}
+th,td{padding:6px}
+.colorRow{gap:8px;margin:6px 0 11px}
+.colorSwatch{width:40px;height:40px;min-height:40px}
+.help{margin:2px 0 8px}.help summary{width:24px;height:24px}
+.sentTag{color:#116b35;font-weight:850;font-size:12.5px}
+@media(max-width:640px){
+ main{padding:8px}.card{padding:11px 12px;border-radius:15px;margin:8px 0}
+ header{padding:7px 9px 6px}.logo{font-size:17.5px}
+ .headtitle{font-size:15.5px}.headsub{font-size:11.5px}
+ header .headbtn{min-height:35px;padding:5px 9px;font-size:12.5px}
+ #appTabs{padding:5px 7px 6px;gap:4px}#appTabs button{min-height:35px;font-size:12px;padding:5px 1px}
+ h1{font-size:21px}h2{font-size:17px}h3{font-size:15px}
+ button,.btn{min-height:40px;padding:8px 11px;font-size:13.5px}
+ input,select,textarea{font-size:16px;padding:9px 10px}
+ .hourgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .hourbtn{min-height:52px;font-size:14px}
+ .sheet{padding:12px;border-radius:16px}
+ .subtabs button{flex:1 1 29%;min-height:36px;padding:6px 4px;font-size:12.5px}
+ .colorSwatch{width:38px;height:38px;min-height:38px}
+}
+
 @media print{#topbar,header,.tabs,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
 </style></head><body>
 <div id="topbar"><header id="appHeader"></header><nav id="appTabs" class="tabs" aria-label="Secciones"></nav></div>
@@ -155,7 +220,7 @@ label{font-size:14.5px;color:var(--ink)}
    Con las dos rellenas, la app trabaja con datos en vivo.
    Si quedan vacías, trabaja con datos de este dispositivo.
    ============================================================ */
-const APP_CONFIG={backendUrl:"https://jstyfpoqjfpoanptdalu.supabase.co",publicKey:"sb_publishable_dxh_M8NUmREmgulbSHfaQQ_uUglCFgf"};
+const APP_CONFIG={backendUrl:"https://jstyfpoqjfpoanptdalu.supabase.co",publicKey:""};
 console.info("[Community Hub] Datos en vivo:",APP_CONFIG.backendUrl&&APP_CONFIG.publicKey?"configurados":"sin configurar; datos en este dispositivo");
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>(APP_CONFIG.backendUrl&&APP_CONFIG.publicKey&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -332,7 +397,7 @@ function loginAdmin(){const email=$("aEmail").value.trim().toLowerCase(),pass=$(
 function logout(){role=null;currentId=null;currentNeighborId=null;saveSession();render()}
 function pendingCount(cid){return S.reservations.filter(r=>!r._occ&&(!cid||r.communityId===cid)&&(role!=="neighbor"||r.neighborId===currentNeighborId)&&["waiting_margin","pending","standby","awaiting_payment"].includes(r.status)).length}
 function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;applyCommunityColor(c);const z=c?zone():null;const nav=$("appTabs");
- if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Community <span>Hub</span></div><div class="muted">Community Hub v4.1 · Reservas de zonas comunes</div></div><span class="badge">v4.1</span>`;return}
+ if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Community <span>Hub</span></div><div class="muted">Community Hub v4.4 · Reservas de zonas comunes</div></div><span class="badge">v4.4</span>`;return}
  if(nav){const tabs=role==="admin"?[["calendario","Calendario"],["pendientes","Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]}</button>`).join("")}
  const pend=pendingCount(c.id);
@@ -685,13 +750,15 @@ function inviteMessage(n,c){return "Hola"+(n.name?" "+n.name:"")+", ya puedes re
 async function copyNeighborInvite(id){const n=S.neighbors.find(x=>x.id===id);try{await navigator.clipboard.writeText(inviteLinkFor(n));toast("Enlace de invitación copiado")}catch(e){prompt("Copia el enlace de invitación:",inviteLinkFor(n))}}
 function viewNeighbors(){const c=comm();const list=S.neighbors.filter(n=>n.communityId===c.id);
  const inside=list.filter(n=>n.status==="joined").length;
- $("view").innerHTML=`<section class="card"><h2>Vecinos (${inside} dentro · ${list.length-inside} invitados sin entrar)</h2><p class="muted">Cada vecino entra con su enlace personal de invitación. Envíalo por correo o WhatsApp; no tiene que teclear nada.</p>
+ $("view").innerHTML=`<section class="card"><h2>Vecinos (${inside} dentro · ${list.length-inside} invitados sin entrar)</h2><p class="muted">Pulsa «Enviar invitación» y le llega por correo con su enlace personal. Si el correo automático aún no está activado, copia el enlace y envíalo por WhatsApp.</p>
  ${list.length?list.map(n=>`<div class="card turn"><div><b>${esc(n.name||"Sin nombre")}</b> <span class="pill ${n.status==="joined"?"free":"pending"}">${n.status==="joined"?"Dentro":"Invitado, sin entrar"}</span><br><span class="muted">${esc(n.home)} · ${esc(n.email)}</span></div>
- <div class="row"><button class="soft" onclick="copyNeighborInvite('${n.id}')">Copiar enlace</button>
- ${n.email?`<a class="btn soft" href="mailto:${esc(n.email)}?subject=${encodeURIComponent("Tu enlace para reservar en "+c.name)}&body=${encodeURIComponent(inviteMessage(n,c))}">Enviar por correo</a>`:""}
+ ${n.inviteEmailSentAt?`<br><span class="sentTag">✓ Invitación enviada por correo el ${new Date(n.inviteEmailSentAt).toLocaleString("es-ES")}</span>`:""}
+ <div class="row">${n.status!=="joined"&&n.email?`<button class="green" onclick="sendInviteEmail('${n.id}')">Enviar invitación</button>`:""}
+ <button class="soft" onclick="copyNeighborInvite('${n.id}')">Copiar enlace</button>
  <a class="btn soft" target="_blank" rel="noopener" href="https://wa.me/${n.mobile?n.mobile.replace(/[^0-9]/g,""):""}?text=${encodeURIComponent(inviteMessage(n,c))}">WhatsApp</a>
- ${n.status!=="joined"?`<button class="soft" onclick="resendInvite('${n.id}')">Reenviar</button><button class="soft" onclick="markJoined('${n.id}')">Marcar dentro</button>`:""}
- <button class="danger" onclick="deleteNeighbor('${n.id}')">Borrar datos</button></div></div>`).join(""):'<p class="muted">Sin vecinos dados de alta.</p>'}</section>
+ ${n.status!=="joined"?`<button class="soft" onclick="markJoined('${n.id}')">Marcar dentro</button>`:""}
+ <button class="danger" onclick="deleteNeighbor('${n.id}')">Borrar datos</button></div></div>`).join(""):'<p class="muted">Sin vecinos dados de alta.</p>'}
+ ${list.some(n=>n.status!=="joined"&&n.email)?`<div class="row"><button class="green" onclick="sendAllInviteEmails()">Enviar invitaciones pendientes</button></div>`:""}</section>
  <section class="card"><h2>Alta masiva de vecinos</h2>
  <p class="muted">Pega los correos de golpe, uno por línea o separados por comas, o sube un Excel/CSV/Word con correo, nombre, portal, planta y puerta. Verás una vista previa con duplicados y errores antes de importar. Al importar, cada vecino queda con su enlace personal listo para enviar por correo o WhatsApp.</p>
  <label>Pegar correos o lista de vecinos</label><textarea id="bulkText" rows="6" placeholder="maria@correo.es&#10;Juan Pérez, Portal 1, 2º B, juan@correo.es"></textarea>
@@ -924,7 +991,7 @@ function deleteZone(zid){const c=comm();if(c.zones.length<2)return toast("Debe q
  c.zones=c.zones.filter(z=>z.id!==zid);selZone=c.zones[0].id;render()}
 function blockDay(){const z=zone();S.blocks.push({id:uid(),communityId:currentId,zoneId:z.id,date:$("blockDate").value,turnId:null,reason:$("blockReason").value});render();toast("Día bloqueado en "+z.name)}
 /* ============================================================
-   DATOS EN VIVO (v4.1)
+   DATOS EN VIVO (v4.4)
    Si APP_CONFIG tiene dirección y clave pública, la app lee y
    guarda en el servidor: acceso real, reglas por comunidad y
    rol, y reservas validadas por las funciones del servidor.
@@ -1004,7 +1071,7 @@ async function loadLive(){
   communities,
   neighbors:members.filter(m=>m.role==="neighbor").map(m=>({id:m.id,communityId:m.community_id,_userId:m.user_id,
    name:m.full_name||"",home:m.home||"",email:m.email||"",mobile:m.mobile||"",status:m.invite_status,
-   invitedAt:msOf(m.invited_at),joinedAt:msOf(m.joined_at)})),
+   invitedAt:msOf(m.invited_at),joinedAt:msOf(m.joined_at),inviteEmailSentAt:msOf(m.invite_email_sent_at)})),
   reservations:res,
   waitlist:waitlist.map(w=>({id:w.id,communityId:w.community_id,zoneId:w.zone_id,date:w.date,turnId:w.turn_id,
    start:t5(w.start_time),end:t5(w.end_time),home:w.home,createdAt:msOf(w.created_at)||Date.now()})),
@@ -1026,7 +1093,7 @@ async function loadLive(){
   else if(myMember){role="neighbor";currentNeighborId=myMember.id;currentId=myMember.community_id}
   else{role="admin";currentId=null;currentNeighborId=null}
  }
- tab=keepTab;selZone=keepZone;
+ tab=keepTab;selZone=keepZone;flushEmails();
  if(currentId&&comm()&&!comm().zones.some(z=>z.id===selZone))selZone=comm().zones[0]?.id;
  render();
 }
@@ -1298,6 +1365,55 @@ deleteNeighbor=function(id){
   catch(e){liveErr(e);try{await loadLive()}catch(_){}}
   return r;
  }});
+
+
+/* --- Correo automático (v4.4): invitaciones y avisos ---
+   La app solo pide el envío; la clave del servicio de correo vive
+   como secreto en el servidor, nunca en esta app ni en pantalla.
+   Si el correo automático aún no está activado, se ofrece el
+   envío manual de siempre (copiar enlace / WhatsApp). */
+let lastEmailFlush=0;
+async function flushEmails(){
+ if(!LIVE||!liveUser)return;
+ const now=Date.now();if(now-lastEmailFlush<60000)return;lastEmailFlush=now;
+ try{await sb.functions.invoke("enviar-correos",{body:{action:"flush"}})}
+ catch(e){console.info("[Community Hub] Correo automático aún no activado")}
+}
+async function sendInviteEmail(id){
+ const n=S.neighbors.find(x=>x.id===id),c=comm();
+ if(!n||!n.email)return toast("Este vecino no tiene correo: copia su enlace y envíalo por WhatsApp");
+ if(!LIVE){location.href="mailto:"+n.email+"?subject="+encodeURIComponent("Tu enlace para reservar en "+c.name)+"&body="+encodeURIComponent(inviteMessage(n,c));return}
+ toast("Enviando invitación a "+n.email+"…");
+ try{
+  const{data,error}=await sb.functions.invoke("enviar-correos",
+   {body:{action:"invite",member_id:id,app_url:location.href.split("#")[0]}});
+  if(error)throw error;
+  if(data&&data.ok===false)throw new Error(data.error||"No se pudo enviar");
+  toast("Invitación enviada a "+n.email);
+  await loadLive();
+ }catch(e){
+  console.warn(e);
+  toast("El correo automático aún no está activado. Te preparo el envío manual.");
+  sendNeighborInvite(id,"mail");
+ }
+}
+async function sendAllInviteEmails(){
+ const c=comm();
+ const pending=S.neighbors.filter(n=>n.communityId===c.id&&n.status!=="joined"&&n.email);
+ if(!pending.length)return toast("No hay invitaciones pendientes con correo");
+ if(!confirm("Enviar la invitación por correo a "+pending.length+" vecino(s)?"))return;
+ let ok=0;
+ for(const n of pending){
+  try{
+   const{data,error}=await sb.functions.invoke("enviar-correos",
+    {body:{action:"invite",member_id:n.id,app_url:location.href.split("#")[0]}});
+   if(error||(data&&data.ok===false))throw new Error("fallo");
+   ok++;
+  }catch(e){console.warn(e)}
+ }
+ toast(ok?("Invitaciones enviadas: "+ok+" de "+pending.length):"El correo automático aún no está activado: copia los enlaces y envíalos por WhatsApp");
+ if(ok)await loadLive();
+}
 
 /* --- Arranque --- */
 async function boot(){
