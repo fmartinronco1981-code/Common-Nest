@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reserva Sala Común Escalonia 15 — v2 · Interfaz clara</title>
+  <title>Reserva Sala Común Escalonia 15 — v2.1 · Interfaz clara</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -174,7 +174,7 @@
       transition: none;
     }
 
-    /* ===== v2 · Interfaz clara ===== */
+    /* ===== v2.1 · Interfaz clara ===== */
     body{background:linear-gradient(180deg,#eef7f1,#f7faf8 260px,#f3f6f4)!important;font-size:16px}
     button{min-height:44px;border-bottom:3px solid rgba(15,41,34,.22)!important;box-shadow:0 3px 8px rgba(15,41,34,.13),inset 0 1px 0 rgba(255,255,255,.55)!important;transition:transform .08s,box-shadow .08s,filter .12s!important}
     button:active{transform:translateY(2px);border-bottom-width:1px!important;box-shadow:0 1px 3px rgba(15,41,34,.16)!important}
@@ -197,6 +197,24 @@
     .v2-btn{min-height:48px;padding:10px 16px;border-radius:14px;font-weight:800;cursor:pointer}
     .v2-help{width:32px;height:32px;min-height:32px;border-radius:999px;background:#e0f2fe;color:#075985;font-weight:900}
     details.v2-rules summary{cursor:pointer;font-weight:800;color:#14532d;min-height:44px;display:flex;align-items:center}
+
+    /* ===== v2.1 · Aceptación de normas y checks limpios ===== */
+    .accept-norms{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;width:100%;min-height:56px;padding:.65rem .8rem;border-radius:16px;background:#fff;border:1px solid #cfe5d7;border-bottom:3px solid rgba(15,41,34,.22);box-shadow:0 4px 12px rgba(15,41,34,.10),inset 0 1px 0 #fff;cursor:pointer;user-select:none;transition:background .12s,border-color .12s,transform .08s,box-shadow .08s}
+    .accept-norms:active{transform:translateY(1px)}
+    .accept-norms.is-accepted{background:#dcfce7;border-color:#86efac;border-bottom-color:#16a34a}
+    .accept-norms-toggle{display:inline-flex;align-items:center;gap:.55rem;padding:0;background:transparent;color:#10241c;font-size:1rem;font-weight:800;line-height:1.25;text-align:left;cursor:pointer}
+    .accept-norms-mark{display:inline-grid;place-items:center;flex:0 0 auto;width:30px;height:30px;border-radius:999px;border:2px solid #94a3b8;background:#fff;color:transparent;font-size:1rem;font-weight:900;line-height:1;box-shadow:inset 0 2px 4px rgba(15,41,34,.10)}
+    .accept-norms.is-accepted .accept-norms-mark{background:#16a34a;border-color:#15803d;color:#fff;box-shadow:0 2px 6px rgba(22,163,74,.35)}
+    .plain-link,.accept-norms-toggle{border:0!important;border-bottom:0!important;box-shadow:none!important;min-height:0!important}
+    .plain-link:active,.accept-norms-toggle:active{transform:none;border-bottom-width:0!important;box-shadow:none!important}
+    .norms-link{padding:.15rem .05rem;background:transparent;color:#166534;font-size:1rem;font-weight:900;line-height:1.25;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}
+    .norms-link:hover,.norms-link:focus-visible{color:#14532d}
+    .accept-norms-toggle:focus-visible,.norms-link:focus-visible,.plain-link:focus-visible{outline:3px solid rgba(34,197,94,.45);outline-offset:2px;border-radius:6px}
+    .clean-check{display:inline-flex;align-items:center;gap:.55rem;padding:.45rem .6rem;border-radius:999px;background:#fff;border:1px solid #bbf7d0;box-shadow:0 3px 8px rgba(15,41,34,.10);cursor:pointer;user-select:none}
+    .clean-check input[type="checkbox"]{appearance:none;-webkit-appearance:none;display:grid;place-items:center;flex:0 0 auto;width:28px;height:28px;min-height:28px;margin:0;border:2px solid #94a3b8;border-radius:999px;background:#fff;color:transparent;font-size:1rem;font-weight:900;line-height:1;box-shadow:inset 0 2px 4px rgba(15,41,34,.10);cursor:pointer}
+    .clean-check input[type="checkbox"]::after{content:"✓"}
+    .clean-check input[type="checkbox"]:checked{background:#16a34a;border-color:#15803d;color:#fff;box-shadow:0 2px 6px rgba(22,163,74,.35)}
+    .clean-check input[type="checkbox"]:focus-visible{outline:3px solid rgba(34,197,94,.45);outline-offset:2px}
     @media print{body{background:#fff!important}header,nav,button,#landingScreen,#toastBox{display:none!important}#adminFullInterface{position:static!important;overflow:visible!important}.admin-panel{box-shadow:none!important}}
   </style>
 </head>
@@ -391,7 +409,7 @@
               <button
                 id="btnTopNormasLink"
                 type="button"
-                class="text-[11px] font-bold text-emerald-100 hover:text-white underline underline-offset-2 cursor-pointer"
+                class="plain-link text-[11px] font-bold text-emerald-100 hover:text-white underline underline-offset-2 cursor-pointer"
               >
                 Normas de la sala
               </button>
@@ -552,12 +570,14 @@
                 </select>
               </div>
 
-              <label class="flex items-start gap-2 pt-0.5 cursor-pointer select-none">
-                <input id="acceptNormsCheck" type="checkbox" class="mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
-                <span class="text-[11px] text-slate-700 leading-snug">
-                  Acepto las <button id="inlineNormsTrigger" type="button" class="underline font-bold text-emerald-900 cursor-pointer">Normas de la sala</button>.
-                </span>
-              </label>
+              <div id="acceptNormsRow" class="accept-norms" title="Pulsa para aceptar las normas">
+                <input id="acceptNormsCheck" type="checkbox" class="hidden" tabindex="-1" aria-hidden="true" />
+                <button id="acceptNormsToggle" type="button" class="accept-norms-toggle" aria-pressed="false" aria-label="Acepto las normas de la sala">
+                  <span id="acceptNormsMark" class="accept-norms-mark" aria-hidden="true">✓</span>
+                  <span>Acepto las</span>
+                </button>
+                <button id="inlineNormsTrigger" type="button" class="plain-link norms-link">normas de la sala</button><span aria-hidden="true">.</span>
+              </div>
 
               <details class="v2-rules rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1">
                 <summary>Normas de uso (resumen)</summary>
@@ -576,7 +596,7 @@
               </button>
               <button id="v2WaitlistBtn" type="button" class="hidden w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-sm cursor-pointer">Apuntarme a la lista de espera</button>
               <div id="v2WaitlistInfo" class="hidden text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl p-3"></div>
-              <button id="v2PrivacyBtn" type="button" class="w-full py-2 text-sm font-bold text-emerald-800 underline cursor-pointer">Privacidad y datos personales</button>
+              <button id="v2PrivacyBtn" type="button" class="plain-link w-full py-2 text-sm font-bold text-emerald-800 underline cursor-pointer">Privacidad y datos personales</button>
             </div>
           </div>
         </div>
@@ -741,7 +761,7 @@
           </div>
 
           <div class="flex items-center justify-between text-xs">
-            <button id="forgotPasswordBtn" type="button" class="text-emerald-700 hover:underline font-semibold">
+            <button id="forgotPasswordBtn" type="button" class="plain-link text-emerald-700 hover:underline font-semibold">
               ¿Olvidaste tu contraseña?
             </button>
           </div>
@@ -880,7 +900,7 @@
       <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-start justify-between gap-2">
         <div class="min-w-0">
           <span class="inline-block px-2 py-0.5 rounded bg-emerald-600/30 border border-emerald-400/40 text-[10px] font-bold uppercase tracking-wider text-emerald-200">
-            Admin · v2 · Interfaz clara
+            Admin · v2.1 · Interfaz clara
           </span>
           <h2 id="adminHeaderTitle" class="text-sm sm:text-lg font-bold leading-snug truncate">
             Administrador — Escalonia 15
@@ -2677,8 +2697,8 @@ Administración Escalonia 15`
                   </div>
                 </div>
                 <div class="sm:w-44 shrink-0 rounded-xl border-2 border-emerald-300 bg-emerald-50/70 p-3 flex flex-col items-center justify-center text-center gap-2">
-                  <label class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-950 cursor-pointer select-none">
-                    <input data-deposit-check="${r.id}" type="checkbox" ${r.depositReturned ? "checked" : ""} class="w-4 h-4 rounded border-emerald-500 text-emerald-700 cursor-pointer" />
+                  <label class="clean-check text-xs font-extrabold text-emerald-950">
+                    <input data-deposit-check="${r.id}" type="checkbox" ${r.depositReturned ? "checked" : ""} class="clean-check-input" />
                     <span>Fianza devuelta</span>
                   </label>
                   <button data-confirm-deposit-close="${r.id}" type="button" class="w-full py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm cursor-pointer">
@@ -2807,8 +2827,8 @@ Administración Escalonia 15`
 
               <!-- ESQUINA DERECHA: BLOQUE AMPLIO DE FIANZA DEVUELTA + CONFIRMAR -->
               <div class="sm:w-44 shrink-0 rounded-xl border-2 border-emerald-300 bg-emerald-50/80 p-3 flex flex-col items-center justify-center text-center gap-2.5">
-                <label class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-950 cursor-pointer select-none">
-                  <input data-deposit-check="${r.id}" type="checkbox" ${r.depositReturned ? "checked" : ""} class="w-4 h-4 rounded border-emerald-500 text-emerald-700 cursor-pointer" />
+                <label class="clean-check text-xs font-extrabold text-emerald-950">
+                  <input data-deposit-check="${r.id}" type="checkbox" ${r.depositReturned ? "checked" : ""} class="clean-check-input" />
                   <span>Fianza devuelta</span>
                 </label>
                 <button data-confirm-deposit-close="${r.id}" type="button" class="w-full py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm cursor-pointer">
@@ -3308,8 +3328,34 @@ Administración Escalonia 15`
       document.getElementById("btnTopNormasLink").addEventListener("click", openOwnerNormsView);
       document.getElementById("inlineNormsTrigger").addEventListener("click", e => {
         e.preventDefault();
+        e.stopPropagation();
         openOwnerNormsView();
       });
+      function syncAcceptNormsControl() {
+        const check = document.getElementById("acceptNormsCheck");
+        const row = document.getElementById("acceptNormsRow");
+        const toggle = document.getElementById("acceptNormsToggle");
+        if (!check || !row || !toggle) return;
+        row.classList.toggle("is-accepted", check.checked);
+        toggle.setAttribute("aria-pressed", check.checked ? "true" : "false");
+      }
+      function toggleAcceptNorms() {
+        const check = document.getElementById("acceptNormsCheck");
+        check.checked = !check.checked;
+        syncAcceptNormsControl();
+        check.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      document.getElementById("acceptNormsToggle").addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleAcceptNorms();
+      });
+      document.getElementById("acceptNormsRow").addEventListener("click", e => {
+        if (e.target.closest("#inlineNormsTrigger")) return;
+        toggleAcceptNorms();
+      });
+      document.getElementById("acceptNormsCheck").addEventListener("change", syncAcceptNormsControl);
+      syncAcceptNormsControl();
       document.getElementById("backFromNormsBtn").addEventListener("click", () => {
         const calTab = document.querySelector('.nav-tab[data-tab="calendario"]');
         if (calTab) calTab.click();
@@ -4282,7 +4328,7 @@ Administración Escalonia 15`
       const waitlistItems = () => Object.entries(state.waitlist || {}).map(([id,v])=>({id,...v})).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
       function v2ApplyConfigText() {
         const c=getCfg();
-        document.title=`Reserva Sala Común ${c.communityName} — v2 · Interfaz clara`;
+        document.title=`Reserva Sala Común ${c.communityName} — v2.1 · Interfaz clara`;
         const fee=document.getElementById("v2FeeLine");
         if(fee) fee.innerHTML=`Cuota: <strong>${money(c.fee)}</strong> + Fianza: <strong>${money(c.deposit)}</strong> (Total: <strong>${money(c.fee+c.deposit)}</strong>). Pago en 48 h.`;
         const rules=document.getElementById("v2RulesText"); if(rules) rules.textContent=c.rulesSummary;
@@ -4315,12 +4361,12 @@ Administración Escalonia 15`
         }
         btn.classList.toggle("hidden",!show); info.textContent=msg; info.classList.toggle("hidden",!msg);
         const admin=document.getElementById("v2AdminWaitlist");
-        if(admin){ const items=waitlistItems(); admin.innerHTML=items.length?items.map(w=>`<div class="flex justify-between gap-2 border-b py-1"><span>${v2Esc(formatDateSpanish(w.date))} · ${getShiftLabel(w.shift)}<br><small>${v2Esc(w.housing||w.ownerEmail||"")}</small></span><button class="underline font-bold" data-v2-wait-mail="${v2Esc(w.id)}">Correo</button></div>`).join(""):"Sin lista de espera.";
+        if(admin){ const items=waitlistItems(); admin.innerHTML=items.length?items.map(w=>`<div class="flex justify-between gap-2 border-b py-1"><span>${v2Esc(formatDateSpanish(w.date))} · ${getShiftLabel(w.shift)}<br><small>${v2Esc(w.housing||w.ownerEmail||"")}</small></span><button class="plain-link underline font-bold" data-v2-wait-mail="${v2Esc(w.id)}">Correo</button></div>`).join(""):"Sin lista de espera.";
           admin.querySelectorAll("[data-v2-wait-mail]").forEach(b=>b.onclick=()=>{const w=items.find(x=>x.id===b.dataset.v2WaitMail); if(!w)return;
             location.href=`mailto:${encodeURIComponent(w.ownerEmail||"")}?subject=${encodeURIComponent("Sala común: turno en lista de espera")}&body=${encodeURIComponent(`Hola, el turno ${formatDateSpanish(w.date)} (${getShiftLabel(w.shift)}) está ${getSlotVisualState(w.date,w.shift)==="libre"?"libre":"ocupado"}. Entra en la app para solicitarlo si sigue libre.`)}`;});
         }
         const blocks=document.getElementById("v2BlocksList");
-        if(blocks){ const items=Object.entries(state.blockedSlots||{}).sort(); blocks.innerHTML=items.length?items.map(([k,v])=>`<div class="flex justify-between gap-2 border-b py-1"><span>${v2Esc(formatDateSpanish(k.split("__")[0]))} · ${getShiftLabel(k.split("__")[1])}<br><small>${v2Esc(v.reason||"Bloqueado")}</small></span><button class="underline font-bold text-red-700" data-v2-unblock="${v2Esc(k)}">Quitar</button></div>`).join(""):"Sin bloqueos.";
+        if(blocks){ const items=Object.entries(state.blockedSlots||{}).sort(); blocks.innerHTML=items.length?items.map(([k,v])=>`<div class="flex justify-between gap-2 border-b py-1"><span>${v2Esc(formatDateSpanish(k.split("__")[0]))} · ${getShiftLabel(k.split("__")[1])}<br><small>${v2Esc(v.reason||"Bloqueado")}</small></span><button class="plain-link underline font-bold text-red-700" data-v2-unblock="${v2Esc(k)}">Quitar</button></div>`).join(""):"Sin bloqueos.";
           blocks.querySelectorAll("[data-v2-unblock]").forEach(b=>b.onclick=async()=>{try{await db.ref(dbPath("blockedSlots",b.dataset.v2Unblock)).remove();showToast("Bloqueo eliminado.");}catch(e){showToast("No se pudo quitar: "+e.message,true);}});}
       }
       function v2Refresh(){ v2ApplyConfigText(); v2RenderNotices(); v2RenderWaitlistUI(); }
