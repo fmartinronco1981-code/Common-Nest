@@ -155,7 +155,7 @@ label{font-size:14.5px;color:var(--ink)}
    Con las dos rellenas, la app trabaja con datos en vivo.
    Si quedan vacías, trabaja con datos de este dispositivo.
    ============================================================ */
-const APP_CONFIG={backendUrl:"",publicKey:""};
+const APP_CONFIG={backendUrl:"",publicKey:"sb_publishable_dxh_M8NUmREmgulbSHfaQQ_uUglCFgf"};
 console.info("[Community Hub] Datos en vivo:",APP_CONFIG.backendUrl&&APP_CONFIG.publicKey?"configurados":"sin configurar; datos en este dispositivo");
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>(APP_CONFIG.backendUrl&&APP_CONFIG.publicKey&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,8);
