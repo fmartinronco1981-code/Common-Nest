@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest · v4.6</title><meta name="theme-color" content="#1677d2">
+<title>CommonNest · v4.7</title><meta name="theme-color" content="#1677d2">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}header{position:static;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid #bfe3ff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(30,90,140,.12)}
@@ -137,7 +137,7 @@ label{font-size:14.5px;color:var(--ink)}
 }
 
 
-/* ===== v4.6 · Interfaz compacta (heredada de v4.5): botones proporcionados, menos scroll ===== */
+/* ===== v4.7 · Interfaz compacta (heredada de v4.5): botones proporcionados, menos scroll ===== */
 body{font-size:15px;line-height:1.38;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 main{max-width:920px;padding:10px 12px}
 .card{border-radius:16px;padding:13px 14px;margin:10px 0;box-shadow:0 6px 18px rgba(7,55,99,.10)}
@@ -220,7 +220,7 @@ th,td{padding:6px}
    Con las dos rellenas, la app trabaja con datos en vivo.
    Si quedan vacías, trabaja con datos de este dispositivo.
    ============================================================ */
-const APP_CONFIG={backendUrl:"https://jstyfpoqjfpoanptdalu.supabase.co",publicKey:"sb_publishable_dxh_M8NUmREmgulbSHfaQQ_uUglCFgf"};
+const APP_CONFIG={backendUrl:"https://jstyfpoqjfpoanptdalu.supabase.co",publicKey:""};
 console.info("[CommonNest] Datos en vivo:",APP_CONFIG.backendUrl&&APP_CONFIG.publicKey?"configurados":"sin configurar; datos en este dispositivo");
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>(APP_CONFIG.backendUrl&&APP_CONFIG.publicKey&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -249,7 +249,7 @@ function normalize(S){S.communities??=[];S.neighbors??=[];S.reservations??=[];S.
   z.durations=cleanDurations(z.durations);
   if(!Array.isArray(z.hourExtras)){z.hourExtras=(+z.lightsFeePerHour||0)>0?[{id:uid(),start:z.lightsFrom||"20:00",end:z.closeTime||"22:00",type:"fixed",value:+z.lightsFeePerHour,label:"Focos",days:[0,1,2,3,4,5,6]}]:[]}
   z.hourExtras.forEach(x=>{x.id??=uid();x.type??="fixed";x.value=+x.value||0;x.label??="Extra";x.days=Array.isArray(x.days)&&x.days.length?x.days:[0,1,2,3,4,5,6]})})});
- (S.neighbors||[]).forEach(n=>{n.status??="invited";n.mobile??="";n.inviteToken??=uid()+uid()});(S.communities||[]).forEach(c=>delete c.invite);return S}
+ (S.neighbors||[]).forEach(n=>{n.status??="invited";n.mobile??="";n.inviteToken??=uid()+uid()});(S.reservations||[]).forEach(r=>{r.refundFee??=0;r.refundDeposit??=0;r.refundTransferredAt??=null;if(r.status==="cancelled"&&r.depositReturned)r.refundDeposit=0});(S.communities||[]).forEach(c=>delete c.invite);return S}
 const toMin=t=>{const[a,b]=String(t||"0:0").split(":").map(Number);return a*60+(b||0)};
 const toTime=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 function zoneTurns(z){return z.type==="hourly"?[]:(z.turns||[])}
@@ -342,13 +342,13 @@ function promoteNext(r,now=Date.now()){const c=S.communities.find(x=>x.id===r.co
  const next=S.reservations.filter(x=>x.id!==r.id&&sameSlot(x,r)&&["standby","pending","waiting_margin"].includes(x.status));
  if(next.length&&daysUntil(r.date,now)<=(c.priorityDays??14)){
    if(c.managementMode==="manual"){next.forEach(x=>{if(x.status!=="waiting_margin")x.status="pending"});
-     notice(c.id,"admin","Turno liberado el "+fmt(r.date)+": hay "+next.length+" solicitud(es) esperando tu confirmación manual, ordenadas por prioridad en Pendientes.")}
+     notice(c.id,"admin","Turno liberado el "+fmt(r.date)+": hay "+next.length+" solicitud(es) esperando tu confirmación manual, ordenadas por prioridad en Gestionar / Pendientes.")}
    else adjudicateGroup(c,next,now)}
  else freeWaitlist(r)}
 function processReservations(now=Date.now()){let changed=false;
  // 1) Vencimiento del pago 48h: anula y pasa al siguiente
  [...S.reservations].forEach(r=>{if(r.status==="awaiting_payment"&&!r.paid&&r.paymentDeadline&&r.paymentDeadline<now){
-   r.status="cancelled";r.cancelReason="Sin pago en plazo";changed=true;
+   r.status="cancelled";r.cancelReason="Sin pago en plazo";r.refundFee=0;r.refundDeposit=0;r.refundTransferredAt=null;changed=true;
    notice(r.communityId,r.home,"Tu reserva del "+fmt(r.date)+" se ha anulado por no pagarse en el plazo de 48 horas indicado.");
    notice(r.communityId,"admin","Reserva anulada por falta de pago en plazo: "+fmt(r.date)+" ("+r.home+"). Pasa al siguiente solicitante si lo hay.");
    promoteNext(r,now)}});
@@ -359,7 +359,7 @@ function processReservations(now=Date.now()){let changed=false;
    if(!c||!z||z.marginEnabled===false||daysUntil(r.date,now)>(c.priorityDays??14))return;
    if(c.managementMode==="manual"){const all=S.reservations.filter(x=>sameSlot(x,r)&&x.status==="waiting_margin");
      all.forEach(x=>{done.add(x.id);x.status="pending"});
-     notice(c.id,"admin","Ya están dentro del margen de "+(c.priorityDays??14)+" días las solicitudes de "+r.zoneName+" el "+fmt(r.date)+": esperando tu confirmación manual en Pendientes, ordenadas por prioridad.");changed=true;return}
+     notice(c.id,"admin","Ya están dentro del margen de "+(c.priorityDays??14)+" días las solicitudes de "+r.zoneName+" el "+fmt(r.date)+": esperando tu confirmación manual en Gestionar / Pendientes, ordenadas por prioridad.");changed=true;return}
    const all=S.reservations.filter(x=>sameSlot(x,r)&&["waiting_margin","pending","standby"].includes(x.status));
    all.forEach(x=>done.add(x.id));adjudicateGroup(c,all,now);changed=true});
  return changed}
@@ -401,14 +401,19 @@ function loginAdmin(){const email=$("aEmail").value.trim().toLowerCase(),pass=$(
  role="admin";currentId=null;saveSession();render()}
 function logout(){role=null;currentId=null;currentNeighborId=null;saveSession();render()}
 function pendingCount(cid){return S.reservations.filter(r=>!r._occ&&(!cid||r.communityId===cid)&&(role!=="neighbor"||r.neighborId===currentNeighborId)&&["waiting_margin","pending","standby","awaiting_payment"].includes(r.status)).length}
+const refundTotal=r=>Math.round(((+r.refundFee||0)+(+r.refundDeposit||0))*100)/100;
+const refundPending=r=>r.status==="cancelled"&&refundTotal(r)>0&&!r.refundTransferredAt;
+const refundDone=r=>r.status==="cancelled"&&refundTotal(r)>0&&!!r.refundTransferredAt;
+function adminRefundAmounts(r,choice){if(!r.paid)return{fee:0,deposit:0,total:0};const fee=choice==="all"?(+r.fee||0):0;const deposit=choice!=="none"&&!r.depositReturned?(+r.deposit||0):0;return{fee,deposit,total:Math.round((fee+deposit)*100)/100}}
+function openManage(cid){pendingFilter=cid||currentId||"all";tab="pendientes";render()}
 function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;applyCommunityColor(c);const z=c?zone():null;const nav=$("appTabs");
- if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.6 · Reservas de zonas comunes</div></div><span class="badge">v4.6</span>`;return}
- if(nav){const tabs=role==="admin"?[["calendario","Calendario"],["pendientes","Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
+ if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.7 · Reservas de zonas comunes</div></div><span class="badge">v4.7</span>`;return}
+ if(nav){const tabs=role==="admin"?[["calendario","Calendario"],["pendientes","Gestionar / Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]}</button>`).join("")}
  const pend=pendingCount(c.id);
  h.innerHTML=`${role==="admin"?`<button class="soft headbtn" onclick="currentId=null;render()">←<span class="hfull"> Atrás</span></button>`:""}
  <div class="grow" style="min-width:0"><div class="headtitle">${esc(c.name)}</div><div class="headsub">${z?esc(z.name):""} · ${c.managementMode==="manual"?"Confirmación manual":"Autogestionada"}</div></div>
- <button class="soft headbtn" onclick="${role==="admin"?"setTab('pendientes')":"setTab('mis')"}"><span class="hfull">Pendientes</span><span class="hshort">Pend.</span>${pend?" ("+pend+")":""}</button>
+ <button class="soft headbtn" onclick="${role==="admin"?"openManage(currentId)":"setTab('mis')"}"><span class="hfull">${role==="admin"?"Gestionar / Pendientes":"Reservas"}</span><span class="hshort">${role==="admin"?"Gestión":"Reservas"}</span>${pend?" ("+pend+")":""}</button>
  ${role==="admin"?`<button class="soft headbtn hideMobile" onclick="openProfile()">Perfil</button>`:""}
  <button class="danger headbtn" onclick="logout()">Salir</button>`}
 function openProfile(){const c=comm(),z=zone();$("modal").innerHTML=`<div class="modal"><div class="sheet"><h2>Tu perfil</h2>
@@ -424,7 +429,7 @@ function openRulesModal(){const c=comm();if(!c)return;
 function closeRulesModal(){$("rulesModal").innerHTML=""}
 function adminHome(){const pend=S.reservations.filter(r=>["waiting_margin","pending","standby","awaiting_payment"].includes(r.status)).length;
 $("app").innerHTML=`<div class="row"><h1 class="grow">Mis comunidades</h1><button class="soft" onclick="logout()">Salir</button></div>
-<p class="muted">Hola${S.account?.name?", "+esc(S.account.name):""}. ${pend} reserva(s) pendiente(s) en total.</p>${S.communities.length?"":`<section class="card"><h2>Tu primera comunidad</h2><p class="muted">Créala paso a paso y después invita a los vecinos con su enlace personal.</p></section>`}<div class="grid">
+<p class="muted">Hola${S.account?.name?", "+esc(S.account.name):""}. ${pend} reserva(s) por decidir en Gestionar / Pendientes en total.</p>${S.communities.length?"":`<section class="card"><h2>Tu primera comunidad</h2><p class="muted">Créala paso a paso y después invita a los vecinos con su enlace personal.</p></section>`}<div class="grid">
 ${S.communities.map(c=>`<section class="card commCard" style="--cardColor:${commColor(c).main}"><h2><span class="commDot"></span>${esc(c.name)}</h2><p>${c.zones.length} zona(s) · ${S.neighbors.filter(n=>n.communityId===c.id).length} vecino(s)<br><span class="pill pending">${esc(c.status)} · ${money(c.price)}/año</span></p><button class="green" onclick="openCommunity('${c.id}')">Abrir comunidad</button></section>`).join("")}
 </div><section class="card"><h2>Alta de comunidad nueva</h2><p class="muted">Asistente paso a paso con valores tipo Escalonia, todo editable: días, turnos, precios, fianza, tiempos, normas y avisos.</p><button class="green" onclick="openWizard()">Crear comunidad paso a paso</button></section>`}
 let W=null,wStep=1;
@@ -514,7 +519,7 @@ function hourlySection(c,z){const dayRes=S.reservations.filter(r=>r.communityId=
  <div class="row">${z.durations.map(d=>`<button class="durbtn ${selDuration===d?"on":"soft"}" onclick="selDuration=${d};selStart=null;render()">${durationLabel(d)}</button>`).join("")}</div>
  <div class="hourgrid" style="margin-top:12px">${hourSlots(z).map(t=>hourBtn(c,z,t)).join("")}</div>
  ${selHtml}
- ${dayRes.length?`<h3>Reservas de este día</h3>${dayRes.map(r=>role==="admin"?resCard(r):`<div class="card turn"><div><b>${esc(r.start||"")}–${esc(r.end||"")}</b> <span class="pill ${r.status==="confirmed"?"confirmed":r.status==="awaiting_payment"?"pending":"pending"}">${r.status==="confirmed"?"Confirmado":r.status==="awaiting_payment"?"Visto bueno · pendiente de pago":"Pendiente"}</span></div><button class="amber" onclick="joinWaitRange('${r.start}','${r.end}')">Lista de espera</button></div>`).join("")}`:""}
+ ${dayRes.length?`<h3>Reservas de este día</h3>${dayRes.map(r=>role==="admin"?`<div class="card turn"><div><b>${esc(r.start||"")}–${esc(r.end||"")}</b> <span class="pill ${r.status==="confirmed"?"confirmed":"pending"}">${r.status==="confirmed"?"Confirmada":r.status==="awaiting_payment"?"Visto bueno · pendiente de pago":"Pendiente"}</span><br><span class="muted">${esc(r.name)} · ${esc(r.home)}</span></div>${r.date>=dk(new Date())?`<button class="soft" onclick="openManage('${c.id}')">Gestionar</button>`:""}</div>`:`<div class="card turn"><div><b>${esc(r.start||"")}–${esc(r.end||"")}</b> <span class="pill ${r.status==="confirmed"?"confirmed":"pending"}">${r.status==="confirmed"?"Confirmado":r.status==="awaiting_payment"?"Visto bueno · pendiente de pago":"Pendiente"}</span></div><button class="amber" onclick="joinWaitRange('${r.start}','${r.end}')">Lista de espera</button></div>`).join("")}`:""}
  </section>`}
 function hourBtn(c,z,t){const st=rangeState(c,z,selDate,t.start,t.end);
  const ex=extrasAt(z,selDate,t.start,t.end);
@@ -561,7 +566,7 @@ function turnRow(c,z,t){const st=turnState(c.id,z.id,selDate,t.id);
  if(role==="neighbor")action=st==="free"?`<button class="green" onclick="openReserve('${t.id}')">Reservar</button>`:
    canCompete?`<div class="row"><button class="amber" onclick="openReserve('${t.id}')">Solicitar también</button><button class="soft" onclick="joinWait('${t.id}')">Lista de espera</button></div>`:
    st==="blocked"?`<span class="muted">No disponible</span>`:`<button class="amber" onclick="joinWait('${t.id}')">Lista de espera${wait?" ("+wait+")":""}</button>`;
- else action=`<div class="row">${r?`<button class="soft" onclick="setTab('pendientes')">Gestionar</button>`:""}
+ else action=`<div class="row">${r&&(["waiting_margin","pending","standby","awaiting_payment"].includes(r.status)||(r.status==="confirmed"&&r.date>=dk(new Date())))?`<button class="soft" onclick="openManage('${c.id}')">Gestionar</button>`:""}
    ${st!=="reserved"?`<button class="green" onclick="communityAct('${z.id}','${t.id}')">Acto comunitario</button>`:""}
    ${st==="blocked"?`<button class="soft" onclick="unblock('${z.id}','${t.id}')">Quitar bloqueo</button>`:`<button class="soft" onclick="blockTurn('${z.id}','${t.id}')">Bloquear</button>`}</div>`;
  return `<div class="card turn"><div><b style="font-size:20px">${esc(t.label)}</b><br>${t.start}–${t.end} <span class="pill ${st}">${stateLabel[st]}</span>
@@ -639,26 +644,33 @@ function freeWaitlist(r){const w=S.waitlist.filter(x=>x.communityId===r.communit
  if(w){const c=S.communities.find(x=>x.id===r.communityId);notice(r.communityId,w.home,renderTpl(c,"waitlist",{nombre:w.home,zona:r.zoneName,fecha:r.date,turno:r.turnLabel,cuota:r.fee,fianza:r.deposit}))}}
 function revokeReservation(id){const r=S.reservations.find(x=>x.id===id);if(!r||!["pending","waiting_margin","standby"].includes(r.status))return;
  if(!confirm("¿Revocar tu solicitud? Todavía no está confirmada, no se te cobra nada."))return;
- r.status="cancelled";r.revoked=true;notice(r.communityId,"admin","Solicitud revocada: "+fmt(r.date)+" ("+r.home+").");promoteNext(r);render();toast("Solicitud revocada")}
+ r.status="cancelled";r.revoked=true;r.refundFee=0;r.refundDeposit=0;r.refundTransferredAt=null;notice(r.communityId,"admin","Solicitud revocada: "+fmt(r.date)+" ("+r.home+").");promoteNext(r);render();toast("Solicitud revocada")}
 function openAdminCancel(id){const r=S.reservations.find(x=>x.id===id);if(!r)return;const c=S.communities.find(x=>x.id===r.communityId);
+  const all=adminRefundAmounts(r,"all"),dep=adminRefundAmounts(r,"deposit");
+  const refundHtml=!r.paid?`<p class="muted"><b>No consta pagada:</b> al cancelarla no se crea ninguna devolución.</p>`
+   :all.total<=0?`<p class="muted"><b>Sin importe a devolver:</b> no quedará ninguna devolución pendiente.</p>`
+   :`<p class="muted">Está pagada. Elige qué se devuelve; si eliges devolver algo, quedará registrado en <b>Dinero &gt; Devoluciones pendientes</b> hasta que marques la transferencia hecha.</p>
+  <label><input type="radio" name="admRefund" value="all" checked style="width:auto"> Devolver todo: cuota ${money(all.fee)} y fianza ${money(all.deposit)} · Total ${money(all.total)}</label><br>
+  <label><input type="radio" name="admRefund" value="deposit" style="width:auto"> Devolver solo la fianza: ${money(dep.deposit)}${r.depositReturned?" (ya consta devuelta)":""}</label><br>
+  <label><input type="radio" name="admRefund" value="none" style="width:auto"> No devolver nada</label>`;
   $("modal").innerHTML=`<div class="modal"><div class="sheet"><h2>Cancelar reserva (administrador)</h2>
-  <p><b>${esc(r.zoneName)}</b> · ${fmt(r.date)} · ${esc(r.turnLabel)}<br><span class="muted">${esc(r.name)} · ${esc(r.home)} · Cuota ${money(r.fee)} · Fianza ${money(r.deposit)}${r.paid?" · Pagado":" · Sin pagar todavía"}</span></p>
-  <p class="muted">Puedes cancelarla en cualquier momento, también dentro de los ${c.cancellationDays} días de la norma, por ejemplo si hay una razón importante. Elige qué se devuelve:</p>
-  <label><input type="radio" name="admRefund" value="all" checked style="width:auto"> Devolver todo: cuota ${money(r.fee)} y fianza ${money(r.deposit)}</label><br>
-  <label><input type="radio" name="admRefund" value="deposit" style="width:auto"> Devolver solo la fianza: ${money(r.deposit)}</label><br>
-  <label><input type="radio" name="admRefund" value="none" style="width:auto"> No devolver nada</label>
+  <p><b>${esc(r.zoneName)}</b> · ${fmt(r.date)} · ${esc(r.turnLabel)}<br><span class="muted">${esc(r.name)} · ${esc(r.home)} · Cuota ${money(r.fee)} · Fianza ${money(r.deposit)}${r.paid?" · Pagado":" · Sin pagar todavía"}${r.depositReturned?" · Fianza ya devuelta":""}</span></p>
+  <p class="muted">Puedes cancelarla en cualquier momento, también dentro de los ${c.cancellationDays} días de la norma, por ejemplo si hay una razón importante.</p>
+  ${refundHtml}
   <label>Motivo (opcional)</label><input id="admCancelReason" placeholder="Razón importante, acuerdo con el vecino…">
   <div class="row"><button class="danger grow" onclick="doAdminCancel('${r.id}')">Cancelar reserva</button><button class="soft" onclick="closeModal()">Volver</button></div></div></div>`}
 function doAdminCancel(id){const r=S.reservations.find(x=>x.id===id);if(!r)return;
   const choice=document.querySelector('input[name="admRefund"]:checked')?.value||"all";
   const reason=$("admCancelReason")?$("admCancelReason").value.trim():"";
+  const amounts=adminRefundAmounts(r,choice);
   r.status="cancelled";r.cancelledBy="admin";r.cancelledAt=Date.now();r.refundChoice=choice;
-  r.refundFee=r.paid&&choice==="all"?(+r.fee||0):0;
-  r.refundDeposit=r.paid&&choice!=="none"?(+r.deposit||0):0;
+  r.refundFee=amounts.fee;r.refundDeposit=amounts.deposit;r.refundTransferredAt=null;
   r.cancelReason="Cancelada por el administrador"+(reason?": "+reason:"")+". Devolución elegida: "+(choice==="all"?"todo":choice==="deposit"?"solo la fianza":"nada")+".";
-  notice(r.communityId,r.home,"Tu reserva de "+r.zoneName+" el "+fmt(r.date)+" ha sido cancelada por el administrador"+(reason?" ("+reason+")":"")+". Se te devuelve cuota "+money(r.refundFee)+" y fianza "+money(r.refundDeposit)+".");
-  notice(r.communityId,"admin","Reserva cancelada manualmente: "+fmt(r.date)+" ("+r.home+"). Devolver cuota "+money(r.refundFee)+" y fianza "+money(r.refundDeposit)+".");
-  closeModal();promoteNext(r);render();toast("Reserva cancelada por el administrador. Devolver cuota "+money(r.refundFee)+" y fianza "+money(r.refundDeposit));return r}
+  const refundTxt=amounts.total>0?"Se te devolverá cuota "+money(amounts.fee)+" y fianza "+money(amounts.deposit)+" (total "+money(amounts.total)+") por transferencia."
+    :r.paid?"No se devuelve ningún importe.":"No consta pago, así que no hay devolución.";
+  if(r.eventType!=="community")notice(r.communityId,r.home,"Tu reserva de "+r.zoneName+" el "+fmt(r.date)+" ha sido cancelada por el administrador"+(reason?" ("+reason+")":"")+". "+refundTxt);
+  notice(r.communityId,"admin","Reserva cancelada manualmente: "+fmt(r.date)+" ("+r.home+"). "+(amounts.total>0?"Devolución pendiente en Dinero > Devoluciones pendientes: cuota "+money(amounts.fee)+" y fianza "+money(amounts.deposit)+" (total "+money(amounts.total)+").":refundTxt));
+  closeModal();promoteNext(r);render();toast(amounts.total>0?"Reserva cancelada. Devolución de "+money(amounts.total)+" registrada en Dinero > Devoluciones pendientes":"Reserva cancelada. "+refundTxt);return r}
 function cancelReservation(id){const r=S.reservations.find(x=>x.id===id);if(!r)return;const c=S.communities.find(x=>x.id===r.communityId);
   if(role==="admin")return openAdminCancel(id);
  if(["pending","waiting_margin","standby"].includes(r.status)&&role==="neighbor")return revokeReservation(id);
@@ -666,14 +678,14 @@ function cancelReservation(id){const r=S.reservations.find(x=>x.id===id);if(!r)r
  const msg=r.status==="awaiting_payment"&&!r.paid?"Todavía no has pagado: se anula sin coste y el turno pasa al siguiente solicitante.":rf.full?`Se te devuelve todo: cuota ${money(rf.fee)} y fianza ${money(rf.deposit)}.`
   :`Faltan ${Math.max(0,Math.floor(rf.days))} día(s) y la norma pide ${c.cancellationDays} días de antelación: se devuelve la fianza ${money(rf.deposit)}, pero NO la cuota ${money(r.fee)}.`;
  if(!confirm("¿Anular esta reserva?\n"+msg))return;
- const wasActive=ACTIVE.includes(r.status);r.status="cancelled";r.refundFee=r.paid?rf.fee:0;r.refundDeposit=r.paid?rf.deposit:0;
- notice(r.communityId,"admin","Reserva anulada: "+fmt(r.date)+" ("+r.home+"). Devolver cuota "+money(r.refundFee)+" y fianza "+money(r.refundDeposit)+".");
+ const wasActive=ACTIVE.includes(r.status);r.status="cancelled";r.cancelledBy="neighbor";r.cancelledAt=Date.now();r.refundFee=r.paid?rf.fee:0;r.refundDeposit=r.paid&&!r.depositReturned?rf.deposit:0;r.refundTransferredAt=null;r.refundChoice=r.refundFee>0?"all":r.refundDeposit>0?"deposit":"none";
+ notice(r.communityId,"admin","Reserva anulada: "+fmt(r.date)+" ("+r.home+"). "+(refundTotal(r)>0?"Devolución pendiente en Dinero > Devoluciones pendientes: cuota "+money(r.refundFee)+" y fianza "+money(r.refundDeposit)+" (total "+money(refundTotal(r))+").":"Sin devolución: no consta pago o no corresponde devolver."));
  if(wasActive)promoteNext(r);render();toast("Reserva anulada. "+msg)}
 function viewMine(){const c=comm();const me=currentNeighbor();const list=S.reservations.filter(r=>r.communityId===c.id&&(role!=="neighbor"||r.neighborId===currentNeighborId||(me&&r.home===me.home))).sort((a,b)=>a.date.localeCompare(b.date));
  const yr=String(new Date().getFullYear());const homes=[...new Set(list.map(r=>r.home))];
  const counter=homes.map(h=>`<p>${esc(h)}: <b>${annualCount(c.id,h,yr)}</b> reserva(s) en ${yr}${c.allocationMode==="limit"?` de ${c.annualLimit}`:" · modo prioridad, sin máximo"}</p>`).join("");
  $("view").innerHTML=`<section class="card"><h2>Mis reservas</h2>${counter}${list.length?list.map(r=>resCard(r,true)).join(""):'<p class="muted">Todavía no tienes reservas.</p>'}</section>`}
-function resCard(r,mine=false){const c=S.communities.find(x=>x.id===r.communityId);
+function resCard(r,mine=false,showAdminActions=true){const c=S.communities.find(x=>x.id===r.communityId);
  const st=r.status==="confirmed"?"confirmed":r.status==="awaiting_payment"?((r.paymentDeadline||0)-Date.now()<24*3600000?"reserved":"pending"):["waiting_margin","pending","standby"].includes(r.status)?"pending":"blocked";
  const label={confirmed:"Confirmada",awaiting_payment:"Visto bueno · pendiente de pago",waiting_margin:"En espera de margen",pending:"Pendiente",standby:"En espera (adjudicada a otra vivienda)",cancelled:"Anulada",rejected:"Rechazada"}[r.status]||r.status;
  const extra=r.status==="waiting_margin"&&c?`<br><b>Se confirmará al entrar en los ${c.priorityDays??14} días antes de la fecha.</b> Todavía no tienes que pagar nada.`
@@ -681,14 +693,15 @@ function resCard(r,mine=false){const c=S.communities.find(x=>x.id===r.communityI
   :r.status==="standby"?`<br>Si la vivienda adjudicada no paga en plazo, el turno pasará al siguiente solicitante.`
   :r.status==="cancelled"&&r.cancelReason?`<br>${esc(r.cancelReason)}`:"";
  return `<div class="card ${r.status==="confirmed"?"confirmedCard":""}"><b>${esc(r.zoneName||"Zona")}</b> · ${fmt(r.date)} · ${esc(r.turnLabel)} <span class="pill ${st}">${label}</span>
- <br><span class="muted">${esc(r.name)} · ${esc(r.home)}${r.reason?" · "+esc(r.reason):""}${r.eventType==="fixed"?" · ★ Acto con fecha fija":r.eventType==="community"?" · Acto comunitario (preferencia)":""}${r.status==="confirmed"&&(r.fee+r.deposit)>0?(r.paid?" · Pagado ✓":" · Pendiente de pago"):""} · ${r.priceDetail?esc(priceText(r.priceDetail)):`Cuota ${money(r.fee)} · Fianza ${money(r.deposit)}`} ${r.depositReturned?"(fianza devuelta)":""}${r.status==="cancelled"&&r.refundFee!==undefined?` · Devolver cuota ${money(r.refundFee)} y fianza ${money(r.refundDeposit)}`:""}</span>${extra}
+ <br><span class="muted">${esc(r.name)} · ${esc(r.home)}${r.reason?" · "+esc(r.reason):""}${r.eventType==="fixed"?" · ★ Acto con fecha fija":r.eventType==="community"?" · Acto comunitario (preferencia)":""}${r.status==="confirmed"&&(r.fee+r.deposit)>0?(r.paid?" · Pagado ✓":" · Pendiente de pago"):""} · ${r.priceDetail?esc(priceText(r.priceDetail)):`Cuota ${money(r.fee)} · Fianza ${money(r.deposit)}`} ${r.depositReturned?"(fianza devuelta)":""}${refundPending(r)?` · <b>Devolución pendiente: cuota ${money(r.refundFee)} y fianza ${money(r.refundDeposit)} · Total ${money(refundTotal(r))}</b>`:refundDone(r)?` · Devolución hecha el ${new Date(r.refundTransferredAt).toLocaleDateString("es-ES")}: cuota ${money(r.refundFee)} y fianza ${money(r.refundDeposit)} · Total ${money(refundTotal(r))}`:""}</span>${extra}
  <div class="row" style="margin-top:10px">${mine&&["pending","waiting_margin","standby"].includes(r.status)?`<button class="danger" onclick="revokeReservation('${r.id}')">Revocar solicitud</button>`:""}${mine&&["confirmed","awaiting_payment"].includes(r.status)?`<button class="danger" onclick="cancelReservation('${r.id}')">Anular reserva</button>`:""}
- ${role==="admin"?adminResActions(r):""}</div></div>`}
+ ${role==="admin"&&showAdminActions?adminResActions(r):""}</div></div>`}
 function adminResActions(r){const c=S.communities.find(x=>x.id===r.communityId);
  return `${["waiting_margin","pending","standby"].includes(r.status)?`<button class="green" onclick="decide('${r.id}','confirmed')">Visto bueno ${c?.paymentHours??48}h</button><button class="danger" onclick="decide('${r.id}','rejected')">No autorizar</button>`:""}
- ${ACTIVE.includes(r.status)?`<button class="danger" onclick="openAdminCancel('${r.id}')">Cancelar (admin)</button>`:""}
- ${(r.fee+r.deposit)>0&&["awaiting_payment","confirmed"].includes(r.status)?`<button class="soft" onclick="togglePaid('${r.id}')">${r.paid?"Pagado ✓":"Confirmar pago"}</button>`:""}<button class="soft" onclick="toggleDeposit('${r.id}')">${r.depositReturned?"Fianza devuelta ✓":"Marcar fianza devuelta"}</button>
- ${r.email?`<a class="btn soft" href="mailto:${esc(r.email)}?subject=${encodeURIComponent("Solicitud de pago ("+(c?.paymentHours??48)+"h) - "+(c?.paymentConcept||"Reserva")+" "+fmt(r.date))}&body=${encodeURIComponent(c?renderTpl(c,"paymentRequest",tplVars(r)):"")}">Correo solicitud de pago ${c?.paymentHours??48}h</a>`:""}`}
+ ${ACTIVE.includes(r.status)?`<button class="danger" onclick="openAdminCancel('${r.id}')">Cancelar reserva</button>`:""}
+ ${(r.fee+r.deposit)>0&&["awaiting_payment","confirmed"].includes(r.status)?`<button class="soft" onclick="togglePaid('${r.id}')">${r.paid?"Pagado ✓":"Confirmar pago"}</button>`:""}
+ ${(+r.deposit||0)>0&&r.paid&&ACTIVE.includes(r.status)?`<button class="soft" onclick="toggleDeposit('${r.id}')">${r.depositReturned?"Fianza devuelta ✓":"Marcar fianza devuelta"}</button>`:""}
+ ${r.email&&r.status==="awaiting_payment"&&!r.paid?`<a class="btn soft" href="mailto:${esc(r.email)}?subject=${encodeURIComponent("Solicitud de pago ("+(c?.paymentHours??48)+"h) - "+(c?.paymentConcept||"Reserva")+" "+fmt(r.date))}&body=${encodeURIComponent(c?renderTpl(c,"paymentRequest",tplVars(r)):"")}">Correo solicitud de pago ${c?.paymentHours??48}h</a>`:""}`}
 function decide(id,status){const r=S.reservations.find(x=>x.id===id),c=S.communities.find(x=>x.id===r.communityId);
  if(status==="confirmed"){S.reservations.filter(x=>x.id!==r.id&&sameSlot(x,r)&&["waiting_margin","pending","standby"].includes(x.status)).forEach(x=>{x.status="standby";notice(x.communityId,x.home,"Tu solicitud del "+fmt(x.date)+" queda en espera: el turno se ha adjudicado a otra vivienda. Si no paga en plazo, pasará al siguiente.")});
   giveApproval(r);render();toast(r.status==="confirmed"?"Reserva confirmada":"Visto bueno dado: pago en "+(c.paymentHours??48)+" horas");return}
@@ -698,6 +711,12 @@ function togglePaid(id){const r=S.reservations.find(x=>x.id===id),c=S.communitie
  else if(!r.paid&&r.status==="confirmed"&&(+r.fee||0)+(+r.deposit||0)>0){r.status="awaiting_payment";r.paymentDeadline=Date.now()+(c.paymentHours??48)*3600000}
  render();toast(r.paid?"Pago confirmado: reserva confirmada":"Pago desmarcado")}
 function toggleDeposit(id){const r=S.reservations.find(x=>x.id===id);r.depositReturned=!r.depositReturned;render()}
+function markRefundTransferred(id,done=true){const r=S.reservations.find(x=>x.id===id);if(!r||refundTotal(r)<=0)return;
+ if(done&&!confirm("¿Marcar como hecha la transferencia de "+money(refundTotal(r))+" a "+(r.name||r.home)+"?\nCuota "+money(r.refundFee)+" · Fianza "+money(r.refundDeposit)))return;
+ r.refundTransferredAt=done?Date.now():null;
+ if((+r.refundDeposit||0)>0)r.depositReturned=!!done;
+ if(done&&r.eventType!=="community")notice(r.communityId,r.home,"Devolución realizada de tu reserva de "+r.zoneName+" el "+fmt(r.date)+": cuota "+money(r.refundFee)+" y fianza "+money(r.refundDeposit)+" (total "+money(refundTotal(r))+").");
+ render();toast(done?"Transferencia de devolución marcada como hecha":"Devolución vuelta a pendientes")}
 function adjudicationDate(c,r){const d=new Date(r.date+"T12:00");d.setDate(d.getDate()-(c.priorityDays??14));return dk(d)}
 function countdownText(deadline,now=Date.now()){if(!deadline)return"";const ms=deadline-now;
  if(ms<=0)return"plazo vencido";const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
@@ -715,7 +734,7 @@ function pendingInfo(c,r,now=Date.now()){
  else if(r.status==="pending"){action=dk(now);sem="red";semTxt="Decide hoy";
    actionTxt=c.managementMode==="manual"?"Esperando tu confirmación manual. Al dar el visto bueno se abre el pago de "+(c.paymentHours??48)+" horas; si no paga en plazo, se anula y pasa al siguiente.":"Pendiente de adjudicación. Al dar el visto bueno se abre el pago de "+(c.paymentHours??48)+" horas."}
  else if(r.status==="standby"){action=r.date;sem="yellow";semTxt="En espera tras el adjudicado";
-   actionTxt="Queda en espera: si la vivienda adjudicada no paga en su plazo de "+(c.paymentHours??48)+" horas, el turno pasa al siguiente y te avisará en Pendientes."}
+   actionTxt="Queda en espera: si la vivienda adjudicada no paga en su plazo de "+(c.paymentHours??48)+" horas, el turno pasa al siguiente y te avisará en Gestionar / Pendientes."}
  return{sem,semTxt,action,actionTxt,adj}}
 function pendingCard(r,conflict,proposed){const c=S.communities.find(x=>x.id===r.communityId);const info=pendingInfo(c,r);
  const yr=r.date.slice(0,4);
@@ -729,7 +748,9 @@ function pendingCard(r,conflict,proposed){const c=S.communities.find(x=>x.id===r
  <div class="row">${adminResActions(r)}</div></div>`}
 function viewPending(){processReservations();
  const cur=comm();
- let list=S.reservations.filter(r=>(pendingFilter==="all"||r.communityId===pendingFilter)&&["waiting_margin","pending","standby","awaiting_payment"].includes(r.status));
+ let list=S.reservations.filter(r=>!r._occ&&(pendingFilter==="all"||r.communityId===pendingFilter)&&["waiting_margin","pending","standby","awaiting_payment"].includes(r.status));
+ const confirmed=S.reservations.filter(r=>!r._occ&&(pendingFilter==="all"||r.communityId===pendingFilter)&&r.status==="confirmed"&&r.date>=dk(new Date()))
+  .sort((a,b)=>a.date.localeCompare(b.date)||String(a.start||a.turnLabel||"").localeCompare(String(b.start||b.turnLabel||""))||a.createdAt-b.createdAt);
  const groups={};list.filter(r=>["waiting_margin","pending","standby"].includes(r.status)).forEach(r=>{const k=r.communityId+"|"+r.zoneId+"|"+r.date+"|"+(r.start||r.turnId);(groups[k]=groups[k]||[]).push(r)});
  const conflictIds=new Set(),proposed=new Set();
  Object.values(groups).filter(g=>g.length>1).forEach(g=>{const c=S.communities.find(x=>x.id===g[0].communityId);const sorted=sortCandidates(c,g);sorted.forEach(r=>conflictIds.add(r.id));proposed.add(sorted[0].id)});
@@ -738,12 +759,20 @@ function viewPending(){processReservations();
  list.sort((a,b)=>a.date.localeCompare(b.date)||expiry(a)-expiry(b)||semRank[pendingInfo(S.communities.find(x=>x.id===a.communityId),a).sem]-semRank[pendingInfo(S.communities.find(x=>x.id===b.communityId),b).sem]||a.createdAt-b.createdAt);
  const waits=S.waitlist.filter(w=>pendingFilter==="all"||w.communityId===pendingFilter).sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt);
  const counts={red:0,yellow:0,green:0};list.forEach(r=>counts[pendingInfo(S.communities.find(x=>x.id===r.communityId),r).sem]++);
- $("view").innerHTML=`<section class="card"><h2>Pendientes del administrador</h2>
- <p><span class="sem red"></span>Decide hoy / pago caducando: <b>${counts.red}</b> · <span class="sem yellow"></span>Pendiente / en espera: <b>${counts.yellow}</b> · <span class="sem green"></span>Confirmado / en orden: <b>${counts.green}</b></p>
- <p class="muted">Ordenados por fecha, de más cercana a más lejana; a igual fecha, primero lo que caduca antes. Cada tarjeta te dice cuándo se pidió, cuándo hay que confirmarla y cuándo caduca el pago, sin que tengas que mirar las normas.</p>
+ $("view").innerHTML=`<section class="card"><h2>Gestionar / Pendientes</h2>
+ <p><b>Por decidir: ${list.length}</b> · Confirmadas próximas: ${confirmed.length}</p>
+ <p class="muted">El contador de la cabecera cuenta solo lo que está por decidir. Las confirmadas no cuentan como pendientes, pero puedes gestionarlas y cancelarlas desde aquí si pasa cualquier cosa.</p>
  <label>Comunidad</label><select id="pendingFilterSel" onchange="pendingFilter=this.value;render()"><option value="all" ${pendingFilter==="all"?"selected":""}>Todas mis comunidades</option>${S.communities.map(c=>`<option value="${c.id}" ${pendingFilter===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
+ </section>
+ <section class="card"><h2>Por decidir</h2>
+ <p><span class="sem red"></span>Decide hoy / pago caducando: <b>${counts.red}</b> · <span class="sem yellow"></span>Pendiente / en espera: <b>${counts.yellow}</b> · <span class="sem green"></span>En orden: <b>${counts.green}</b></p>
+ <p class="muted">Ordenadas por fecha, de más cercana a más lejana; a igual fecha, primero lo que caduca antes.</p>
  ${cur?`<div class="grid"><div><label>Margen de ${esc(cur.name)} (días)</label><input id="marginDays" type="number" value="${cur.priorityDays??14}"></div><div><label>&nbsp;</label><button class="soft" onclick="saveMargin()">Guardar margen</button></div></div>`:""}
- ${list.length?list.map(r=>pendingCard(r,conflictIds.has(r.id),proposed.has(r.id))).join(""):'<p class="muted">No hay nada pendiente. Todo al día.</p>'}
+ ${list.length?list.map(r=>pendingCard(r,conflictIds.has(r.id),proposed.has(r.id))).join(""):'<p class="muted">No hay nada por decidir. Todo al día.</p>'}
+ </section>
+ <section class="card"><h2>Confirmadas próximas</h2>
+ <p class="muted">Ordenadas por fecha. Si hay que cancelar una ya pagada, la devolución elegida quedará en Dinero &gt; Devoluciones pendientes hasta marcar la transferencia hecha.</p>
+ ${confirmed.length?confirmed.map(r=>resCard(r)).join(""):'<p class="muted">No hay reservas confirmadas próximas.</p>'}
  </section>
  <section class="card"><h2>Lista de espera</h2>${waits.length?waits.map(w=>{const c=S.communities.find(x=>x.id===w.communityId);return `<p>${esc(c?c.name:"")} · ${fmt(w.date)} · ${esc(w.home)}</p>`}).join(""):'<p class="muted">Nadie en espera.</p>'}</section>`}
 function saveMargin(){const c=comm();c.priorityDays=+$("marginDays").value||0;processReservations();render();toast("Margen guardado: "+c.priorityDays+" días")}
@@ -844,19 +873,33 @@ function addNeighbor(){const name=$("nName").value.trim(),home=$("nHome").value.
 function deleteNeighbor(id){const n=S.neighbors.find(x=>x.id===id);if(!confirm("¿Borrar los datos de "+(n.name||n.email)+"? Sus reservas quedarán anonimizadas."))return;
  S.neighbors=S.neighbors.filter(x=>x.id!==id);S.waitlist=S.waitlist.filter(w=>!(w.communityId===currentId&&w.home===n.home));
  S.reservations.forEach(r=>{if(r.communityId===currentId&&r.home===n.home){r.name="Vecino eliminado";r.email=""}});render();toast("Datos borrados")}
-function viewMoney(){const c=comm();const list=S.reservations.filter(r=>r.communityId===c.id&&r.status!=="cancelled");
- const fees=list.filter(r=>r.status==="confirmed").reduce((a,r)=>a+ +r.fee,0),deps=list.filter(r=>!r.depositReturned).reduce((a,r)=>a+ +r.deposit,0);
- $("view").innerHTML=`<section class="card"><h2>Dinero</h2><p>Cuotas confirmadas: <b>${money(fees)}</b><br>Fianzas pendientes de devolver: <b>${money(deps)}</b><br>IBAN: <b>${esc(c.iban||"sin configurar")}</b></p>
+function refundCard(r,done=false){return `<div class="card"><b>${esc(r.zoneName||"Zona")}</b> · ${fmt(r.date)} · ${esc(r.turnLabel||"")}
+ <br><span class="muted">${esc(r.name)} · ${esc(r.home)}${r.cancelledAt?" · Cancelada el "+new Date(r.cancelledAt).toLocaleDateString("es-ES"):""}${r.cancelReason?" · "+esc(r.cancelReason):""}</span>
+ <p>Cuota a devolver: <b>${money(r.refundFee)}</b> · Fianza a devolver: <b>${money(r.refundDeposit)}</b><br>Total: <b>${money(refundTotal(r))}</b>${done&&r.refundTransferredAt?" · Transferencia hecha el "+new Date(r.refundTransferredAt).toLocaleString("es-ES"):""}</p>
+ <div class="row">${done?`<button class="soft" onclick="markRefundTransferred('${r.id}',false)">Volver a pendientes</button>`:`<button class="green" onclick="markRefundTransferred('${r.id}',true)">Marcar transferencia hecha</button>`}</div></div>`}
+function viewMoney(){const c=comm();const all=S.reservations.filter(r=>!r._occ&&r.communityId===c.id);
+ const list=all.filter(r=>r.status!=="cancelled");
+ const fees=list.filter(r=>r.status==="confirmed"&&r.paid).reduce((a,r)=>a+(+r.fee||0),0);
+ const deps=list.filter(r=>r.paid&&["confirmed","awaiting_payment"].includes(r.status)&&!r.depositReturned).reduce((a,r)=>a+(+r.deposit||0),0);
+ const refunds=all.filter(refundPending).sort((a,b)=>(a.cancelledAt||0)-(b.cancelledAt||0)||a.date.localeCompare(b.date));
+ const refundsDone=all.filter(refundDone).sort((a,b)=>(b.refundTransferredAt||0)-(a.refundTransferredAt||0));
+ const refundSum=refunds.reduce((a,r)=>a+refundTotal(r),0);
+ $("view").innerHTML=`<section class="card"><h2>Dinero</h2><p>Cuotas confirmadas y pagadas: <b>${money(fees)}</b><br>Fianzas de reservas activas pendientes de devolver: <b>${money(deps)}</b><br>Devoluciones de reservas canceladas pendientes: <b>${money(refundSum)}</b> (${refunds.length})<br>IBAN: <b>${esc(c.iban||"sin configurar")}</b></p>
  <div class="row noprint"><button onclick="exportCSV()">Exportar Excel (CSV)</button><button class="soft" onclick="window.print()">Imprimir / PDF</button></div></section>
+ <section class="card"><h2>Devoluciones pendientes</h2>
+ <p class="muted">Reservas canceladas que ya estaban pagadas. No desaparecen al cancelar: quedan aquí hasta que marques la transferencia hecha. Si no estaba pagada, no se crea devolución.</p>
+ ${refunds.length?refunds.map(r=>refundCard(r)).join(""):'<p class="muted">No hay devoluciones pendientes.</p>'}
+ ${refundsDone.length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Devoluciones hechas (${refundsDone.length})</summary>${refundsDone.map(r=>refundCard(r,true)).join("")}</details>`:""}
+ </section>
  <section class="card"><h2>Suscripción a CommonNest</h2><p class="muted">Administración: lo que paga esta comunidad por usar la aplicación. No es un precio de reserva; los precios de la sala y las pistas están en Ajustes &gt; Precios.</p><p>Plan <b>${esc(c.plan)}</b> · ${money(c.price)}/año · Estado <b>${esc(c.status)}</b><br>Mes gratis hasta <b>${fmt(c.trialEnds)}</b> · Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p>
  <div class="grid"><div><label>Estado</label><select id="subStatus">${["Mes gratis","Activa","Pausada","Cancelada"].map(s=>`<option ${s===c.status?"selected":""}>${s}</option>`).join("")}</select></div>
  <div><label>Precio suscripción (€/año)</label><input id="subPrice" type="number" value="${c.price}"></div>
  <div><label>Fecha de renovación</label><input id="subRenewal" type="date" value="${c.renewalDate||c.trialEnds||""}"></div></div>
  <button class="soft" onclick="saveSub()">Guardar suscripción</button><p class="muted">Controla aquí el estado y la renovación de la suscripción de esta comunidad.</p></section>
- <section class="card"><h2>Reservas</h2>${list.length?list.map(r=>resCard(r)).join(""):'<p class="muted">Sin reservas.</p>'}</section>`}
+ <section class="card"><h2>Reservas</h2><p class="muted">Listado de consulta. Para decidir o cancelar, entra en Gestionar / Pendientes.</p>${list.length?list.map(r=>resCard(r,false,false)).join(""):'<p class="muted">Sin reservas.</p>'}</section>`}
 function saveSub(){const c=comm();c.status=$("subStatus").value;c.price=+$("subPrice").value||0;c.renewalDate=$("subRenewal").value||c.trialEnds;render();toast("Suscripción actualizada")}
-function exportCSV(){const c=comm();const rows=[["Comunidad","Zona","Fecha","Turno","Vecino","Vivienda","Estado","Cuota","Fianza","Fianza devuelta"]];
- S.reservations.filter(r=>r.communityId===c.id).forEach(r=>rows.push([c.name,r.zoneName,r.date,r.turnLabel,r.name,r.home,{waiting_margin:"En espera de margen",pending:"Pendiente",standby:"En espera",awaiting_payment:"Visto bueno pendiente de pago",confirmed:"Confirmada",cancelled:"Anulada",rejected:"Rechazada"}[r.status]||r.status,r.fee,r.deposit,r.depositReturned?"Sí":"No"]));
+function exportCSV(){const c=comm();const rows=[["Comunidad","Zona","Fecha","Turno","Vecino","Vivienda","Estado","Cuota","Fianza","Fianza devuelta","Devolución cuota","Devolución fianza","Devolución total","Estado devolución","Transferencia devolución"]];
+ S.reservations.filter(r=>r.communityId===c.id).forEach(r=>rows.push([c.name,r.zoneName,r.date,r.turnLabel,r.name,r.home,{waiting_margin:"En espera de margen",pending:"Pendiente",standby:"En espera",awaiting_payment:"Visto bueno pendiente de pago",confirmed:"Confirmada",cancelled:"Anulada",rejected:"Rechazada"}[r.status]||r.status,r.fee,r.deposit,r.depositReturned?"Sí":"No",r.refundFee||0,r.refundDeposit||0,refundTotal(r),refundPending(r)?"Pendiente":refundDone(r)?"Hecha":"Sin devolución",r.refundTransferredAt?new Date(r.refundTransferredAt).toISOString():""]));
  const csv="\ufeff"+rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(";")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="reservas-"+c.name.replace(/\W+/g,"-")+".csv";a.click();URL.revokeObjectURL(a.href)}
 function tplField(c,key,label){return `<label>${label}</label><textarea id="tpl_${key}" rows="3" oninput="previewTpl('${key}')">${esc(c.templates[key])}</textarea><div class="preview" id="prev_${key}">${esc(renderTpl(c,key,{nombre:"María",zona:c.zones[0]?.name,fecha:addD(7),turno:c.zones[0]?.turns[0]?.label}))}</div>`}
@@ -1004,7 +1047,7 @@ function deleteZone(zid){const c=comm();if(c.zones.length<2)return toast("Debe q
  c.zones=c.zones.filter(z=>z.id!==zid);selZone=c.zones[0].id;render()}
 function blockDay(){const z=zone();S.blocks.push({id:uid(),communityId:currentId,zoneId:z.id,date:$("blockDate").value,turnId:null,reason:$("blockReason").value});render();toast("Día bloqueado en "+z.name)}
 /* ============================================================
-   DATOS EN VIVO (v4.6)
+   DATOS EN VIVO (v4.7)
    Si APP_CONFIG tiene dirección y clave pública, la app lee y
    guarda en el servidor: acceso real, reglas por comunidad y
    rol, y reservas validadas por las funciones del servidor.
@@ -1066,7 +1109,7 @@ async function loadLive(){
   depositReturned:!!r.deposit_returned,createdAt:msOf(r.created_at)||Date.now(),
   neighborId:memberOf(r.community_id,r.user_id)?.id||null,_userId:r.user_id,
   refundFee:r.refund_fee===null?undefined:+r.refund_fee,refundDeposit:r.refund_deposit===null?undefined:+r.refund_deposit,
-  refundChoice:r.refund_choice,cancelledBy:r.cancelled_by,cancelledAt:msOf(r.cancelled_at),cancelReason:r.cancel_reason||"",
+  refundChoice:r.refund_choice,cancelledBy:r.cancelled_by,cancelledAt:msOf(r.cancelled_at),cancelReason:r.cancel_reason||"",refundTransferredAt:msOf(r.refund_transferred_at),
   priceDetail:{base:+r.base_fee||0,extra:+r.weekend_extra||0,hourExtras:+r.hour_extras_fee||0,lights:+r.lights_fee||0,
    lines:Array.isArray(r.price_lines)?r.price_lines:[],guestTotal:+r.guest_fee_total||0,fee:+r.fee||0,deposit:+r.deposit||0}}));
  // Ocupación anónima del calendario (sin datos personales de otros vecinos)
@@ -1239,7 +1282,7 @@ acceptInvite=async function(){
 
 /* --- Reservas en vivo: manda el servidor --- */
 const _confirmReserve=confirmReserve,_decide=decide,_togglePaid=togglePaid,_toggleDeposit=toggleDeposit,
- _revoke=revokeReservation,_cancel=cancelReservation,_doAdminCancel=doAdminCancel,
+ _revoke=revokeReservation,_cancel=cancelReservation,_doAdminCancel=doAdminCancel,_markRefund=markRefundTransferred,
  _communityAct=communityAct,_communityActRange=communityActRange,_joinWait=joinWait,_joinWaitRange=joinWaitRange;
 confirmReserve=function(){
  if(!LIVE)return _confirmReserve();
@@ -1286,13 +1329,27 @@ cancelReservation=function(id){
  if(!confirm("¿Anular esta reserva? Se aplicará la norma de devolución de tu comunidad."))return;
  liveAction(()=>liveRpc("cancel_reservation",{p_reservation:id}),"Reserva anulada");
 };
-doAdminCancel=function(id){
+doAdminCancel=async function(id){
  if(!LIVE)return _doAdminCancel(id);
  const choice=document.querySelector('input[name="admRefund"]:checked')?.value||"all";
  const reason=$("admCancelReason")?$("admCancelReason").value.trim():"";
  closeModal();
- liveAction(()=>liveRpc("admin_cancel_reservation",{p_reservation:id,p_refund_choice:choice,p_reason:reason}),
-  "Reserva cancelada por el administrador");
+ let ok=false,msg="Reserva cancelada por el administrador";
+ await liveAction(async()=>{
+  const rows=await liveRpc("admin_cancel_reservation",{p_reservation:id,p_refund_choice:choice,p_reason:reason});
+  const row=Array.isArray(rows)?rows[0]:rows;
+  const total=row?Math.round(((+row.refund_fee||0)+(+row.refund_deposit||0))*100)/100:0;
+  msg=total>0?"Reserva cancelada. Devolución de "+money(total)+" registrada en Dinero > Devoluciones pendientes":"Reserva cancelada. Sin devolución pendiente";
+  ok=true;
+ });
+ if(ok)toast(msg);
+};
+markRefundTransferred=function(id,done=true){
+ if(!LIVE)return _markRefund(id,done);
+ const r=S.reservations.find(x=>x.id===id);if(!r||refundTotal(r)<=0)return;
+ if(done&&!confirm("¿Marcar como hecha la transferencia de "+money(refundTotal(r))+" a "+(r.name||r.home)+"?\nCuota "+money(r.refundFee)+" · Fianza "+money(r.refundDeposit)))return;
+ liveAction(()=>liveRpc("mark_refund_transferred",{p_reservation:id,p_done:done}),
+  done?"Transferencia de devolución marcada como hecha":"Devolución vuelta a pendientes");
 };
 communityAct=function(zid,tid){
  if(!LIVE)return _communityAct(zid,tid);
@@ -1380,7 +1437,7 @@ deleteNeighbor=function(id){
  }});
 
 
-/* --- Correo automático (v4.6): invitaciones y avisos ---
+/* --- Correo automático (v4.7): invitaciones y avisos ---
    La app solo pide el envío; la clave del servicio de correo vive
    como secreto en el servidor, nunca en esta app ni en pantalla.
    Si el correo automático aún no está activado, se ofrece el
