@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Community Hub · v4.4</title><meta name="theme-color" content="#1677d2">
+<title>Community Hub · v4.5</title><meta name="theme-color" content="#1677d2">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}header{position:static;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid #bfe3ff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(30,90,140,.12)}
@@ -137,7 +137,7 @@ label{font-size:14.5px;color:var(--ink)}
 }
 
 
-/* ===== v4.4 · Interfaz compacta: botones proporcionados, menos scroll ===== */
+/* ===== v4.5 · Interfaz compacta: botones proporcionados, menos scroll ===== */
 body{font-size:15px;line-height:1.38;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 main{max-width:920px;padding:10px 12px}
 .card{border-radius:16px;padding:13px 14px;margin:10px 0;box-shadow:0 6px 18px rgba(7,55,99,.10)}
@@ -220,7 +220,7 @@ th,td{padding:6px}
    Con las dos rellenas, la app trabaja con datos en vivo.
    Si quedan vacías, trabaja con datos de este dispositivo.
    ============================================================ */
-const APP_CONFIG={backendUrl:"https://jstyfpoqjfpoanptdalu.supabase.co",publicKey:"sb_publishable_dxh_M8NUmREmgulbSHfaQQ_uUglCFgf"};
+const APP_CONFIG={backendUrl:"https://jstyfpoqjfpoanptdalu.supabase.co",publicKey:""};
 console.info("[Community Hub] Datos en vivo:",APP_CONFIG.backendUrl&&APP_CONFIG.publicKey?"configurados":"sin configurar; datos en este dispositivo");
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>(APP_CONFIG.backendUrl&&APP_CONFIG.publicKey&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -301,7 +301,7 @@ function saveSession(){try{if(role)localStorage.setItem("communityhub_v4_1_sessi
 function restoreSession(){try{const x=JSON.parse(localStorage.getItem("communityhub_v4_1_session"));if(!x)return;if(x.role==="admin"&&S.account){role="admin";currentId=S.communities.some(c=>c.id===x.currentId)?x.currentId:null}if(x.role==="neighbor"){const n=S.neighbors.find(n=>n.id===x.currentNeighborId&&n.status==="joined");if(n){role="neighbor";currentNeighborId=n.id;currentId=n.communityId}}}catch(e){}}
 const comm=()=>S.communities.find(c=>c.id===currentId);
 const zone=()=>{const c=comm();return c&&(c.zones.find(z=>z.id===selZone)||c.zones[0])};
-function toast(t){$("toast").innerHTML='<div class="toast">'+esc(t)+'</div>';setTimeout(()=>$("toast").innerHTML="",3600)}
+function toast(t){$("toast").innerHTML='<div class="toast">'+esc(t)+'</div>';setTimeout(()=>$("toast").innerHTML="",t.length>90?12000:3600)}
 function notice(cid,to,text){S.notices.unshift({id:uid(),communityId:cid,to,text,read:false,createdAt:Date.now()})}
 const ACTIVE=["waiting_margin","pending","standby","awaiting_payment","confirmed"];
 const daysUntil=(date,now=Date.now())=>Math.round((new Date(date+"T12:00")-new Date(dk(now)+"T12:00"))/86400000);
@@ -397,7 +397,7 @@ function loginAdmin(){const email=$("aEmail").value.trim().toLowerCase(),pass=$(
 function logout(){role=null;currentId=null;currentNeighborId=null;saveSession();render()}
 function pendingCount(cid){return S.reservations.filter(r=>!r._occ&&(!cid||r.communityId===cid)&&(role!=="neighbor"||r.neighborId===currentNeighborId)&&["waiting_margin","pending","standby","awaiting_payment"].includes(r.status)).length}
 function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;applyCommunityColor(c);const z=c?zone():null;const nav=$("appTabs");
- if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Community <span>Hub</span></div><div class="muted">Community Hub v4.4 · Reservas de zonas comunes</div></div><span class="badge">v4.4</span>`;return}
+ if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Community <span>Hub</span></div><div class="muted">Community Hub v4.5 · Reservas de zonas comunes</div></div><span class="badge">v4.5</span>`;return}
  if(nav){const tabs=role==="admin"?[["calendario","Calendario"],["pendientes","Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]}</button>`).join("")}
  const pend=pendingCount(c.id);
@@ -991,7 +991,7 @@ function deleteZone(zid){const c=comm();if(c.zones.length<2)return toast("Debe q
  c.zones=c.zones.filter(z=>z.id!==zid);selZone=c.zones[0].id;render()}
 function blockDay(){const z=zone();S.blocks.push({id:uid(),communityId:currentId,zoneId:z.id,date:$("blockDate").value,turnId:null,reason:$("blockReason").value});render();toast("Día bloqueado en "+z.name)}
 /* ============================================================
-   DATOS EN VIVO (v4.4)
+   DATOS EN VIVO (v4.5)
    Si APP_CONFIG tiene dirección y clave pública, la app lee y
    guarda en el servidor: acceso real, reglas por comunidad y
    rol, y reservas validadas por las funciones del servidor.
@@ -1367,17 +1367,40 @@ deleteNeighbor=function(id){
  }});
 
 
-/* --- Correo automático (v4.4): invitaciones y avisos ---
+/* --- Correo automático (v4.5): invitaciones y avisos ---
    La app solo pide el envío; la clave del servicio de correo vive
    como secreto en el servidor, nunca en esta app ni en pantalla.
    Si el correo automático aún no está activado, se ofrece el
    envío manual de siempre (copiar enlace / WhatsApp). */
 let lastEmailFlush=0;
+async function callEmailFunction(body){
+ // Llamada directa con el error REAL a la vista: si algo falla,
+ // se enseña en pantalla qué ha pasado, sin genéricos.
+ const{data:sess}=await sb.auth.getSession();
+ const token=sess?.session?.access_token;
+ if(!token)throw new Error("Tu sesión ha caducado: sal y vuelve a entrar como administrador");
+ let res;
+ try{
+  res=await fetch(liveUrl()+"/functions/v1/enviar-correos",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":APP_CONFIG.publicKey,"Authorization":"Bearer "+token},
+   body:JSON.stringify(body)});
+ }catch(e){throw new Error("No se pudo contactar con la función de correo (revisa tu conexión)")}
+ let data=null;try{data=await res.json()}catch(e){}
+ if(!res.ok||(data&&data.ok===false)){
+  const detail=(data&&data.error)||"";
+  if(res.status===404)throw new Error("La función de correo no existe con ese nombre: debe llamarse enviar-correos");
+  if(res.status===401)throw new Error("La puerta de la función ha rechazado la llamada (401). En Supabase > Edge Functions > enviar-correos > Settings, desactiva «Verify JWT» y vuelve a desplegar");
+  if(res.status===501)throw new Error("Falta la clave de Resend en los secretos (RESEND_API_KEY)");
+  throw new Error(detail||("La función de correo respondió "+res.status));
+ }
+ return data;
+}
 async function flushEmails(){
  if(!LIVE||!liveUser)return;
  const now=Date.now();if(now-lastEmailFlush<60000)return;lastEmailFlush=now;
- try{await sb.functions.invoke("enviar-correos",{body:{action:"flush"}})}
- catch(e){console.info("[Community Hub] Correo automático aún no activado")}
+ try{await callEmailFunction({action:"flush"})}
+ catch(e){console.info("[Community Hub] Correo:",e.message)}
 }
 async function sendInviteEmail(id){
  const n=S.neighbors.find(x=>x.id===id),c=comm();
@@ -1385,16 +1408,12 @@ async function sendInviteEmail(id){
  if(!LIVE){location.href="mailto:"+n.email+"?subject="+encodeURIComponent("Tu enlace para reservar en "+c.name)+"&body="+encodeURIComponent(inviteMessage(n,c));return}
  toast("Enviando invitación a "+n.email+"…");
  try{
-  const{data,error}=await sb.functions.invoke("enviar-correos",
-   {body:{action:"invite",member_id:id,app_url:location.href.split("#")[0]}});
-  if(error)throw error;
-  if(data&&data.ok===false)throw new Error(data.error||"No se pudo enviar");
+  await callEmailFunction({action:"invite",member_id:id,app_url:location.href.split("#")[0]});
   toast("Invitación enviada a "+n.email);
   await loadLive();
  }catch(e){
   console.warn(e);
-  toast("El correo automático aún no está activado. Te preparo el envío manual.");
-  sendNeighborInvite(id,"mail");
+  toast("No se envió el correo: "+e.message);
  }
 }
 async function sendAllInviteEmails(){
@@ -1402,16 +1421,12 @@ async function sendAllInviteEmails(){
  const pending=S.neighbors.filter(n=>n.communityId===c.id&&n.status!=="joined"&&n.email);
  if(!pending.length)return toast("No hay invitaciones pendientes con correo");
  if(!confirm("Enviar la invitación por correo a "+pending.length+" vecino(s)?"))return;
- let ok=0;
+ let ok=0,lastErr="";
  for(const n of pending){
-  try{
-   const{data,error}=await sb.functions.invoke("enviar-correos",
-    {body:{action:"invite",member_id:n.id,app_url:location.href.split("#")[0]}});
-   if(error||(data&&data.ok===false))throw new Error("fallo");
-   ok++;
-  }catch(e){console.warn(e)}
+  try{await callEmailFunction({action:"invite",member_id:n.id,app_url:location.href.split("#")[0]});ok++}
+  catch(e){console.warn(e);lastErr=e.message}
  }
- toast(ok?("Invitaciones enviadas: "+ok+" de "+pending.length):"El correo automático aún no está activado: copia los enlaces y envíalos por WhatsApp");
+ toast(ok?("Invitaciones enviadas: "+ok+" de "+pending.length):("No se envió ninguna: "+lastErr));
  if(ok)await loadLive();
 }
 
