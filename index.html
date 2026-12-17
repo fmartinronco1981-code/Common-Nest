@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest · v4.12.3</title><meta name="theme-color" content="#1677d2">
+<title>CommonNest · v4.12.4</title><meta name="theme-color" content="#1677d2">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}header{position:static;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid #bfe3ff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(30,90,140,.12)}
@@ -271,12 +271,12 @@ body.admin-calendar main{max-width:1180px;padding:7px 10px}
 @media print{.adminCalCard{height:auto;overflow:visible}.adminCalSide{display:none}}
 
 
-/* ===== v4.12.3 · Gestionar principal + miniatura de calendario ===== */
+/* ===== v4.12.4 · Gestionar principal + miniatura de calendario ===== */
 .managingHead{display:flex;align-items:center;gap:9px;min-width:0;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);border-left:8px solid var(--comm-light,#35c46d);border-radius:13px;padding:6px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.18)}
 .managingHead .commDot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:var(--comm-light,#35c46d);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .managingHead .headtitle{font-size:19px}
 .managingHead .headsub{font-size:12.5px}
-/* v4.12.3: resumen izquierda + miniatura arriba a la derecha */
+/* v4.12.4: resumen izquierda + miniatura arriba a la derecha */
 .manageTop{display:grid;grid-template-columns:minmax(0,1fr) 218px;gap:12px;align-items:start}
 .manageTop>.card{margin:0}
 .miniCalCard{width:218px;max-width:218px;justify-self:end;padding:8px 9px;border-radius:15px}
@@ -302,6 +302,16 @@ body.admin-calendar main{max-width:1180px;padding:7px 10px}
 .bigCalClose{width:100%;margin:0 0 8px}
 @media(max-width:640px){.managingHead{padding:5px 8px;border-left-width:6px}.managingHead .headtitle{font-size:16px}.managingHead .headsub{font-size:11px}.manageTop{grid-template-columns:minmax(0,1fr) 148px;gap:8px}.miniCalCard{width:148px;max-width:148px;padding:7px}.miniCalTop h2{font-size:13px}.miniCalHint{font-size:9px;padding:2px 5px}.miniCalZone{font-size:10.5px;padding:4px}.miniCalBtn{padding:5px}.miniCalMonth b{font-size:11px}.miniCalDay{font-size:9.5px;border-radius:4px}.miniCalLegend{font-size:8.5px;gap:1px 5px}}
 @media(max-width:380px){.manageTop{grid-template-columns:minmax(0,1fr) 132px;gap:6px}.miniCalCard{width:132px;max-width:132px}}
+/* v4.12.4 · Solicitar urbanización compacto */
+.requestCompact{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:10px 0}
+.requestCompact .reqText{flex:1;min-width:0;line-height:1.25}
+.requestCompact .reqText b{display:block;font-size:15px}
+.requestCompact .reqText span{display:block;font-size:12px;color:#5d7488;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.requestCompact button{flex:0 0 auto;min-height:38px;padding:7px 12px;font-size:13.5px;border-radius:10px}
+.requestList{margin:-4px 0 10px;padding:0 12px}
+.requestList summary{cursor:pointer;font-weight:850;font-size:13px;padding:6px 0}
+.requestRow{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-top:1px solid #e3edf5;font-size:13px}
+@media(max-width:640px){.requestCompact{gap:8px;padding:8px 10px}.requestCompact .reqText span{white-space:normal}.requestCompact button{padding:7px 9px;font-size:12.5px}}
 @media print{#topbar,header,.tabs,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
 </style></head><body>
 <div id="topbar"><header id="appHeader"></header><nav id="appTabs" class="tabs" aria-label="Secciones"></nav></div>
@@ -483,7 +493,7 @@ function debtBannerHtml(c){const d=currentDebtStatus(c);if(!d.blocked)return"";
  return `<section class="card urgent"><h2>No puedes reservar hasta ponerte al día</h2>
  <p>Debes <b>${money(d.totalDue)}</b> de meses anteriores.</p>
  <p class="muted">Motivo: ${esc(d.reason||"Impago de meses anteriores")}. Paga el total en Reservas y sube el justificante; administración confirma el pago y se levanta el bloqueo.</p>
- <button class="green" onclick="setTab('mis')">Ver mi cuenta y pagar</button></aside>`}
+ <button class="green" onclick="setTab('mis')">Ver mi cuenta y pagar</button></section>`}
 function monthlyStatusText(r){
  if(r.billingMode!=="monthly"||(+r.monthlyAmount||0)<=0)return"";
  const a=accountById(r.monthlyAccountId);
@@ -822,12 +832,12 @@ function adminRefundAmounts(r,choice){
  const deposit=choice!=="none"&&!r.depositReturned?(+r.deposit||0):0;
  return{fee,deposit,total:round2(fee+deposit)}}
 function openManage(cid){pendingFilter=cid||currentId||"all";adminCalendarOpen=false;tab="pendientes";render()}
-function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;applyCommunityColor(c);const z=c?zone():null;const nav=$("appTabs");const pend=pendingCount(c?.id);
- if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.12.3 · Reservas de zonas comunes</div></div><span class="badge">v4.12.3</span>`;return}
+function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;const allComms=role==="admin"&&pendingFilter==="all";const shown=allComms?null:(role==="admin"?(S.communities.find(x=>x.id===pendingFilter)||c):c);applyCommunityColor(shown);const z=c?zone():null;const nav=$("appTabs");const pend=pendingCount(allComms?null:shown?.id);
+ if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.12.4 · Reservas de zonas comunes</div></div><span class="badge">v4.12.4</span>`;return}
  if(nav){const tabs=role==="admin"?[["pendientes","Gestionar / Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]==="Gestionar / Pendientes"?'<span class="hfull">Gestionar / Pendientes</span><span class="hshort">Gestión</span>'+(pend?' ('+pend+')':''):t[1]}</button>`).join("")}
  h.innerHTML=`${role==="admin"?`<button class="soft headbtn" onclick="adminCalendarOpen=false;currentId=null;render()">←<span class="hfull"> Atrás</span></button>`:""}
- ${role==="admin"?`<div class="grow managingHead"><span class="commDot"></span><div style="min-width:0"><div class="headtitle">Gestionando: ${esc(c.name)}</div><div class="headsub">${z?esc(z.name):""} · ${c.managementMode==="manual"?"Confirmación manual":"Autogestionada"}</div></div></div>`:`<div class="grow" style="min-width:0"><div class="headtitle">${esc(c.name)}</div><div class="headsub">${z?esc(z.name):""} · ${c.managementMode==="manual"?"Confirmación manual":"Autogestionada"}</div></div>
+ ${role==="admin"?`<div class="grow managingHead"><span class="commDot"></span><div style="min-width:0"><div class="headtitle">Gestionando: ${allComms?"Todas":esc((shown||c).name)}</div><div class="headsub">${allComms?S.communities.length+" urbanización(es) · "+pend+" por decidir":(z?esc(z.name):"")+" · "+((shown||c).managementMode==="manual"?"Confirmación manual":"Autogestionada")}</div></div></div>`:`<div class="grow" style="min-width:0"><div class="headtitle">${esc(c.name)}</div><div class="headsub">${z?esc(z.name):""} · ${c.managementMode==="manual"?"Confirmación manual":"Autogestionada"}</div></div>
  <button class="soft headbtn" onclick="setTab('mis')">Reservas${pend?" ("+pend+")":""}</button>`}
  ${role==="admin"?`<button class="soft headbtn hideMobile" onclick="openProfile()">Perfil</button>`:""}
  <button class="danger headbtn" onclick="logout()">Salir</button>`}
@@ -845,11 +855,13 @@ function closeRulesModal(){$("rulesModal").innerHTML=""}
 function requestStatusLabel(st){return {submitted:"Enviada",in_preparation:"En preparación",published:"Publicada"}[st]||st}
 function urbanisationRequestCard(){
 const firms=requestContext?.firms||[],reqs=requestContext?.requests||[];
-const requestsHtml=`<h3>Mis solicitudes</h3>${reqs.length?reqs.map(r=>`<div class="card turn"><div><b>${esc(r.name)}</b><br><span class="muted">${esc(r.firm_name||"")}${r.address?" · "+esc(r.address):""}</span></div><span class="pill ${r.status==="published"?"confirmed":"pending"}">${requestStatusLabel(r.status)}</span></div>`).join(""):'<p class="muted">Todavía no has enviado ninguna solicitud.</p>'}`;
-if(!LIVE)return `<section class="card"><h2>Solicitar nueva urbanización</h2><p class="muted">Entra con tu cuenta de administrador para enviar la solicitud con lo básico y las normas.</p>${requestsHtml}</section>`;
-if(!requestAvailable)return `<section class="card"><h2>Solicitar nueva urbanización</h2><p class="muted"><b>Falta la migración v4.12:</b> ejecútala en Supabase SQL Editor y recarga CommonNest para activar las solicitudes.</p>${requestsHtml}</section>`;
-if(!firms.length)return `<section class="card"><h2>Solicitar nueva urbanización</h2><p class="muted"><b>Tu cuenta todavía no está vinculada a ninguna administración de fincas.</b> En CommonNest Studio crea la administración si aún no existe y vincula tu correo a ella; después recarga esta pantalla y podrás enviar la solicitud.</p>${requestsHtml}</section>`;
-return `<section class="card"><h2>Nueva urbanización</h2><p class="muted">Mete solo lo básico y las normas. La solicitud llega a CommonNest Studio; allí se prepara y se publica. Tú no puedes publicarla directamente.</p><button class="green" onclick="openUrbanisationRequest()">Solicitar nueva urbanización</button>${requestsHtml}</section>`}
+const requestsHtml=reqs.length?`<details class="requestList"><summary>Mis solicitudes (${reqs.length})</summary>${reqs.map(r=>`<div class="requestRow"><span><b>${esc(r.name)}</b>${r.firm_name?" · "+esc(r.firm_name):""}</span><span class="pill ${r.status==="published"?"confirmed":"pending"}">${requestStatusLabel(r.status)}</span></div>`).join("")}</details>`:"";
+let msg,btn="";
+if(!LIVE)msg="Entra como administrador para enviarla.";
+else if(!requestAvailable)msg="Falta la migración v4.12 en Supabase.";
+else if(!firms.length)msg="Vincula tu correo a una administración en Studio.";
+else{msg="Solo lo básico y las normas; se prepara en Studio.";btn=`<button class="green" onclick="openUrbanisationRequest()">Solicitar nueva urbanización</button>`}
+return `<section class="card requestCompact"><div class="reqText"><b>Nueva urbanización</b><span>${msg}</span></div>${btn}</section>${requestsHtml}`}
 function adminHome(){const pend=S.reservations.filter(r=>["waiting_margin","pending","standby","awaiting_payment"].includes(r.status)).length;
 $("app").innerHTML=`<div class="row"><h1 class="grow">Mis comunidades</h1><button class="soft" onclick="logout()">Salir</button></div>
 <p class="muted">Hola${S.account?.name?", "+esc(S.account.name):""}. ${pend} reserva(s) por decidir en Gestionar / Pendientes en total.</p>${S.communities.length?"":`<section class="card"><h2>Tu primera comunidad</h2><p class="muted">Cuando esté publicada aparecerá aquí.</p></section>`}<div class="grid">
@@ -919,7 +931,8 @@ function finishWizard(){saveWizardStep();const turns=()=>[{id:uid(),label:"Maña
  const c=normalize({communities:[{id:uid(),name:W.name,iban:W.iban,adminEmail:W.adminEmail,managementMode:W.managementMode,fee:W.fee,deposit:W.deposit,paymentHours:W.paymentHours,paymentConcept:W.paymentConcept,priorityDays:W.priorityDays,annualLimit:W.annualLimit,minAdvanceDays:W.minAdvanceDays,advanceDays:W.advanceDays,reminderDays:W.reminderDays,allowedDays:W.allowedDays,rules:W.rules,templates:W.templates,privacy:"Datos solo para gestionar reservas de la comunidad.",allocationMode:W.allocationMode,cancellationDays:W.cancellationDays,plan:"Pro",price:129,status:"Mes gratis",trialEnds:addD(30),zones}]}).communities[0];
  S.communities.push(c);closeModal();openCommunity(c.id);toast("Comunidad creada con sus normas")}
 function openCommunity(id){currentId=id;selZone=comm().zones[0]?.id;pendingFilter=id;monthOff=0;adminCalendarOpen=false;tab="pendientes";render()}
-function setTab(t){adminCalendarOpen=false;tab=(role==="admin"&&t==="calendario")?"pendientes":t;render()}
+function setPendingFilter(v){pendingFilter=v;adminCalendarOpen=false;if(v!=="all"){currentId=v;selZone=comm()?.zones[0]?.id;monthOff=0;saveSession()}render()}
+function setTab(t){adminCalendarOpen=false;tab=(role==="admin"&&t==="calendario")?"pendientes":t;if(role==="admin"&&tab!=="pendientes"&&currentId)pendingFilter=currentId;render()}
 function toggleHomeRules(){openRulesModal()}
 function communityView(){const c=comm();if(!c){role=null;return render()}const z=zone();selZone=z?.id;
  const tomorrow=S.reservations.filter(r=>!r._occ&&r.communityId===c.id&&r.date===addD(c.reminderDays??1)&&r.status==="confirmed");
@@ -929,8 +942,14 @@ function communityView(){const c=comm();if(!c){role=null;return render()}const z
 </section>`:""}
  ${role==="neighbor"&&tomorrow.length?`<section class="card notice"><b>Recordatorio:</b> ${esc(renderTpl(c,"reminder",{nombre:"vecino/a",zona:tomorrow[0].zoneName,fecha:tomorrow[0].date,turno:tomorrow[0].turnLabel,cuota:tomorrow[0].fee,fianza:tomorrow[0].deposit}))}</section>`:""}
  <div id="view"></div>`;
- if(role==="admin"&&adminCalendarOpen)viewCalendar();else if(tab==="calendario"&&role!=="admin")viewCalendar();else if(tab==="pendientes"||role==="admin")viewPending();else if(tab==="vecinos")viewNeighbors();
- else if(tab==="dinero")viewMoney();else if(tab==="ajustes")viewSettings();else if(tab==="mis")viewMine();else viewNotices()}
+ if(role==="admin"&&adminCalendarOpen)viewCalendar();
+ else if(tab==="pendientes")viewPending();
+ else if(tab==="vecinos")viewNeighbors();
+ else if(tab==="dinero")viewMoney();
+ else if(tab==="ajustes")viewSettings();
+ else if(tab==="mis")viewMine();
+ else if(tab==="avisos")viewNotices();
+ else viewCalendar()}
 function dayHalfStates(c,z,date){const turns=zoneTurns(z);
  const am=turns[0]?turnState(c.id,z.id,date,turns[0].id):"blocked";const pm=turns[1]?turnState(c.id,z.id,date,turns[1].id):am;return[am,pm]}
 function dayHourlyState(c,z,date){const ss=hourSlots(z).map(t=>rangeState(c,z,date,t.start,t.end));
@@ -1489,7 +1508,7 @@ function miniCalendarCard(c){
    <span class="miniCalMonth"><b>${esc(monthLabel)}</b><span>${esc(c.name)} · ${esc(z.name)}</span></span>
    <span class="miniCalGrid">${cells}</span>
    <span class="miniCalLegend"><span><i style="background:#bdf0cd"></i>Libre</span><span><i style="background:#ffe58a"></i>Pendiente</span><span><i style="background:#ffc4bb"></i>Reservado</span><span><i style="background:#d7dee5"></i>Bloqueado</span>${z.type==="hourly"?"":"<span>Diagonal: mañana / tarde</span>"}</span>
-  </button></section>`}
+  </button></aside>`}
 function viewPending(){processReservations();
  const cur=comm();
  let list=S.reservations.filter(r=>!r._occ&&(pendingFilter==="all"||r.communityId===pendingFilter)&&["waiting_margin","pending","standby","awaiting_payment"].includes(r.status));
@@ -1506,7 +1525,7 @@ function viewPending(){processReservations();
  $("view").innerHTML=`<div class="manageTop"><section class="card"><h2>Gestionar / Pendientes</h2>
  <p><b>Por decidir: ${list.length}</b> · Confirmadas próximas: ${confirmed.length}</p>
  <p class="muted">El contador de la cabecera cuenta solo lo que está por decidir. Las confirmadas no cuentan como pendientes, pero puedes gestionarlas y cancelarlas desde aquí si pasa cualquier cosa.</p>
- <label>Comunidad</label><select id="pendingFilterSel" onchange="pendingFilter=this.value;render()"><option value="all" ${pendingFilter==="all"?"selected":""}>Todas mis comunidades</option>${S.communities.map(c=>`<option value="${c.id}" ${pendingFilter===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
+ <label>Comunidad</label><select id="pendingFilterSel" onchange="setPendingFilter(this.value)"><option value="all" ${pendingFilter==="all"?"selected":""}>Todas mis comunidades</option>${S.communities.map(c=>`<option value="${c.id}" ${pendingFilter===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
  </section>
  ${miniCalendarCard(cur)}</div>
  ${urbanisationRequestCard()}
