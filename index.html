@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest · v4.11</title><meta name="theme-color" content="#1677d2">
+<title>CommonNest · v4.12</title><meta name="theme-color" content="#1677d2">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}header{position:static;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid #bfe3ff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(30,90,140,.12)}
@@ -379,6 +379,7 @@ const periodLabel=period=>{const[y,m]=String(period||"").split("-");return m+"/"
 const periodName=period=>new Date(period+"T12:00").toLocaleDateString("es-ES",{month:"long",year:"numeric"});
 const round2=n=>Math.round((+n||0)*100)/100;
 let pendingMonthlyProofAccountId=null,monthlyAvailable=true,paymentDatesAvailable=true;
+let requestContext=null,requestAvailable=false;
 function accountById(id){return (S.monthlyAccounts||[]).find(a=>a.id===id)||null}
 function accountItems(a){return S.reservations.filter(r=>r.monthlyAccountId===a.id&&
  (["confirmed","awaiting_payment"].includes(r.status)||(r.status==="cancelled"&&r.monthlyRetained)))}
@@ -790,7 +791,7 @@ function adminRefundAmounts(r,choice){
  return{fee,deposit,total:round2(fee+deposit)}}
 function openManage(cid){pendingFilter=cid||currentId||"all";tab="pendientes";render()}
 function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;applyCommunityColor(c);const z=c?zone():null;const nav=$("appTabs");
- if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.11 · Reservas de zonas comunes</div></div><span class="badge">v4.11</span>`;return}
+ if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.12 · Reservas de zonas comunes</div></div><span class="badge">v4.12</span>`;return}
  if(nav){const tabs=role==="admin"?[["calendario","Calendario"],["pendientes","Gestionar / Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]==="Gestionar / Pendientes"?'<span class="hfull">Gestionar / Pendientes</span><span class="hshort">Gestión</span>':t[1]}</button>`).join("")}
  const pend=pendingCount(c.id);
@@ -810,11 +811,41 @@ function openRulesModal(){const c=comm();if(!c)return;
  <div class="rulesBody"><p class="rulesText">${esc(c.rules)}</p></div>
  <button class="green" style="margin-top:12px" onclick="closeRulesModal()">Cerrar</button></div></div>`}
 function closeRulesModal(){$("rulesModal").innerHTML=""}
+function requestStatusLabel(st){return {submitted:"Enviada",in_preparation:"En preparación",published:"Publicada"}[st]||st}
 function adminHome(){const pend=S.reservations.filter(r=>["waiting_margin","pending","standby","awaiting_payment"].includes(r.status)).length;
+const firms=requestContext?.firms||[],reqs=requestContext?.requests||[];
+const requestCard=!LIVE?`<section class="card"><h2>Alta de comunidad nueva</h2><p class="muted">Asistente paso a paso con valores tipo Escalonia, todo editable: días, turnos, precios, fianza, tiempos, normas y avisos.</p><button class="green" onclick="openWizard()">Crear comunidad paso a paso</button></section>`
+:!requestAvailable?`<section class="card"><h2>Solicitar nueva urbanización</h2><p class="muted"><b>Falta la migración v4.12:</b> ejecútala en Supabase para activar las solicitudes.</p></section>`
+:!firms.length?`<section class="card"><h2>Solicitar nueva urbanización</h2><p class="muted">Tu cuenta todavía no está vinculada a ninguna administración de fincas. CommonNest Studio debe vincular tu correo a tu administración antes de que puedas enviar solicitudes.</p></section>`
+:`<section class="card"><h2>Nueva urbanización</h2><p class="muted">Mete solo lo básico y las normas. CommonNest la prepara y la publica; tú no tienes que configurar nada más.</p><button class="green" onclick="openUrbanisationRequest()">Solicitar nueva urbanización</button>
+${reqs.length?`<h3>Mis solicitudes</h3>${reqs.map(r=>`<div class="card turn"><div><b>${esc(r.name)}</b><br><span class="muted">${esc(r.firm_name||"")}${r.address?" · "+esc(r.address):""}</span></div><span class="pill ${r.status==="published"?"confirmed":"pending"}">${requestStatusLabel(r.status)}</span></div>`).join("")}`:""}</section>`;
 $("app").innerHTML=`<div class="row"><h1 class="grow">Mis comunidades</h1><button class="soft" onclick="logout()">Salir</button></div>
-<p class="muted">Hola${S.account?.name?", "+esc(S.account.name):""}. ${pend} reserva(s) por decidir en Gestionar / Pendientes en total.</p>${S.communities.length?"":`<section class="card"><h2>Tu primera comunidad</h2><p class="muted">Créala paso a paso y después invita a los vecinos con su enlace personal.</p></section>`}<div class="grid">
-${S.communities.map(c=>`<section class="card commCard" style="--cardColor:${commColor(c).main}"><h2><span class="commDot"></span>${esc(c.name)}</h2><p>${c.zones.length} zona(s) · ${S.neighbors.filter(n=>n.communityId===c.id).length} vecino(s)<br><span class="pill pending">${esc(c.status)} · ${money(c.price)}/año</span></p><button class="green" onclick="openCommunity('${c.id}')">Abrir comunidad</button></section>`).join("")}
-</div><section class="card"><h2>Alta de comunidad nueva</h2><p class="muted">Asistente paso a paso con valores tipo Escalonia, todo editable: días, turnos, precios, fianza, tiempos, normas y avisos.</p><button class="green" onclick="openWizard()">Crear comunidad paso a paso</button></section>`}
+<p class="muted">Hola${S.account?.name?", "+esc(S.account.name):""}. ${pend} reserva(s) por decidir en Gestionar / Pendientes en total.</p>${S.communities.length?"":`<section class="card"><h2>Tu primera comunidad</h2><p class="muted">Solicita la urbanización con lo básico y las normas; cuando esté publicada aparecerá aquí.</p></section>`}<div class="grid">
+${S.communities.map(c=>`<section class="card commCard" style="--cardColor:${commColor(c).main}"><h2><span class="commDot"></span>${esc(c.name)}</h2><p>${c.zones.length} zona(s) · ${S.neighbors.filter(n=>n.communityId===c.id).length} vecino(s)<br><span class="pill pending">${esc(c.subscription?.status||c.status)} · ${money(c.subscription?.amount_year??c.price)}/año</span></p><button class="green" onclick="openCommunity('${c.id}')">Abrir comunidad</button></section>`).join("")}
+</div>${requestCard}`}
+function openUrbanisationRequest(){const firms=requestContext?.firms||[];if(!firms.length)return toast("Tu cuenta no está vinculada a ninguna administración");
+$("modal").innerHTML=`<div class="modal"><div class="sheet"><h2>Solicitar nueva urbanización</h2>
+<p class="muted">Solo lo básico y las normas. La solicitud llega a CommonNest Studio y allí se crea y se publica. Enviarla no cobra nada.</p>
+${firms.length>1?`<label>Administración</label><select id="urFirm">${firms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select>`:`<input id="urFirm" type="hidden" value="${firms[0].id}"><p><b>Administración:</b> ${esc(firms[0].name)}</p>`}
+<label>Nombre de la urbanización</label><input id="urName" placeholder="Residencial…">
+<label>Dirección</label><input id="urAddress" placeholder="Calle, número, localidad">
+<div class="grid"><div><label>Persona de contacto</label><input id="urContactName" placeholder="Nombre"></div>
+<div><label>Correo de contacto</label><input id="urContactEmail" type="email" value="${esc(S.account?.email||"")}" placeholder="administracion@…"></div>
+<div><label>Teléfono</label><input id="urContactPhone" type="tel" placeholder="600 000 000"></div>
+<div><label>Viviendas aprox.</label><input id="urHomes" type="number" min="0" placeholder="120"></div></div>
+<label>Zonas que tiene</label><textarea id="urZones" rows="3" placeholder="Sala común, pista de pádel, piscina…"></textarea>
+<label>Precios si los sabes</label><textarea id="urPrices" rows="3" placeholder="Sala 50 € + 100 € fianza; pádel 6 €/hora…"></textarea>
+<label>Normas</label><textarea id="urRules" rows="8" placeholder="Pega aquí las normas de la urbanización"></textarea>
+<label>Notas</label><textarea id="urNotes" rows="3" placeholder="Horarios, límites o cualquier cosa importante"></textarea>
+<div class="row"><button class="soft grow" onclick="closeModal()">Cancelar</button><button class="green grow" onclick="submitUrbanisationRequest()">Enviar solicitud</button></div></div></div>`}
+async function submitUrbanisationRequest(){const name=$("urName").value.trim(),zones=$("urZones").value.trim(),rules=$("urRules").value.trim();
+if(!name)return toast("Pon el nombre de la urbanización");if(!zones)return toast("Di qué zonas tiene");if(!rules)return toast("Faltan las normas");
+if(!$("urContactEmail").value.trim()&&!$("urContactPhone").value.trim())return toast("Deja un correo o un teléfono de contacto");
+try{await liveRpc("submit_urbanisation_request",{p_firm:$("urFirm").value,p_name:name,p_address:$("urAddress").value.trim(),
+p_contact_name:$("urContactName").value.trim(),p_contact_email:$("urContactEmail").value.trim(),p_contact_phone:$("urContactPhone").value.trim(),
+p_homes_approx:$("urHomes").value===""?null:+$("urHomes").value,p_zones_text:zones,p_prices_text:$("urPrices").value.trim(),
+p_rules_text:rules,p_notes:$("urNotes").value.trim()});
+closeModal();await loadLive();toast("Solicitud enviada. CommonNest la preparará y la publicará")}catch(e){liveErr(e)}}
 let W=null,wStep=1;
 function openWizard(){W={name:"",adminEmail:"",managementMode:"auto",iban:"",zoneName:"Sala común",zone2:"",allowedDays:[0,1,2,3,4,5,6],mStart:"10:00",mEnd:"16:30",tStart:"17:30",tEnd:"22:00",fee:50,deposit:100,paymentHours:48,paymentConcept:"Reserva zona común",annualLimit:2,priorityDays:14,minAdvanceDays:0,advanceDays:30,reminderDays:1,allocationMode:"priority",cancellationDays:7,zoneType:"turns",zone2Type:"turns",durations:[30,45,60,90],rules:DEFAULT_RULES,templates:defaultTemplates()};wStep=1;renderWizard()}
 function dayChecks(id,sel){return `<div class="checks">${DAYS.map((d,i)=>`<label><input type="checkbox" class="${id}" value="${i}" ${sel.includes(i)?"checked":""}>${d.slice(0,3)}</label>`).join("")}</div>`}
@@ -1589,12 +1620,15 @@ function viewMoney(){const c=comm();const all=S.reservations.filter(r=>!r._occ&&
  ${refunds.length?refunds.map(r=>refundCard(r)).join(""):'<p class="muted">No hay devoluciones pendientes.</p>'}
  ${refundsDone.length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Devoluciones hechas (${refundsDone.length})</summary>${refundsDone.map(r=>refundCard(r,true)).join("")}</details>`:""}
  </section>
- <section class="card"><h2>Suscripción a CommonNest</h2><p class="muted">Administración: lo que paga esta comunidad por usar la aplicación. No es un precio de reserva; los precios de la sala y las pistas están en Ajustes &gt; Precios.</p><p>Plan <b>${esc(c.plan)}</b> · ${money(c.price)}/año · Estado <b>${esc(c.status)}</b><br>Mes gratis hasta <b>${fmt(c.trialEnds)}</b> · Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p>
- <div class="grid"><div><label>Estado</label><select id="subStatus">${["Mes gratis","Activa","Pausada","Cancelada"].map(s=>`<option ${s===c.status?"selected":""}>${s}</option>`).join("")}</select></div>
- <div><label>Precio suscripción (€/año)</label><input id="subPrice" type="number" value="${c.price}"></div>
- <div><label>Fecha de renovación</label><input id="subRenewal" type="date" value="${c.renewalDate||c.trialEnds||""}"></div></div>
- <button class="soft" onclick="saveSub()">Guardar suscripción</button><p class="muted">Controla aquí el estado y la renovación de la suscripción de esta comunidad.</p></section>
- <section class="card"><h2>Reservas</h2><p class="muted">Listado de consulta. Para decidir o cancelar, entra en Gestionar / Pendientes.</p>${list.length?list.map(r=>resCard(r,false,false,"view")).join(""):'<p class="muted">Sin reservas.</p>'}</section>`}
+ <section class="card"><h2>Anualidad CommonNest</h2><p class="muted">Lo que paga esta comunidad por usar la aplicación. No es un precio de reserva; los precios de la sala y las pistas están en Ajustes &gt; Precios.</p>
+${c.subscription?`<p><b>${money(c.subscription.amount_year)}/año</b> · Estado <b>${esc(c.subscription.status)}</b><br>Inicio <b>${fmt(c.subscription.starts_on)}</b> · Renovación <b>${fmt(c.subscription.renews_on)}</b></p><p class="muted">La anualidad se gestiona desde CommonNest Studio.</p>`
+:LIVE?`<p>Plan <b>${esc(c.plan)}</b> · ${money(c.price)}/año · Estado <b>${esc(c.status)}</b><br>Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p><p class="muted">La anualidad se gestiona desde CommonNest Studio.</p>`
+:`<p>Plan <b>${esc(c.plan)}</b> · ${money(c.price)}/año · Estado <b>${esc(c.status)}</b><br>Mes gratis hasta <b>${fmt(c.trialEnds)}</b> · Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p>
+<div class="grid"><div><label>Estado</label><select id="subStatus">${["Mes gratis","Activa","Pausada","Cancelada"].map(x=>`<option ${x===c.status?"selected":""}>${x}</option>`).join("")}</select></div>
+<div><label>Precio suscripción (€/año)</label><input id="subPrice" type="number" value="${c.price}"></div>
+<div><label>Fecha de renovación</label><input id="subRenewal" type="date" value="${c.renewalDate||c.trialEnds||""}"></div></div>
+<button class="soft" onclick="saveSub()">Guardar suscripción</button>`}</section>
+<section class="card"><h2>Reservas</h2><p class="muted">Listado de consulta. Para decidir o cancelar, entra en Gestionar / Pendientes.</p>${list.length?list.map(r=>resCard(r,false,false,"view")).join(""):'<p class="muted">Sin reservas.</p>'}</section>`}
 function saveSub(){const c=comm();c.status=$("subStatus").value;c.price=+$("subPrice").value||0;c.renewalDate=$("subRenewal").value||c.trialEnds;render();toast("Suscripción actualizada")}
 function exportCSV(){const c=comm();const rows=[["Comunidad","Zona","Fecha","Turno","Vecino","Vivienda","Estado","Cuota","Fianza","Cobro","Fecha pago","Cuenta mensual","Importe mensual","Cuota mensual retenida","Cuota mensual pagada el","Fianza devuelta","Justificante","Archivo justificante","Fecha subida justificante","Devolución cuota","Devolución fianza","Devolución total","Estado devolución","Transferencia devolución"]];
  S.reservations.filter(r=>r.communityId===c.id).forEach(r=>rows.push([c.name,r.zoneName,r.date,r.turnLabel,r.name,r.home,{waiting_margin:"En espera de margen",pending:"Pendiente",standby:"En espera",awaiting_payment:"Visto bueno pendiente de pago",confirmed:"Confirmada",cancelled:"Anulada",rejected:"Rechazada"}[r.status]||r.status,r.fee,r.deposit,r.billingMode==="monthly"?"Cuenta mensual":"Por reserva",r.paidAt?new Date(r.paidAt).toISOString():"",r.monthlyAccountId?periodLabel(periodOf(r.date)):"",r.monthlyAmount||0,r.monthlyRetained?"Sí":"No",r.monthlyPaidAt?new Date(r.monthlyPaidAt).toISOString():"",r.depositReturned?"Sí":"No",proofStatusLabel(r.paymentProof),r.paymentProof?.fileName||"",r.paymentProof?.uploadedAt?new Date(r.paymentProof.uploadedAt).toISOString():"",r.refundFee||0,r.refundDeposit||0,refundTotal(r),refundPending(r)?"Pendiente":refundDone(r)?"Hecha":"Sin devolución",r.refundTransferredAt?new Date(r.refundTransferredAt).toISOString():""]));
@@ -1830,6 +1864,10 @@ async function loadLive(){
  }catch(e){monthlyAvailable=false;console.warn("[CommonNest] Cuenta mensual no activada: falta migración v4.10",e)}
  const proofByAccount=new Map(monthlyProofRows.map(x=>[x.monthly_account_id,x]));
  const communities=comms.map(c=>commFromRow(c,zones,turns,extras));
+ try{requestContext=await liveRpc("urbanisation_request_context");requestAvailable=true}
+ catch(e){requestContext=null;requestAvailable=false;console.warn("[CommonNest] Solicitudes no activadas: falta migración v4.12",e)}
+ communities.forEach(c=>{c.subscription=(requestContext?.subscriptions||[]).find(x=>x.community_id===c.id)||null;
+  if(c.subscription){c.price=+c.subscription.amount_year||0;c.status=c.subscription.status;c.renewalDate=c.subscription.renews_on}});
  const zoneName=id=>{for(const c of communities){const z=c.zones.find(z=>z.id===id);if(z)return z.name}return"Zona"};
  const turnLabel=(zid,tid,start,end)=>{for(const c of communities){const z=c.zones.find(z=>z.id===zid);
    const t=z&&(z.turns||[]).find(t=>t.id===tid);if(t)return t.label}
@@ -1919,7 +1957,13 @@ async function syncAll(){
   if(monthlyAvailable){row.monthly_due_days=c.monthlyDueDays??7;row.debt_block_mode=c.debtBlockMode||"manual";
    row.debt_block_amount=c.debtBlockAmount??0;row.debt_block_after_days=c.debtBlockAfterDays??0}
   return row});
- await upsertRows("communities",commRows);
+ for(const row of commRows){
+   if(liveSnapshot?.communities?.has(row.id)){
+     const{error}=await sb.from("communities").update(row).eq("id",row.id);if(error)throw error;
+   }else{
+     const{error}=await sb.from("communities").insert(row);if(error)throw error;
+   }
+ }
  const zoneRows=[],turnRows=[],extraRows=[];
  S.communities.forEach(c=>c.zones.forEach(z=>{
   const zrow={id:z.id,community_id:c.id,name:z.name,fee:z.fee,deposit:z.deposit,allowed_days:z.allowedDays,
