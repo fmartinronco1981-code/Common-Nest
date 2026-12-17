@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest · v4.12.7</title><meta name="theme-color" content="#1677d2">
+<title>CommonNest · v4.12.8</title><meta name="theme-color" content="#1677d2">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}header{position:static;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid #bfe3ff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(30,90,140,.12)}
@@ -271,12 +271,12 @@ body.admin-calendar main{max-width:1180px;padding:7px 10px}
 @media print{.adminCalCard{height:auto;overflow:visible}.adminCalSide{display:none}}
 
 
-/* ===== v4.12.7 · Gestionar principal + miniatura de calendario ===== */
+/* ===== v4.12.8 · Gestionar principal + miniatura de calendario ===== */
 .managingHead{display:flex;align-items:center;gap:9px;min-width:0;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);border-left:8px solid var(--comm-light,#35c46d);border-radius:13px;padding:6px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.18)}
 .managingHead .commDot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:var(--comm-light,#35c46d);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .managingHead .headtitle{font-size:19px}
 .managingHead .headsub{font-size:12.5px}
-/* v4.12.7: resumen izquierda + miniatura arriba a la derecha */
+/* v4.12.8: resumen izquierda + miniatura arriba a la derecha */
 .manageTop{display:grid;grid-template-columns:minmax(0,1fr) 218px;gap:12px;align-items:start}
 .manageTop>.card{margin:0}
 .miniCalCard{width:218px;max-width:218px;justify-self:end;padding:8px 9px;border-radius:15px}
@@ -302,12 +302,18 @@ body.admin-calendar main{max-width:1180px;padding:7px 10px}
 .bigCalClose{width:100%;margin:0 0 8px}
 @media(max-width:640px){.managingHead{padding:5px 8px;border-left-width:6px}.managingHead .headtitle{font-size:16px}.managingHead .headsub{font-size:11px}.manageTop{grid-template-columns:minmax(0,1fr) 148px;gap:8px}.miniCalCard{width:148px;max-width:148px;padding:7px}.miniCalTop h2{font-size:13px}.miniCalHint{font-size:9px;padding:2px 5px}.miniCalZone{font-size:10.5px;padding:4px}.miniCalBtn{padding:5px}.miniCalMonth b{font-size:11px}.miniCalDay{font-size:9.5px;border-radius:4px}.miniCalLegend{font-size:8.5px;gap:1px 5px}}
 @media(max-width:380px){.manageTop{grid-template-columns:minmax(0,1fr) 132px;gap:6px}.miniCalCard{width:132px;max-width:132px}}
-/* v4.12.7 · selector de urbanización concreta en Dinero/Vecinos/Ajustes */
-.adminCommPick{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:10px 0;border-left:7px solid var(--commMain,#1677d2)}
-.adminCommPick .pickText{flex:1;min-width:0}.adminCommPick b{display:block;font-size:15px}.adminCommPick span{display:block;font-size:12px;color:#5d7488}
-.adminCommPick select{flex:0 1 320px;min-width:180px;margin:0;font-weight:800}
-@media(max-width:640px){.adminCommPick{align-items:stretch;flex-direction:column;gap:7px}.adminCommPick select{flex:none;width:100%}}
-/* v4.12.7 · Solicitar urbanización compacto */
+/* v4.12.8 · nombre de zona como cabecera grande */
+.zonesHelpRow{display:flex;justify-content:flex-end;margin:0 0 2px}
+.zoneCard{border-top:7px solid var(--comm-light,#35c46d)}
+.zoneHead{display:flex;align-items:flex-start;gap:12px;margin:0 0 10px}
+.zoneTitle{flex:1;min-width:0;margin:0;font-size:30px;line-height:1.08;font-weight:950;letter-spacing:-.025em;color:var(--comm-dark,#0d4f8f);overflow-wrap:anywhere}
+.zoneRename{flex:0 0 auto;margin-top:3px}
+.zoneRename summary{cursor:pointer;list-style:none;font-size:12.5px;font-weight:900;color:var(--comm-dark,#0d4f8f);background:#eef7ff;border:1.5px solid #b9d2e8;border-radius:999px;padding:6px 10px;box-shadow:inset 0 1px 0 #fff,0 3px 0 #c7e2f7}
+.zoneRename summary::-webkit-details-marker{display:none}
+.zoneRename[open]{flex:1 1 240px}
+.zoneRename label{margin-top:8px}
+@media(max-width:640px){.zoneTitle{font-size:25px}.zoneHead{gap:8px}.zoneRename summary{font-size:12px;padding:5px 8px}}
+/* v4.12.8 · Solicitar urbanización compacto */
 .requestCompact{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:10px 0}
 .requestCompact .reqText{flex:1;min-width:0;line-height:1.25}
 .requestCompact .reqText b{display:block;font-size:15px}
@@ -856,9 +862,9 @@ function adminRefundAmounts(r,choice){
  const fee=choice==="all"?(+r.fee||0):0;
  const deposit=choice!=="none"&&!r.depositReturned?(+r.deposit||0):0;
  return{fee,deposit,total:round2(fee+deposit)}}
-function openManage(cid){pendingFilter=cid||currentId||"all";adminCalendarOpen=false;tab="pendientes";render()}
-function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;const allComms=role==="admin"&&!adminInside;const shown=allComms?null:(role==="admin"&&tab==="pendientes"?(S.communities.find(x=>x.id===pendingFilter)||c):c);applyCommunityColor(shown);const z=c?zone():null;const nav=$("appTabs");const pend=pendingCount(role==="admin"&&pendingFilter==="all"?null:(role==="admin"?pendingFilter:shown?.id));
- if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.12.7 · Reservas de zonas comunes</div></div><span class="badge">v4.12.7</span>`;return}
+function openManage(cid){openCommunity(cid||currentId)}
+function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;const allComms=role==="admin"&&!adminInside;const shown=allComms?null:c;applyCommunityColor(shown);const z=c?zone():null;const nav=$("appTabs");const pend=pendingCount(role==="admin"?(adminInside?shown?.id:null):shown?.id);
+ if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.12.8 · Reservas de zonas comunes</div></div><span class="badge">v4.12.8</span>`;return}
  if(nav){const tabs=role==="admin"?(adminInside?[["pendientes","Gestionar / Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["pendientes","Gestionar / Pendientes"]]):[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]==="Gestionar / Pendientes"?'<span class="hfull">Gestionar / Pendientes</span><span class="hshort">Gestión</span>'+(pend?' ('+pend+')':''):t[1]}</button>`).join("")}
  h.innerHTML=`${role==="admin"&&adminInside?`<button class="soft headbtn" onclick="backToAll()">←<span class="hfull"> Todas</span></button>`:""}
@@ -958,9 +964,6 @@ function finishWizard(){saveWizardStep();const turns=()=>[{id:uid(),label:"Maña
  S.communities.push(c);closeModal();openCommunity(c.id);toast("Comunidad creada con sus normas")}
 function openCommunity(id){currentId=id;selZone=comm().zones[0]?.id;pendingFilter=id;adminInside=true;monthOff=0;adminCalendarOpen=false;tab="pendientes";saveSession();render()}
 function backToAll(){adminInside=false;pendingFilter="all";adminCalendarOpen=false;tab="pendientes";render()}
-function setPendingFilter(v){adminCalendarOpen=false;if(v==="all"){backToAll();return}openCommunity(v)}
-function setAdminCommunity(id){openCommunity(id)}
-function adminCommunityPicker(section){const c=comm();if(role!=="admin"||!c)return"";return `<section class="card adminCommPick" aria-label="Urbanización de ${section}"><div class="pickText"><b>Urbanización</b><span>${section} siempre de una urbanización concreta, nunca de todas.</span></div><select id="adminCommunitySel" aria-label="Seleccionar urbanización para ${section}" onchange="setAdminCommunity(this.value)">${S.communities.map(x=>`<option value="${x.id}" ${x.id===c.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></section>`}
 function setTab(t){adminCalendarOpen=false;if(role==="admin"&&!adminInside&&t!=="pendientes"){toast("Entra primero en una urbanización desde Gestionar");tab="pendientes";render();return}tab=(role==="admin"&&t==="calendario")?"pendientes":t;render()}
 function toggleHomeRules(){openRulesModal()}
 function communityView(){const c=comm();if(!c){role=null;return render()}const z=zone();selZone=z?.id;
@@ -1540,8 +1543,9 @@ function miniCalendarCard(c){
   </button></aside>`}
 function viewPending(){processReservations();
  const cur=comm();
- let list=S.reservations.filter(r=>!r._occ&&(pendingFilter==="all"||r.communityId===pendingFilter)&&["waiting_margin","pending","standby","awaiting_payment"].includes(r.status));
- const confirmed=S.reservations.filter(r=>!r._occ&&(pendingFilter==="all"||r.communityId===pendingFilter)&&r.status==="confirmed"&&r.date>=dk(new Date()))
+ const scopeId=adminInside?currentId:"all";pendingFilter=scopeId;
+ let list=S.reservations.filter(r=>!r._occ&&(scopeId==="all"||r.communityId===scopeId)&&["waiting_margin","pending","standby","awaiting_payment"].includes(r.status));
+ const confirmed=S.reservations.filter(r=>!r._occ&&(scopeId==="all"||r.communityId===scopeId)&&r.status==="confirmed"&&r.date>=dk(new Date()))
   .sort((a,b)=>a.date.localeCompare(b.date)||String(a.start||a.turnLabel||"").localeCompare(String(b.start||b.turnLabel||""))||a.createdAt-b.createdAt);
  const groups={};list.filter(r=>["waiting_margin","pending","standby"].includes(r.status)).forEach(r=>{const k=r.communityId+"|"+r.zoneId+"|"+r.date+"|"+(r.start||r.turnId);(groups[k]=groups[k]||[]).push(r)});
  const conflictIds=new Set(),proposed=new Set();
@@ -1549,17 +1553,9 @@ function viewPending(){processReservations();
  const semRank={red:0,yellow:1,green:2};
  const expiry=r=>r.status==="awaiting_payment"&&r.paymentDeadline?r.paymentDeadline:Date.parse(pendingInfo(S.communities.find(x=>x.id===r.communityId),r).action+"T12:00");
  list.sort((a,b)=>a.date.localeCompare(b.date)||expiry(a)-expiry(b)||semRank[pendingInfo(S.communities.find(x=>x.id===a.communityId),a).sem]-semRank[pendingInfo(S.communities.find(x=>x.id===b.communityId),b).sem]||a.createdAt-b.createdAt);
- const waits=S.waitlist.filter(w=>pendingFilter==="all"||w.communityId===pendingFilter).sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt);
+ const waits=S.waitlist.filter(w=>scopeId==="all"||w.communityId===scopeId).sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt);
  const counts={red:0,yellow:0,green:0};list.forEach(r=>counts[pendingInfo(S.communities.find(x=>x.id===r.communityId),r).sem]++);
- $("view").innerHTML=`<div class="manageTop"><section class="card"><h2>Gestionar / Pendientes</h2>
- <p><b>Por decidir: ${list.length}</b> · Confirmadas próximas: ${confirmed.length}</p>
- <p class="muted">El contador de la cabecera cuenta solo lo que está por decidir. Las confirmadas no cuentan como pendientes, pero puedes gestionarlas y cancelarlas desde aquí si pasa cualquier cosa.</p>
- <label>Comunidad</label><select id="pendingFilterSel" onchange="setPendingFilter(this.value)"><option value="all" ${pendingFilter==="all"?"selected":""}>Todas mis comunidades</option>${S.communities.map(c=>`<option value="${c.id}" ${pendingFilter===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
- </section>
- ${adminInside?miniCalendarCard(cur):""}</div>
- ${adminInside?"":`<section class="card"><h2>Entra en una urbanización</h2><p class="muted">Vecinos, Dinero y Ajustes se gestionan dentro de cada urbanización.</p><div class="grid">${S.communities.map(c=>`<div class="card commCard" style="--cardColor:${commColor(c).main}"><h3><span class="commDot"></span>${esc(c.name)}</h3><p class="muted">${pendingCount(c.id)} por decidir</p><button class="green" onclick="openCommunity('${c.id}')">Entrar en ${esc(c.name)}</button></div>`).join("")}</div></section>`}
- ${urbanisationRequestCard()}
- <section class="card"><h2>Por decidir</h2>
+ const pendingSections=`<section class="card"><h2>Por decidir</h2>
  <p><span class="sem red"></span>Decide hoy / pago caducando: <b>${counts.red}</b> · <span class="sem yellow"></span>Pendiente / en espera: <b>${counts.yellow}</b> · <span class="sem green"></span>En orden: <b>${counts.green}</b></p>
  <p class="muted">Ordenadas por fecha, de más cercana a más lejana; a igual fecha, primero lo que caduca antes.</p>
  ${list.length?list.map(r=>pendingCard(r,conflictIds.has(r.id),proposed.has(r.id))).join(""):'<p class="muted">No hay nada por decidir. Todo al día.</p>'}
@@ -1568,7 +1564,17 @@ function viewPending(){processReservations();
  <p class="muted">Ordenadas por fecha. Si hay que cancelar una ya pagada, la devolución elegida quedará en Dinero &gt; Devoluciones pendientes hasta marcar la transferencia hecha.</p>
  ${confirmed.length?confirmed.map(r=>resCard(r)).join(""):'<p class="muted">No hay reservas confirmadas próximas.</p>'}
  </section>
- <section class="card"><h2>Lista de espera</h2>${waits.length?waits.map(w=>{const c=S.communities.find(x=>x.id===w.communityId);return `<p>${esc(c?c.name:"")} · ${fmt(w.date)} · ${esc(w.home)}</p>`}).join(""):'<p class="muted">Nadie en espera.</p>'}</section>`}
+ <section class="card"><h2>Lista de espera</h2>${waits.length?waits.map(w=>{const c=S.communities.find(x=>x.id===w.communityId);return `<p>${esc(c?c.name:"")} · ${fmt(w.date)} · ${esc(w.home)}</p>`}).join(""):'<p class="muted">Nadie en espera.</p>'}</section>`;
+ const enterSection=adminInside?"":`<section class="card"><h2>Entra en una urbanización</h2><p class="muted">Vecinos, Dinero y Ajustes se gestionan dentro de cada urbanización.</p><div class="grid">${S.communities.map(c=>`<div class="card commCard" style="--cardColor:${commColor(c).main}"><h3><span class="commDot"></span>${esc(c.name)}</h3><p class="muted">${pendingCount(c.id)} por decidir</p><button class="green" onclick="openCommunity('${c.id}')">Entrar en ${esc(c.name)}</button></div>`).join("")}</div></section>`;
+ $("view").innerHTML=`<div class="manageTop"><section class="card"><h2>Gestionar / Pendientes</h2>
+ <p><b>Por decidir: ${list.length}</b> · Confirmadas próximas: ${confirmed.length}</p>
+ <p class="muted">El contador de la cabecera cuenta solo lo que está por decidir. Las confirmadas no cuentan como pendientes, pero puedes gestionarlas y cancelarlas desde aquí si pasa cualquier cosa.</p>
+ </section>
+ ${adminInside?miniCalendarCard(cur):""}</div>
+ ${adminInside?urbanisationRequestCard():""}
+ ${pendingSections}
+ ${enterSection}
+ ${adminInside?"":urbanisationRequestCard()}`}
 function blockTurn(zid,tid){const reason=prompt("Motivo del bloqueo:","Mantenimiento");if(reason===null)return;
  S.blocks.push({id:uid(),communityId:currentId,zoneId:zid,date:selDate,turnId:tid,reason});render();toast("Turno bloqueado")}
 function unblock(zid,tid){S.blocks=S.blocks.filter(b=>!(b.communityId===currentId&&b.zoneId===zid&&b.date===selDate&&(!b.turnId||b.turnId===tid)));render();toast("Bloqueo quitado")}
@@ -1778,7 +1784,7 @@ function viewSettings(){const c=comm();
  else if(settingsTab==="avisos")body=`<section class="card"><h2>Avisos customizables</h2><p class="muted">Variables: {{nombre}} {{comunidad}} {{zona}} {{fecha}} {{turno}} {{cuota}} {{fianza}} {{total}} {{iban}} {{concepto}} {{horas}} {{plazo}}. La vista previa se actualiza al escribir.</p>
  ${tplField(c,"paymentRequest","Solicitud de pago tras el visto bueno (plazo configurado en Pago)")}${tplField(c,"confirmed","Confirmación")}${tplField(c,"rejected","Rechazo")}${tplField(c,"payment","Recordatorio de pago")}${tplField(c,"reminder","Recordatorio previo")}${tplField(c,"waitlist","Lista de espera")}
  <button class="green" onclick="saveSettings()">Guardar avisos</button></section>`;
- else if(settingsTab==="zonas")body=`<section class="card"><h2>Zonas</h2><details class="help"><summary aria-label="Ayuda">?</summary><p>Solo lo específico de cada zona: precio, fianza, días, horarios y, en pista, antelación, duraciones, máximo semanal, extras y cobro.</p></details>
+ else if(settingsTab==="zonas")body=`<section class="card"><div class="zonesHelpRow"><details class="help"><summary aria-label="Ayuda sobre zonas">?</summary><p>Solo lo específico de cada zona: precio, fianza, días, horarios y, en pista, antelación, duraciones, máximo semanal, extras y cobro.</p></details></div>
  ${c.zones.map(z=>zoneSettingsCard(c,z)).join("")}
  <label>Nueva zona</label><input id="newZone" placeholder="Pista de pádel, piscina, sala…">
   <label>Tipo</label><select id="newZoneType" onchange="document.getElementById('newZoneDurWrap').style.display=this.value==='hourly'?'block':'none'"><option value="turns">Sala por turnos largos</option><option value="hourly">Pista por horas</option></select>
@@ -1795,7 +1801,7 @@ function viewSettings(){const c=comm();
  <button class="green" onclick="saveSettings()">Guardar comunidad</button></section>`;
  $("view").innerHTML=`<h2 style="margin:6px 2px">Normas y ajustes de ${esc(c.name)}</h2>
  <nav class="subtabs">${tabs.map(t=>`<button class="${settingsTab===t[0]?"on":"soft"}" onclick="setSettingsTab('${t[0]}')">${t[1]}</button>`).join("")}</nav>${body}`}
-function zoneSettingsCard(c,z){return `<div class="card"><label>Nombre de la zona</label><input id="zName_${z.id}" value="${esc(z.name)}">
+function zoneSettingsCard(c,z){return `<div class="card zoneCard"><div class="zoneHead"><h3 class="zoneTitle">${esc(z.name)}</h3><details class="zoneRename"><summary>Renombrar</summary><label>Nombre de la zona</label><input id="zName_${z.id}" value="${esc(z.name)}" aria-label="Nombre de la zona ${esc(z.name)}"></details></div>
  <label>Tipo de zona</label><select id="zType_${z.id}"><option value="turns" ${z.type==="turns"?"selected":""}>Sala por turnos largos</option><option value="hourly" ${z.type==="hourly"?"selected":""}>Pista por horas</option></select>
  <div class="grid"><div><label>Precio de esta zona (€; 0 = gratis)</label><input id="zFee_${z.id}" type="number" min="0" value="${z.fee??0}"></div>
  <div><label>Fianza de esta zona (€)</label><input id="zDeposit_${z.id}" type="number" min="0" value="${z.deposit??0}"></div>
