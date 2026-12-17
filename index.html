@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest · v4.12.8</title><meta name="theme-color" content="#1677d2">
+<title>CommonNest · v4.12.9</title><meta name="theme-color" content="#1677d2">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}header{position:static;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid #bfe3ff;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(30,90,140,.12)}
@@ -271,12 +271,12 @@ body.admin-calendar main{max-width:1180px;padding:7px 10px}
 @media print{.adminCalCard{height:auto;overflow:visible}.adminCalSide{display:none}}
 
 
-/* ===== v4.12.8 · Gestionar principal + miniatura de calendario ===== */
+/* ===== v4.12.9 · Gestionar principal + miniatura de calendario ===== */
 .managingHead{display:flex;align-items:center;gap:9px;min-width:0;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);border-left:8px solid var(--comm-light,#35c46d);border-radius:13px;padding:6px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.18)}
 .managingHead .commDot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:var(--comm-light,#35c46d);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .managingHead .headtitle{font-size:19px}
 .managingHead .headsub{font-size:12.5px}
-/* v4.12.8: resumen izquierda + miniatura arriba a la derecha */
+/* v4.12.9: resumen izquierda + miniatura arriba a la derecha */
 .manageTop{display:grid;grid-template-columns:minmax(0,1fr) 218px;gap:12px;align-items:start}
 .manageTop>.card{margin:0}
 .miniCalCard{width:218px;max-width:218px;justify-self:end;padding:8px 9px;border-radius:15px}
@@ -302,7 +302,7 @@ body.admin-calendar main{max-width:1180px;padding:7px 10px}
 .bigCalClose{width:100%;margin:0 0 8px}
 @media(max-width:640px){.managingHead{padding:5px 8px;border-left-width:6px}.managingHead .headtitle{font-size:16px}.managingHead .headsub{font-size:11px}.manageTop{grid-template-columns:minmax(0,1fr) 148px;gap:8px}.miniCalCard{width:148px;max-width:148px;padding:7px}.miniCalTop h2{font-size:13px}.miniCalHint{font-size:9px;padding:2px 5px}.miniCalZone{font-size:10.5px;padding:4px}.miniCalBtn{padding:5px}.miniCalMonth b{font-size:11px}.miniCalDay{font-size:9.5px;border-radius:4px}.miniCalLegend{font-size:8.5px;gap:1px 5px}}
 @media(max-width:380px){.manageTop{grid-template-columns:minmax(0,1fr) 132px;gap:6px}.miniCalCard{width:132px;max-width:132px}}
-/* v4.12.8 · nombre de zona como cabecera grande */
+/* v4.12.9 · nombre de zona como cabecera grande */
 .zonesHelpRow{display:flex;justify-content:flex-end;margin:0 0 2px}
 .zoneCard{border-top:7px solid var(--comm-light,#35c46d)}
 .zoneHead{display:flex;align-items:flex-start;gap:12px;margin:0 0 10px}
@@ -313,7 +313,7 @@ body.admin-calendar main{max-width:1180px;padding:7px 10px}
 .zoneRename[open]{flex:1 1 240px}
 .zoneRename label{margin-top:8px}
 @media(max-width:640px){.zoneTitle{font-size:25px}.zoneHead{gap:8px}.zoneRename summary{font-size:12px;padding:5px 8px}}
-/* v4.12.8 · Solicitar urbanización compacto */
+/* v4.12.9 · Solicitar urbanización compacto */
 .requestCompact{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:10px 0}
 .requestCompact .reqText{flex:1;min-width:0;line-height:1.25}
 .requestCompact .reqText b{display:block;font-size:15px}
@@ -323,7 +323,20 @@ body.admin-calendar main{max-width:1180px;padding:7px 10px}
 .requestList summary{cursor:pointer;font-weight:850;font-size:13px;padding:6px 0}
 .requestRow{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-top:1px solid #e3edf5;font-size:13px}
 @media(max-width:640px){.requestCompact{gap:8px;padding:8px 10px}.requestCompact .reqText span{white-space:normal}.requestCompact button{padding:7px 9px;font-size:12.5px}}
-@media print{#topbar,header,.tabs,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+
+/* v4.12.9 · Todas: pendientes izquierda + urbanizaciones derecha en pantalla ancha */
+@media(min-width:901px){main,#appTabs{max-width:1180px}}
+.manageAll{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.manageMain{min-width:0}.manageMain>.card:first-child{margin-top:0}
+.manageSide{position:sticky;top:118px;min-width:0}
+.manageSide>.card{margin-top:0}
+.urbanisationList{display:grid;gap:10px}
+.urbanisationList .commCard{margin:0;padding:13px}
+.urbanisationList .commCard h3{margin:0 0 4px;font-size:18px}
+.urbanisationList .commCard p{margin:0 0 10px}
+.urbanisationList .commCard button{width:100%;min-height:42px;padding:9px 12px}
+@media(max-width:900px){.manageAll{grid-template-columns:minmax(0,1fr)}.manageSide{position:static}}
+@media print{#topbar,header,.tabs,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}.manageAll{display:block}.manageSide{position:static}}
 </style></head><body>
 <div id="topbar"><header id="appHeader"></header><nav id="appTabs" class="tabs" aria-label="Secciones"></nav></div>
 <main id="app"></main><input id="proofFile" type="file" hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif" onchange="proofFileChosen(this)"><div id="modal"></div><div id="rulesModal"></div><div id="toast"></div>
@@ -522,7 +535,7 @@ function currentDebtStatus(c){const me=currentNeighbor();
 function debtBannerHtml(c){const d=currentDebtStatus(c);if(!d.blocked)return"";
  return `<section class="card urgent"><h2>No puedes reservar hasta ponerte al día</h2>
  <p>Debes <b>${money(d.totalDue)}</b> de meses anteriores.</p>
- <p class="muted">Motivo: ${esc(d.reason||"Impago de meses anteriores")}. Paga el total en Reservas y sube el justificante; administración confirma el pago y se levanta el bloqueo.</p>
+ <p class="muted">Motivo: ${esc(d.reason||"Impago de meses anteriores")} · Paga en Reservas y sube el justificante.</p>
  <button class="green" onclick="setTab('mis')">Ver mi cuenta y pagar</button></section>`}
 function monthlyStatusText(r){
  if(r.billingMode!=="monthly"||(+r.monthlyAmount||0)<=0)return"";
@@ -539,7 +552,7 @@ function monthlyProofBlock(a){
  const p=a.paymentProof||null;
  if(!p&&!canUploadMonthlyProof(a))return"";
  const meta=p?`<br><span class="muted">${esc(p.fileName||"Justificante")} · ${proofSize(p.sizeBytes)} · Subido el ${new Date(p.uploadedAt||Date.now()).toLocaleString("es-ES")}${p.uploadedByRole==="admin"?" por administración":" por el vecino"}${p.status==="rejected"&&p.reviewNote?"<br>Motivo: "+esc(p.reviewNote):""}</span>`:"";
- const warning=canUploadMonthlyProof(a)?`<p class="muted">Justificante del <b>total del mes</b>, no de una reserva suelta. Foto o PDF, máximo 10 MB. <b>Subirlo no confirma el pago</b> hasta que administración lo revise.</p>`:"";
+ const warning=canUploadMonthlyProof(a)?`<p class="muted"><b>Total del mes</b> · Foto/PDF máx. 10 MB · No confirma el pago hasta revisarlo.</p>`:"";
  const migration=LIVE&&!monthlyAvailable?`<p class="muted"><b>Falta activar la cuenta mensual:</b> ejecuta la migración v4.10 en Supabase.</p>`:"";
  const buttons=[
   canUploadMonthlyProof(a)?`<button class="soft" onclick="chooseMonthlyProof('${a.id}')">${p?"Reemplazar justificante del total":role==="admin"?"Adjuntar justificante del total":"Subir justificante del total"}</button>`:"",
@@ -817,24 +830,22 @@ function render(){processReservations();save();updateHeader();syncAdminCalendarL
 function passHash(t){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const ch=t.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 function inviteNeighbor(){return pendingInviteToken?S.neighbors.find(n=>n.inviteToken===pendingInviteToken):null}
 function home(){const n=inviteNeighbor();
- if(pendingInviteToken){if(!n){$("app").innerHTML=`<section class="card"><h1>Enlace no válido</h1><p>Este enlace de invitación ya no está activo. Pide a la administración de tu comunidad que te lo reenvíe.</p><button class="green" onclick="clearInvite()">Ir al inicio</button></section>`;return}
+ if(pendingInviteToken){if(!n){$("app").innerHTML=`<section class="card"><h1>Enlace no válido</h1><p>Pide a administración que te lo reenvíe.</p><button class="green" onclick="clearInvite()">Ir al inicio</button></section>`;return}
   const c=S.communities.find(x=>x.id===n.communityId);
-  $("app").innerHTML=`<section class="card"><h1>Bienvenido a ${esc(c?c.name:"tu comunidad")}</h1><p class="muted">Confirma tus datos y entra directamente a reservar las zonas comunes. No necesitas crear otra cuenta.</p>
-  <label>Tu nombre</label><input id="iName" value="${esc(n.name||"")}" placeholder="Nombre y apellidos">
+  $("app").innerHTML=`<section class="card"><h1>Bienvenido a ${esc(c?c.name:"tu comunidad")}</h1>  <label>Tu nombre</label><input id="iName" value="${esc(n.name||"")}" placeholder="Nombre y apellidos">
   <label>Vivienda</label><input id="iHome" value="${esc(n.home||"")}" placeholder="Portal, planta y puerta">
   <label>Móvil</label><input id="iMobile" type="tel" value="${esc(n.mobile||"")}" placeholder="600 000 000">
   <label>Correo</label><input id="iEmail" type="email" value="${esc(n.email||"")}" placeholder="tu@correo.es">
   <button class="green" onclick="acceptInvite()">Entrar a mi comunidad</button></section>`;return}
  const first=!S.account;
- $("app").innerHTML=`<section class="card"><h1>Reservas de zonas comunes, sin líos</h1><p class="muted">Sala, pista de pádel, piscina y demás zonas de tu comunidad: calendario claro, normas a la vista y confirmación ordenada.</p>
- <div class="grid"><div class="card"><h2>✓ Calendario claro</h2><p class="muted">Libre, pendiente y reservado de un vistazo.</p></div><div class="card"><h2>✓ Normas aplicadas</h2><p class="muted">Plazos, prioridad, fianza y pago según tu comunidad.</p></div><div class="card"><h2>✓ Vecinos al día</h2><p class="muted">Avisos de confirmación, pago y recordatorios en la app.</p></div></div></section>
+ $("app").innerHTML=`<section class="card"><h1>CommonNest</h1></section>
  <section class="card"><h2>${first?"Crea tu cuenta de administrador":"Acceso administrador"}</h2>
  ${first?`<label>Tu nombre</label><input id="aName" placeholder="Nombre y apellidos">`:""}
  <label>Correo</label><input id="aEmail" type="email" value="${esc(S.account?.email||"")}" placeholder="tu@correo.es">
  <label>Contraseña</label><input id="aPass" type="password" placeholder="Tu contraseña">
  <button class="green" onclick="${first?"createAdmin()":"loginAdmin()"}">${first?"Crear cuenta y empezar":"Entrar"}</button>
- ${first?`<p class="muted">Después crearás tu primera comunidad paso a paso: zonas, días, precios y normas.</p>`:""}</section>
- <section class="card"><h2>¿Eres vecino?</h2><p>Entra desde el <b>enlace de invitación</b> que te envíe la administración de tu comunidad por correo o WhatsApp. Al abrirlo, la app te reconoce y te lleva directamente a tu comunidad.</p></section>`}
+ </section>
+ <section class="card"><h2>¿Eres vecino?</h2><p>Entra desde tu <b>enlace de invitación</b>.</p></section>`}
 function clearInvite(){pendingInviteToken=null;history.replaceState(null,"",location.pathname+location.search);render()}
 function acceptInvite(){const n=inviteNeighbor();if(!n)return toast("Este enlace ya no está activo");
  n.name=$("iName").value.trim();n.home=$("iHome").value.trim();n.mobile=$("iMobile").value.trim();n.email=$("iEmail").value.trim();
@@ -864,7 +875,7 @@ function adminRefundAmounts(r,choice){
  return{fee,deposit,total:round2(fee+deposit)}}
 function openManage(cid){openCommunity(cid||currentId)}
 function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;const allComms=role==="admin"&&!adminInside;const shown=allComms?null:c;applyCommunityColor(shown);const z=c?zone():null;const nav=$("appTabs");const pend=pendingCount(role==="admin"?(adminInside?shown?.id:null):shown?.id);
- if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div><div class="muted">CommonNest v4.12.8 · Reservas de zonas comunes</div></div><span class="badge">v4.12.8</span>`;return}
+ if(!c){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div><div class="logo">Common<span>Nest</span></div></div><span class="badge">v4.12.9</span>`;return}
  if(nav){const tabs=role==="admin"?(adminInside?[["pendientes","Gestionar / Pendientes"],["vecinos","Vecinos"],["dinero","Dinero"],["ajustes","Ajustes"]]:[["pendientes","Gestionar / Pendientes"]]):[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]==="Gestionar / Pendientes"?'<span class="hfull">Gestionar / Pendientes</span><span class="hshort">Gestión</span>'+(pend?' ('+pend+')':''):t[1]}</button>`).join("")}
  h.innerHTML=`${role==="admin"&&adminInside?`<button class="soft headbtn" onclick="backToAll()">←<span class="hfull"> Todas</span></button>`:""}
@@ -874,12 +885,10 @@ function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?co
  <button class="danger headbtn" onclick="logout()">Salir</button>`}
 function openProfile(){const c=comm(),z=zone();$("modal").innerHTML=`<div class="modal"><div class="sheet"><h2>Tu perfil</h2>
  <p><b>${role==="admin"?"Administrador":"Vecino"}</b>${c?" · "+esc(c.name):""}${z?" · "+esc(z.name):""}</p>
- <p class="muted">${c?(c.managementMode==="manual"?"Esta comunidad confirma las reservas a mano.":"Esta comunidad se autogestiona: la app adjudica sola."):""}</p>
  <div class="row"><button class="soft grow" onclick="closeModal()">Cerrar</button><button class="danger" onclick="closeModal();logout()">Salir</button></div></div></div>`}
 function openRulesModal(){const c=comm();if(!c)return;
  $("rulesModal").innerHTML=`<div class="modal rulesModal" onclick="if(event.target===this)closeRulesModal()"><div class="sheet rulesSheet">
  <div class="row"><h2 class="grow">Normas de la comunidad</h2><button class="danger headbtn" onclick="closeRulesModal()">✕ Cerrar</button></div>
- <p class="muted">${esc(c.name)} · Desplaza para leerlas enteras.</p>
  <div class="rulesBody"><p class="rulesText">${esc(c.rules)}</p></div>
  <button class="green" style="margin-top:12px" onclick="closeRulesModal()">Cerrar</button></div></div>`}
 function closeRulesModal(){$("rulesModal").innerHTML=""}
@@ -891,17 +900,16 @@ let msg,btn="";
 if(!LIVE)msg="Entra como administrador para enviarla.";
 else if(!requestAvailable)msg="Falta la migración v4.12 en Supabase.";
 else if(!firms.length)msg="Vincula tu correo a una administración en Studio.";
-else{msg="Solo lo básico y las normas; se prepara en Studio.";btn=`<button class="green" onclick="openUrbanisationRequest()">Solicitar nueva urbanización</button>`}
+else{msg="Básico y normas · Studio";btn=`<button class="green" onclick="openUrbanisationRequest()">Solicitar nueva urbanización</button>`}
 return `<section class="card requestCompact"><div class="reqText"><b>Nueva urbanización</b><span>${msg}</span></div>${btn}</section>${requestsHtml}`}
 function adminHome(){const pend=S.reservations.filter(r=>["waiting_margin","pending","standby","awaiting_payment"].includes(r.status)).length;
 $("app").innerHTML=`<div class="row"><h1 class="grow">Mis comunidades</h1><button class="soft" onclick="logout()">Salir</button></div>
-<p class="muted">Hola${S.account?.name?", "+esc(S.account.name):""}. ${pend} reserva(s) por decidir en Gestionar / Pendientes en total.</p>${S.communities.length?"":`<section class="card"><h2>Tu primera comunidad</h2><p class="muted">Cuando esté publicada aparecerá aquí.</p></section>`}<div class="grid">
-${S.communities.map(c=>`<section class="card commCard" style="--cardColor:${commColor(c).main}"><h2><span class="commDot"></span>${esc(c.name)}</h2><p>${c.zones.length} zona(s) · ${S.neighbors.filter(n=>n.communityId===c.id).length} vecino(s)<br><span class="pill pending">${esc(c.subscription?.status||c.status)} · ${money(c.subscription?.amount_year??c.price)}/año</span></p><button class="green" onclick="openCommunity('${c.id}')">Abrir comunidad</button></section>`).join("")}
+<p class="muted">${pend} por decidir</p>${S.communities.length?"":`<section class="card"><p class="muted">Sin comunidades publicadas.</p></section>`}<div class="grid">
+${S.communities.map(c=>`<section class="card commCard" style="--cardColor:${commColor(c).main}"><h2><span class="commDot"></span>${esc(c.name)}</h2><p>${c.zones.length} zona(s) · ${S.neighbors.filter(n=>n.communityId===c.id).length} vecino(s)<br><span class="pill pending">${esc(c.subscription?.status||c.status)} · ${money(c.subscription?.amount_year??c.price)}/año</span></p><button class="green" onclick="openCommunity('${c.id}')">Entrar</button></section>`).join("")}
 </div>`}
 function openUrbanisationRequest(){const firms=requestContext?.firms||[];if(!firms.length)return toast("Tu cuenta no está vinculada a ninguna administración");
 $("modal").innerHTML=`<div class="modal"><div class="sheet"><h2>Solicitar nueva urbanización</h2>
-<p class="muted">Solo lo básico y las normas. La solicitud llega a CommonNest Studio y allí se crea y se publica. Enviarla no cobra nada.</p>
-${firms.length>1?`<label>Administración (elige a cuál llega la solicitud)</label><select id="urFirm"><option value="">Elige administración…</option>${firms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select>`:`<input id="urFirm" type="hidden" value="${firms[0].id}"><p><b>Administración:</b> ${esc(firms[0].name)}<br><span class="muted">En Studio aparecerá en Administraciones &gt; ${esc(firms[0].name)} &gt; Solicitudes de urbanización.</span></p>`}
+${firms.length>1?`<label>Administración</label><select id="urFirm"><option value="">Elige administración…</option>${firms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select>`:`<input id="urFirm" type="hidden" value="${firms[0].id}"><p><b>Administración:</b> ${esc(firms[0].name)}</p>`}
 <label>Nombre de la urbanización</label><input id="urName" placeholder="Residencial…">
 <label>Dirección</label><input id="urAddress" placeholder="Calle, número, localidad">
 <div class="grid"><div><label>Persona de contacto</label><input id="urContactName" placeholder="Nombre"></div>
@@ -929,12 +937,12 @@ const readDays=cls=>[...document.querySelectorAll("."+cls+":checked")].map(x=>+x
 function renderWizard(){const steps=["Comunidad","Zonas, días y turnos","Precios y tiempos","Normas y avisos"];let body="";
  if(wStep===1)body=`<label>Nombre de la comunidad</label><input id="wName" value="${esc(W.name)}" placeholder="Residencial…">
  <label>Correo del administrador</label><input id="wAdminEmail" value="${esc(W.adminEmail)}" placeholder="administracion@tucomunidad.es">
- <label>¿Cómo se gestionan las reservas?</label><select id="wManagement"><option value="auto" ${W.managementMode==="auto"?"selected":""}>Autogestionada: la app adjudica sola al entrar en el margen, da el visto bueno, abre el pago y anula si no se paga</option><option value="manual" ${W.managementMode==="manual"?"selected":""}>Confirmación manual: una persona confirma cada solicitud antes del visto bueno y el pago (la app propone el orden por prioridad)</option></select>
- <label>IBAN de cobro y fianza</label><input id="wIban" value="${esc(W.iban)}"><label>¿Cómo se adjudican las reservas?</label><select id="wAlloc"><option value="priority" ${W.allocationMode==="priority"?"selected":""}>Prioridad: si varios quieren el mismo turno dentro del plazo, gana quien menos salas haya reservado ese año</option><option value="limit" ${W.allocationMode==="limit"?"selected":""}>Límite: máximo de reservas de sala al año por vivienda</option></select>`;
+ <label>¿Cómo se gestionan las reservas?</label><select id="wManagement"><option value="auto" ${W.managementMode==="auto"?"selected":""}>Autogestionada</option><option value="manual" ${W.managementMode==="manual"?"selected":""}>Confirmación manual</option></select>
+ <label>IBAN de cobro y fianza</label><input id="wIban" value="${esc(W.iban)}"><label>¿Cómo se adjudican las reservas?</label><select id="wAlloc"><option value="priority" ${W.allocationMode==="priority"?"selected":""}>Prioridad</option><option value="limit" ${W.allocationMode==="limit"?"selected":""}>Límite anual</option></select>`;
  else if(wStep===2)body=`<label>Zona principal</label><input id="wZone" value="${esc(W.zoneName)}">
   <label>Tipo de zona principal</label><select id="wZoneType" onchange="saveWizardStep();renderWizard()"><option value="turns" ${W.zoneType==="turns"?"selected":""}>Sala por turnos largos (mañana/tarde)</option><option value="hourly" ${W.zoneType==="hourly"?"selected":""}>Pista por horas (pádel/tenis)</option></select><label>Segunda zona (opcional)</label><input id="wZone2" value="${esc(W.zone2)}" placeholder="Pista de pádel, piscina…">
   <label>Tipo de la segunda zona</label><select id="wZone2Type" onchange="saveWizardStep();renderWizard()"><option value="turns" ${W.zone2Type==="turns"?"selected":""}>Sala por turnos largos (mañana/tarde)</option><option value="hourly" ${W.zone2Type==="hourly"?"selected":""}>Pista por horas (pádel/tenis)</option></select>
-  ${W.zoneType==="hourly"||W.zone2Type==="hourly"?`<label>Duraciones permitidas en las pistas por horas (según las normas de la comunidad)</label><div class="checks">${DURATION_OPTIONS.map(d=>`<label><input type="checkbox" class="wDur" value="${d}" ${W.durations.includes(d)?"checked":""}>${durationLabel(d)}</label>`).join("")}</div><p class="muted">El vecino solo verá las duraciones marcadas. Podrás cambiarlas luego en Ajustes &gt; Zonas.</p>`:""}
+  ${W.zoneType==="hourly"||W.zone2Type==="hourly"?`<label>Duraciones permitidas</label><div class="checks">${DURATION_OPTIONS.map(d=>`<label><input type="checkbox" class="wDur" value="${d}" ${W.durations.includes(d)?"checked":""}>${durationLabel(d)}</label>`).join("")}</div>`:""}
  <label>Días reservables de las zonas que crees ahora</label>${dayChecks("wDay",W.allowedDays)}
  <div class="grid"><div><label>Turno mañana: inicio</label><input id="wMStart" type="time" value="${W.mStart}"></div><div><label>fin</label><input id="wMEnd" type="time" value="${W.mEnd}"></div>
  <div><label>Turno tarde: inicio</label><input id="wTStart" type="time" value="${W.tStart}"></div><div><label>fin</label><input id="wTEnd" type="time" value="${W.tEnd}"></div></div>`;
@@ -944,11 +952,11 @@ function renderWizard(){const steps=["Comunidad","Zonas, días y turnos","Precio
  <div><label>Margen de confirmación de sala (días)</label><input id="wPriority" type="number" value="${W.priorityDays}"></div><div><label>Recordatorio común (días antes)</label><input id="wReminder" type="number" value="${W.reminderDays}"></div>
  <div><label>Antelación mínima común (días)</label><input id="wMinAdv" type="number" value="${W.minAdvanceDays}"></div><div><label>Antelación máxima de sala (días)</label><input id="wMaxAdv" type="number" value="${W.advanceDays}"></div></div>`;
  else body=`<label>Normas de uso</label><textarea id="wRules" rows="4">${esc(W.rules)}</textarea>
- <p class="muted">Avisos editables con variables {{nombre}} {{comunidad}} {{zona}} {{fecha}} {{turno}} {{cuota}} {{fianza}} {{total}}. Podrás cambiarlos luego en ajustes.</p>
+ <p class="muted">{{nombre}} {{comunidad}} {{zona}} {{fecha}} {{turno}} {{cuota}} {{fianza}} {{total}}</p>
  <label>Aviso de confirmación</label><textarea id="wTplConfirmed" rows="3">${esc(W.templates.confirmed)}</textarea>
  <label>Aviso de recordatorio</label><textarea id="wTplReminder" rows="3">${esc(W.templates.reminder)}</textarea>`;
  $("modal").innerHTML=`<div class="modal"><div class="sheet"><h2>Nueva comunidad · ${steps[wStep-1]}</h2>
- <div class="stepbar">${steps.map((x,i)=>`<span class="${i<wStep?"on":""}"></span>`).join("")}</div><p class="muted">Paso ${wStep} de 4 · ${steps[wStep-1]}</p>${body}
+ <div class="stepbar">${steps.map((x,i)=>`<span class="${i<wStep?"on":""}"></span>`).join("")}</div><p class="muted">Paso ${wStep} de 4</p>${body}
  <div class="row" style="margin-top:14px">${wStep>1?`<button class="soft" onclick="wizardStep(-1)">←<span class="hfull"> Atrás</span></button>`:""}
  ${wStep<4?`<button class="green grow" onclick="wizardStep(1)">Siguiente →</button>`:`<button class="green grow" onclick="finishWizard()">Crear comunidad</button>`}
  <button class="soft" onclick="closeModal()">Cancelar</button></div></div></div>`}
@@ -1062,11 +1070,10 @@ function hourlySection(c,z){const dayRes=S.reservations.filter(r=>r.communityId=
  if(selStart){const end=toTime(toMin(selStart)+selDuration);const pb=priceBreakdown(c,z,selDate,{start:selStart,end});
   const blockedNow=role==="neighbor"&&currentDebtStatus(c).blocked;
   selHtml=`<div class="breakdown" style="margin-top:14px"><h3>Tramo elegido: ${selStart}–${end} (${durationLabel(selDuration)})</h3>${priceBreakdownHtml(pb,z.billingMode,c.paymentHours??48)}
-  ${z.billingMode==="monthly"&&pb.fee>0?`<p class="muted">No pagas esta reserva suelta: se suma a la cuenta mensual de tu vivienda, con los extras prorrateados, y al cerrar el mes se pide el total.</p>`:""}
+  ${z.billingMode==="monthly"&&pb.fee>0?`<p class="muted">Cuota a cuenta mensual.</p>`:""}
   <div class="row" style="margin-top:12px">${role==="neighbor"?(blockedNow?`<button class="green grow" disabled>Reservas bloqueadas por impago</button>`:`<button class="green grow" onclick="openReserveHourly()">Reservar ${selStart}–${end}</button>`):`<button class="green grow" onclick="communityActRange()">Acto común</button><button class="amber" onclick="blockRange('${selStart}','${end}')">Bloquear tramo</button>`}
   <button class="soft" onclick="selStart=null;render()">Quitar selección</button></div></div>`}
  return `<section class="card"><h2>${esc(z.name)} · ${fmt(selDate)}</h2>
- <p class="muted">1. Elige duración. 2. Clica la hora de inicio: los inicios van cada 15 minutos. Verde libre, amarillo pendiente, rojo ocupado, gris bloqueado.</p>
  <div class="row">${z.durations.map(d=>`<button class="durbtn ${selDuration===d?"on":"soft"}" onclick="selDuration=${d};selStart=null;render()">${durationLabel(d)}</button>`).join("")}</div>
  <div class="hourgrid" style="margin-top:12px">${hourSlots(z).map(t=>hourBtn(c,z,t)).join("")}</div>
  ${selHtml}
@@ -1135,10 +1142,10 @@ function openReserveModal(t){const c=comm(),z=zone();const d=currentDebtStatus(c
  ${z.type==="hourly"?"": `<label>Tipo de acto</label><select id="rEventType"><option value="particular">Acto particular</option>
  <option value="fixed">Acto con fecha fija (bautizo / comunión / evento señalado)</option>
  </select>
- <p class="muted">En sala, el acto con fecha fija puede reservarse sin sujetarse a la antelación máxima de sala y queda pendiente de revisión. Los actos comunitarios solo los programa el administrador.</p>`}
+`}
  ${z.allowGuests?`<label>Invitados de fuera</label><input id="rGuests" type="number" min="0" value="0" oninput="updatePriceBox()">`:""}
  <div class="breakdown" id="priceBox">${priceBreakdownHtml(pb,z.billingMode,c.paymentHours??48)}</div>
- <p class="muted">${z.type==="hourly"?`Pista por horas: tramo ${t.start}–${t.end}. Se adjudica al primero que lo solicita, con hasta ${z.advanceDays??14} días de antelación. Sin margen ni máximo anual de sala.`:`Sala común: no se puede reservar con más de ${c.advanceDays} días de antelación, salvo acto con fecha fija. Si pides con más de ${c.priorityDays} días, tu solicitud queda <b>en espera de margen</b> y se confirmará al entrar en los ${c.priorityDays} días antes de la fecha; entonces tendrás ${(c.paymentHours??48)} horas para pagar.`}${z.billingMode==="monthly"?`<br><b>Cuenta mensual:</b> la cuota, con extras prorrateados, se suma al acumulado de tu vivienda. Al cerrar el mes se te pedirá el total y podrás subir el justificante del total.${pb.deposit?" La fianza sí se paga en "+(c.paymentHours??48)+" horas.":""}`:""}${c.iban&&(z.billingMode!=="monthly"||pb.deposit)?`<br>IBAN de la comunidad: <b>${esc(c.iban)}</b> · Concepto: ${esc(c.paymentConcept||"Reserva zona común")}`:""}${z.type!=="hourly"&&c.allocationMode==="priority"?`<br>Prioridad de sala: si varios quieren este turno, se adjudica a quien menos reservas de sala lleve este año.`:""}</p>
+ <p class="muted">${z.type==="hourly"?`Primero que solicita · Máx. ${z.advanceDays??14} días`:`Máx. ${c.advanceDays} días · Margen ${c.priorityDays} días · Pago ${(c.paymentHours??48)} h`}${z.billingMode==="monthly"?` · Cuota a cuenta mensual${pb.deposit?" · Fianza en "+(c.paymentHours??48)+" h":""}`:""}${c.iban&&(z.billingMode!=="monthly"||pb.deposit)?`<br>IBAN <b>${esc(c.iban)}</b> · ${esc(c.paymentConcept||"Reserva zona común")}`:""}</p>
  <div class="accept" id="acceptRow" onclick="toggleAccept(event)"><span class="circle" id="acceptCircle"></span><span>Acepto las <span class="link" onclick="showRules(event)">normas de la comunidad</span>.</span></div>
  <div id="rulesBox"></div><p class="muted">${esc(c.privacy)}</p>
  <div class="row" style="margin-top:14px"><button class="green grow" id="reserveBtn" disabled onclick="confirmReserve()">Solicitar reserva</button><button class="soft" onclick="closeModal()">Cancelar</button></div>
@@ -1208,19 +1215,18 @@ function revokeReservation(id){const r=S.reservations.find(x=>x.id===id);if(!r||
  r.status="cancelled";r.revoked=true;r.refundFee=0;r.refundDeposit=0;r.refundTransferredAt=null;notice(r.communityId,"admin","Solicitud revocada: "+fmt(r.date)+" ("+r.home+").");promoteNext(r);render();toast("Solicitud revocada")}
 function openAdminCancel(id){const r=S.reservations.find(x=>x.id===id);if(!r)return;const c=S.communities.find(x=>x.id===r.communityId);
   const all=adminRefundAmounts(r,"all"),dep=adminRefundAmounts(r,"deposit");
-  const refundHtml=r.billingMode==="monthly"&&(+r.monthlyAmount||0)>0?`<p class="muted"><b>Cuota en cuenta mensual:</b> ${money(r.monthlyAmount)}. Si eliges devolver todo, se quita del acumulado o se reduce del importe debido; solo quedará devolución por transferencia si ese mes ya estaba pagado.${(+r.deposit||0)>0?" La fianza se trata aparte.":""}</p>
+  const refundHtml=r.billingMode==="monthly"&&(+r.monthlyAmount||0)>0?`<p class="muted"><b>Cuenta mensual:</b> ${money(r.monthlyAmount)}</p>
   <label><input type="radio" name="admRefund" value="all" checked style="width:auto"> Devolver todo: quitar la cuota de la cuenta mensual${(+r.deposit||0)>0?" y devolver la fianza "+money(dep.deposit):""}</label><br>
   <label><input type="radio" name="admRefund" value="deposit" style="width:auto"> Mantener la cuota en la cuenta mensual${(+r.deposit||0)>0?" y devolver solo la fianza: "+money(dep.deposit):""}</label><br>
   <label><input type="radio" name="admRefund" value="none" style="width:auto"> No devolver nada: cuota y fianza se mantienen</label>`
-   :!r.paid?`<p class="muted"><b>No consta pagada:</b> al cancelarla no se crea ninguna devolución.</p>`
-   :all.total<=0?`<p class="muted"><b>Sin importe a devolver:</b> no quedará ninguna devolución pendiente.</p>`
-   :`<p class="muted">Está pagada. Elige qué se devuelve; si eliges devolver algo, quedará registrado en <b>Dinero &gt; Devoluciones pendientes</b> hasta que marques la transferencia hecha.</p>
+   :!r.paid?`<p class="muted"><b>Sin pagar</b> · Sin devolución</p>`
+   :all.total<=0?`<p class="muted"><b>Sin importe a devolver</b></p>`
+   :`<p class="muted"><b>Pagada</b> · Devolución en Dinero</p>
   <label><input type="radio" name="admRefund" value="all" checked style="width:auto"> Devolver todo: cuota ${money(all.fee)} y fianza ${money(all.deposit)} · Total ${money(all.total)}</label><br>
   <label><input type="radio" name="admRefund" value="deposit" style="width:auto"> Devolver solo la fianza: ${money(dep.deposit)}${r.depositReturned?" (ya consta devuelta)":""}</label><br>
   <label><input type="radio" name="admRefund" value="none" style="width:auto"> No devolver nada</label>`;
   $("modal").innerHTML=`<div class="modal"><div class="sheet"><h2>Cancelar reserva (administrador)</h2>
   <p><b>${esc(r.zoneName)}</b> · ${fmt(r.date)} · ${esc(r.turnLabel)}<br><span class="muted">${esc(r.name)} · ${esc(r.home)} · Cuota ${money(r.fee)} · Fianza ${money(r.deposit)}${r.paid?" · Pagado":" · Sin pagar todavía"}${r.depositReturned?" · Fianza ya devuelta":""}</span></p>
-  <p class="muted">Puedes cancelarla en cualquier momento, también dentro de los ${c.cancellationDays} días de la norma, por ejemplo si hay una razón importante.</p>
   ${refundHtml}
   <label>Motivo (opcional)</label><input id="admCancelReason" placeholder="Razón importante, acuerdo con el vecino…">
   <div class="row"><button class="danger grow" onclick="doAdminCancel('${r.id}')">Cancelar reserva</button><button class="soft" onclick="closeModal()">Volver</button></div></div></div>`}
@@ -1266,10 +1272,10 @@ function viewMine(){const c=comm();const me=currentNeighbor();const list=S.reser
 function resCard(r,mine=false,showAdminActions=true,proofMode=null){const c=S.communities.find(x=>x.id===r.communityId);
  const st=r.status==="confirmed"?"confirmed":r.status==="awaiting_payment"?((r.paymentDeadline||0)-Date.now()<24*3600000?"reserved":"pending"):["waiting_margin","pending","standby"].includes(r.status)?"pending":"blocked";
  const label={confirmed:"Confirmada",awaiting_payment:"Visto bueno · pendiente de pago",waiting_margin:"En espera de margen",pending:"Pendiente",standby:"En espera (adjudicada a otra vivienda)",cancelled:"Anulada",rejected:"Rechazada"}[r.status]||r.status;
- const extra=r.status==="waiting_margin"&&c?`<br><b>Se confirmará al entrar en los ${c.priorityDays??14} días antes de la fecha.</b> Todavía no tienes que pagar nada.`
-  :r.status==="awaiting_payment"&&r.billingMode==="monthly"?`<br><b>Visto bueno dado.</b> La cuota va a tu cuenta mensual. Tienes hasta el ${new Date(r.paymentDeadline||Date.now()).toLocaleString("es-ES")} para pagar la fianza de ${money(r.deposit)}${c&&c.iban?` al IBAN ${esc(c.iban)}, concepto: Fianza ${esc(r.zoneName)} ${r.date}`:""}. Si no pagas la fianza en plazo, se anulará y la cuota saldrá de la cuenta mensual.`
-  :r.status==="awaiting_payment"?`<br><b>Visto bueno dado. Tienes hasta el ${new Date(r.paymentDeadline||Date.now()).toLocaleString("es-ES")} para pagar</b> ${money((+r.fee||0)+(+r.deposit||0))}${c&&c.iban?` al IBAN ${esc(c.iban)}, concepto: ${esc(c.paymentConcept||"Reserva zona común")} ${r.date}`:""}. Si no pagas en plazo, se anulará y pasará al siguiente.`
-  :r.status==="standby"?`<br>Si la vivienda adjudicada no paga en plazo, el turno pasará al siguiente solicitante.`
+ const extra=r.status==="waiting_margin"&&c?`<br><b>Confirmación a ${c.priorityDays??14} días de la fecha · Sin pago aún</b>`
+  :r.status==="awaiting_payment"&&r.billingMode==="monthly"?`<br><b>Fianza ${money(r.deposit)} hasta ${new Date(r.paymentDeadline||Date.now()).toLocaleString("es-ES")}</b>${c&&c.iban?` · IBAN ${esc(c.iban)} · Fianza ${esc(r.zoneName)} ${r.date}`:""} · Cuota a cuenta mensual`
+  :r.status==="awaiting_payment"?`<br><b>Pago ${money((+r.fee||0)+(+r.deposit||0))} hasta ${new Date(r.paymentDeadline||Date.now()).toLocaleString("es-ES")}</b>${c&&c.iban?` · IBAN ${esc(c.iban)} · ${esc(c.paymentConcept||"Reserva zona común")} ${r.date}`:""}`
+  :r.status==="standby"?`<br>En espera si no paga la vivienda adjudicada.`
   :r.status==="cancelled"&&r.cancelReason?`<br>${esc(r.cancelReason)}`:"";
  return `<div class="card ${r.status==="confirmed"?"confirmedCard":""}"><b>${esc(r.zoneName||"Zona")}</b> · ${fmt(r.date)} · ${esc(r.turnLabel)} <span class="pill ${st}">${label}</span>
  <br><span class="muted">${esc(r.name)} · ${esc(r.home)}${r.reason?" · "+esc(r.reason):""}${r.eventType==="fixed"?" · ★ Acto con fecha fija":r.eventType==="community"?" · Acto comunitario (preferencia)":""}${r.billingMode==="monthly"&&r.status==="confirmed"?" · "+esc(monthlyStatusText(r))+(r.deposit?(r.paid?" · Fianza pagada ✓":" · Fianza pendiente"):""):r.status==="confirmed"&&(r.fee+r.deposit)>0?(r.paid?" · Pagado ✓":" · Pendiente de pago"):""} · ${r.priceDetail?esc(priceText(r.priceDetail,r.billingMode)):`Cuota ${money(r.fee)} · Fianza ${money(r.deposit)}`} ${r.depositReturned?"(fianza devuelta)":""}${refundPending(r)?` · <b>Devolución pendiente: cuota ${money(r.refundFee)} y fianza ${money(r.refundDeposit)} · Total ${money(refundTotal(r))}</b>`:refundDone(r)?` · Devolución hecha el ${new Date(r.refundTransferredAt).toLocaleDateString("es-ES")}: cuota ${money(r.refundFee)} y fianza ${money(r.refundDeposit)} · Total ${money(refundTotal(r))}`:""}</span>${extra}
@@ -1349,7 +1355,7 @@ function proofBlock(r,interactive=true){
  if(!p&&!["awaiting_payment","confirmed"].includes(r.status))return"";
  const unavailable=LIVE&&!paymentProofsAvailable;
  const meta=p?`<br><span class="muted">${esc(p.fileName||"Justificante")} · ${proofSize(p.sizeBytes)} · Subido el ${new Date(p.uploadedAt||Date.now()).toLocaleString("es-ES")}${p.uploadedByRole==="admin"?" por administración":" por el vecino"}${p.status==="rejected"&&p.reviewNote?"<br>Motivo: "+esc(p.reviewNote):""}</span>`:"";
- const warning=canUploadProof(r)?`<p class="muted">${r.billingMode==="monthly"?"Este justificante es solo de la <b>fianza</b>; la cuota se justifica en la cuenta mensual. ":""}Sube solo el recibo de la transferencia, no el extracto completo. Foto o PDF, máximo 10 MB. <b>Subirlo no confirma el pago</b> hasta que administración lo revise.</p>`:"";
+ const warning=canUploadProof(r)?`<p class="muted">${r.billingMode==="monthly"?"Solo <b>fianza</b>. ":""}Recibo, no extracto · Foto/PDF máx. 10 MB · No confirma el pago hasta revisarlo.</p>`:"";
  const migration=unavailable?`<p class="muted"><b>Falta activar justificantes:</b> ejecuta la migración v4.8 en Supabase.</p>`:"";
  const buttons=[
   canUploadProof(r)?`<button class="soft" onclick="choosePaymentProof('${r.id}')">${p?"Reemplazar justificante":role==="admin"?"Adjuntar justificante":"Subir justificante"}</button>`:"",
@@ -1499,14 +1505,14 @@ function pendingInfo(c,r,now=Date.now()){
    const left=(r.paymentDeadline||now)-now;
    sem=left<24*3600000?"red":left<72*3600000?"yellow":"green";
    semTxt=r.paymentProof?.status==="uploaded"?(sem==="red"?"Decide hoy: justificante por revisar":"Justificante por revisar"):sem==="red"?"Decide hoy: pago a punto de caducar":"Esperando pago";
-   actionTxt="Visto bueno dado. Tiene hasta el "+new Date(r.paymentDeadline||now).toLocaleString("es-ES")+" para pagar "+(r.billingMode==="monthly"?"la fianza de "+money(r.deposit)+" (la cuota de "+money(r.fee)+" va a la cuenta mensual)":money((+r.fee||0)+(+r.deposit||0)))+" (quedan "+countdownText(r.paymentDeadline,now)+"). "+(r.paymentProof?.status==="uploaded"?"Ya subió el justificante: revísalo y confirma el pago o márcalo no válido. Subirlo no lo ha confirmado automáticamente.":r.paymentProof?.status==="rejected"?"El justificante anterior se marcó no válido y se le pidió otro.":"Todavía no ha subido justificante; puedes adjuntarlo si te lo mandó por correo.")+" Si caduca sin pagar, se anula sola y pasa al siguiente solicitante."}
+   actionTxt="Pago "+(r.billingMode==="monthly"?"fianza "+money(r.deposit):money((+r.fee||0)+(+r.deposit||0)))+" hasta "+new Date(r.paymentDeadline||now).toLocaleString("es-ES")+" · Quedan "+countdownText(r.paymentDeadline,now)+(r.paymentProof?.status==="uploaded"?" · Justificante por revisar":r.paymentProof?.status==="rejected"?" · Justificante no válido":" · Sin justificante")}
  else if(r.status==="waiting_margin"){sem="yellow";semTxt=daysAdj<=1?"Entra en margen ya":"En espera de margen";
-   actionTxt="Se adjudica el "+fmt(adj)+", al entrar en el margen de "+(c.priorityDays??14)+" días de esta comunidad. Hasta entonces no hay que confirmar ni pagar nada."}
+   actionTxt="Adjudicación "+fmt(adj)+" · Margen "+(c.priorityDays??14)+" días"}
  else if(r.status==="pending"){action=dk(now);sem="red";semTxt="Decide hoy";
-   actionTxt=r.billingMode==="monthly"&&!(+r.deposit)?"Al confirmarla queda reservada y la cuota se suma a la cuenta mensual; no hay pago suelto por reserva."
-    :c.managementMode==="manual"?"Esperando tu confirmación manual. Al dar el visto bueno se abre el pago de "+(c.paymentHours??48)+" horas; si no paga en plazo, se anula y pasa al siguiente.":"Pendiente de adjudicación. Al dar el visto bueno se abre el pago de "+(c.paymentHours??48)+" horas."}
+   actionTxt=r.billingMode==="monthly"&&!(+r.deposit)?"Confirmar suma la cuota al mes."
+    :c.managementMode==="manual"?"Confirmación manual · Pago "+(c.paymentHours??48)+" h tras visto bueno.":"Pago "+(c.paymentHours??48)+" h tras visto bueno."}
  else if(r.status==="standby"){action=r.date;sem="yellow";semTxt="En espera tras el adjudicado";
-   actionTxt="Queda en espera: si la vivienda adjudicada no paga en su plazo de "+(c.paymentHours??48)+" horas, el turno pasa al siguiente y te avisará en Gestionar / Pendientes."}
+   actionTxt="En espera · Plazo adjudicado "+(c.paymentHours??48)+" h"}
  return{sem,semTxt,action,actionTxt,adj}}
 function pendingCard(r,conflict,proposed){const c=S.communities.find(x=>x.id===r.communityId);const info=pendingInfo(c,r);
  const yr=r.date.slice(0,4);
@@ -1514,7 +1520,6 @@ function pendingCard(r,conflict,proposed){const c=S.communities.find(x=>x.id===r
  <p><span class="sem ${info.sem}"></span><b>${info.semTxt}</b> · <b>${esc(c.name)}</b> · ${esc(r.zoneName)}</p>
  <p><b>${fmt(r.date)}</b> · ${esc(r.turnLabel)}<br><span class="muted">${esc(r.name)} · ${esc(r.home)}${r.reason?" · "+esc(r.reason):""}${r.eventType==="fixed"?" · ★ Acto con fecha fija":""}</span></p>
  <p>Solicitud hecha el ${new Date(r.createdAt).toLocaleString("es-ES")}.<br>${info.actionTxt}</p>
- <p class="muted">${(()=>{const z=c.zones.find(x=>x.id===r.zoneId);return z?.type==="hourly"?"Norma de pista: primero que solicita · antelación máxima "+(z.advanceDays??14)+" días · sin margen ni máximo anual de sala · pago/cobro según la pista.":"Norma de sala: antelación máxima "+c.advanceDays+" días salvo acto con fecha fija · margen "+(c.priorityDays??14)+" días · pago en "+(c.paymentHours??48)+" horas · "+(c.allocationMode==="priority"?"prioridad a quien menos salas haya reservado este año":"límite "+c.annualLimit+" salas al año")})()}</p>
  ${conflict?`<p><span class="pill pending">Varias solicitudes para el mismo turno</span> ${esc(r.home)} lleva ${annualCount(c.id,r.home,yr)} reserva(s) de sala confirmada(s) este año${proposed?" · <b>Propuesta: adjudicar a esta vivienda</b>":""}</p>`:""}
  <p class="muted">${r.priceDetail?esc(priceText(r.priceDetail,r.billingMode)):"Cuota "+money(r.fee)+" · Fianza "+money(r.deposit)}${r.billingMode==="monthly"?" · "+esc(monthlyStatusText(r)):""}${r.paid?" · Pagado ✓":""}</p>
  ${r.status==="awaiting_payment"?proofBlock(r,true):""}
@@ -1557,38 +1562,29 @@ function viewPending(){processReservations();
  const counts={red:0,yellow:0,green:0};list.forEach(r=>counts[pendingInfo(S.communities.find(x=>x.id===r.communityId),r).sem]++);
  const pendingSections=`<section class="card"><h2>Por decidir</h2>
  <p><span class="sem red"></span>Decide hoy / pago caducando: <b>${counts.red}</b> · <span class="sem yellow"></span>Pendiente / en espera: <b>${counts.yellow}</b> · <span class="sem green"></span>En orden: <b>${counts.green}</b></p>
- <p class="muted">Ordenadas por fecha, de más cercana a más lejana; a igual fecha, primero lo que caduca antes.</p>
- ${list.length?list.map(r=>pendingCard(r,conflictIds.has(r.id),proposed.has(r.id))).join(""):'<p class="muted">No hay nada por decidir. Todo al día.</p>'}
+ ${list.length?list.map(r=>pendingCard(r,conflictIds.has(r.id),proposed.has(r.id))).join(""):'<p class="muted">Nada por decidir.</p>'}
  </section>
  <section class="card"><h2>Confirmadas próximas</h2>
- <p class="muted">Ordenadas por fecha. Si hay que cancelar una ya pagada, la devolución elegida quedará en Dinero &gt; Devoluciones pendientes hasta marcar la transferencia hecha.</p>
- ${confirmed.length?confirmed.map(r=>resCard(r)).join(""):'<p class="muted">No hay reservas confirmadas próximas.</p>'}
+ ${confirmed.length?confirmed.map(r=>resCard(r)).join(""):'<p class="muted">Sin confirmadas próximas.</p>'}
  </section>
  <section class="card"><h2>Lista de espera</h2>${waits.length?waits.map(w=>{const c=S.communities.find(x=>x.id===w.communityId);return `<p>${esc(c?c.name:"")} · ${fmt(w.date)} · ${esc(w.home)}</p>`}).join(""):'<p class="muted">Nadie en espera.</p>'}</section>`;
- const enterSection=adminInside?"":`<section class="card"><h2>Entra en una urbanización</h2><p class="muted">Vecinos, Dinero y Ajustes se gestionan dentro de cada urbanización.</p><div class="grid">${S.communities.map(c=>`<div class="card commCard" style="--cardColor:${commColor(c).main}"><h3><span class="commDot"></span>${esc(c.name)}</h3><p class="muted">${pendingCount(c.id)} por decidir</p><button class="green" onclick="openCommunity('${c.id}')">Entrar en ${esc(c.name)}</button></div>`).join("")}</div></section>`;
- $("view").innerHTML=`<div class="manageTop"><section class="card"><h2>Gestionar / Pendientes</h2>
- <p><b>Por decidir: ${list.length}</b> · Confirmadas próximas: ${confirmed.length}</p>
- <p class="muted">El contador de la cabecera cuenta solo lo que está por decidir. Las confirmadas no cuentan como pendientes, pero puedes gestionarlas y cancelarlas desde aquí si pasa cualquier cosa.</p>
- </section>
- ${adminInside?miniCalendarCard(cur):""}</div>
- ${adminInside?urbanisationRequestCard():""}
- ${pendingSections}
- ${enterSection}
- ${adminInside?"":urbanisationRequestCard()}`}
+ const enterSection=adminInside?"":`<section class="card"><h2>Urbanizaciones</h2><div class="urbanisationList">${S.communities.map(c=>`<div class="card commCard" style="--cardColor:${commColor(c).main}"><h3><span class="commDot"></span>${esc(c.name)}</h3><p class="muted">${pendingCount(c.id)} por decidir</p><button class="green" onclick="openCommunity('${c.id}')">Entrar</button></div>`).join("")}</div></section>`;
+ const summarySection=`<section class="card"><h2>Gestionar / Pendientes</h2><p><b>Por decidir: ${list.length}</b> · Confirmadas próximas: ${confirmed.length}</p></section>`;
+ if(adminInside)$("view").innerHTML=`<div class="manageTop">${summarySection}${miniCalendarCard(cur)}</div>${urbanisationRequestCard()}${pendingSections}`;
+ else $("view").innerHTML=`<div class="manageAll"><div class="manageMain">${summarySection}${pendingSections}</div><aside class="manageSide" aria-label="Urbanizaciones">${enterSection}${urbanisationRequestCard()}</aside></div>`}
 function blockTurn(zid,tid){const reason=prompt("Motivo del bloqueo:","Mantenimiento");if(reason===null)return;
  S.blocks.push({id:uid(),communityId:currentId,zoneId:zid,date:selDate,turnId:tid,reason});render();toast("Turno bloqueado")}
 function unblock(zid,tid){S.blocks=S.blocks.filter(b=>!(b.communityId===currentId&&b.zoneId===zid&&b.date===selDate&&(!b.turnId||b.turnId===tid)));render();toast("Bloqueo quitado")}
 function viewNotices(){const me=currentNeighbor();const list=S.notices.filter(n=>n.communityId===currentId&&(role==="admin"?n.to==="admin":me&&(n.to===me.home||n.to==="__mine__")));
  $("view").innerHTML=`<section class="card"><h2>Avisos</h2>${list.length?list.map(n=>`<div class="card notice">${esc(n.text)}<br><small class="muted">${new Date(n.createdAt).toLocaleString("es-ES")}</small></div>`).join(""):'<p class="muted">Sin avisos.</p>'}
- <p class="muted">Aquí verás confirmaciones, plazos de pago y recordatorios de tu comunidad.</p></section>`}
+</section>`}
 function inviteLinkFor(n){return location.href.split("#")[0]+"#invitacion="+n.inviteToken}
 function inviteMessage(n,c){return "Hola"+(n.name?" "+n.name:"")+", ya puedes reservar las zonas comunes de "+c.name+" en CommonNest. Abre tu enlace personal y entra directamente: "+inviteLinkFor(n)}
 async function copyNeighborInvite(id){const n=S.neighbors.find(x=>x.id===id);try{await navigator.clipboard.writeText(inviteLinkFor(n));toast("Enlace de invitación copiado")}catch(e){prompt("Copia el enlace de invitación:",inviteLinkFor(n))}}
 function viewNeighbors(){const c=comm();const list=S.neighbors.filter(n=>n.communityId===c.id);
  const inside=list.filter(n=>n.status==="joined").length;
  const seenHomes=new Set();
- $("view").innerHTML=`<section class="card"><h2>Vecinos de ${esc(c.name)} (${inside} dentro · ${list.length-inside} invitados sin entrar)</h2><p class="muted">Pulsa «Enviar invitación» y le llega por correo con su enlace personal. Si el correo automático aún no está activado, copia el enlace y envíalo por WhatsApp.</p>
- ${list.length?list.map(n=>{const hk=homeKey(n.home);const firstHome=!seenHomes.has(hk);seenHomes.add(hk);
+ $("view").innerHTML=`<section class="card"><h2>Vecinos de ${esc(c.name)} (${inside} dentro · ${list.length-inside} invitados sin entrar)</h2> ${list.length?list.map(n=>{const hk=homeKey(n.home);const firstHome=!seenHomes.has(hk);seenHomes.add(hk);
   const d=n.home?debtStatus(c,n.home):{blocked:false,totalDue:0,manual:false,automatic:false,reason:""};
   return `<div class="card turn"><div><b>${esc(n.name||"Sin nombre")}</b> <span class="pill ${n.status==="joined"?"free":"pending"}">${n.status==="joined"?"Dentro":"Invitado, sin entrar"}</span>${d.blocked?` <span class="pill reserved">Bloqueado por impago · debe ${money(d.totalDue)}</span>`:d.totalDue>0?` <span class="pill pending">Debe ${money(d.totalDue)} de meses anteriores</span>`:""}<br><span class="muted">${esc(n.home)} · ${esc(n.email)}${d.blocked?"<br>Motivo: "+esc(d.reason)+(d.automatic&&!d.manual?" (bloqueo automático)":""):""}</span></div>
  ${n.inviteEmailSentAt?`<br><span class="sentTag">✓ Invitación enviada por correo el ${new Date(n.inviteEmailSentAt).toLocaleString("es-ES")}</span>`:""}
@@ -1600,7 +1596,7 @@ function viewNeighbors(){const c=comm();const list=S.neighbors.filter(n=>n.commu
  <button class="danger" onclick="deleteNeighbor('${n.id}')">Borrar datos</button></div></div>`}).join(""):'<p class="muted">Sin vecinos dados de alta.</p>'}
  ${list.some(n=>n.status!=="joined"&&n.email)?`<div class="row"><button class="green" onclick="sendAllInviteEmails()">Enviar invitaciones pendientes</button></div>`:""}</section>
  <section class="card"><h2>Alta masiva de vecinos</h2>
- <p class="muted">Pega los correos de golpe, uno por línea o separados por comas, o sube un Excel/CSV/Word con correo, nombre, portal, planta y puerta. Verás una vista previa con duplicados y errores antes de importar. Al importar, cada vecino queda con su enlace personal listo para enviar por correo o WhatsApp.</p>
+ <p class="muted">Correos por línea/comas o Excel/CSV/Word · Vista previa antes de importar</p>
  <label>Pegar correos o lista de vecinos</label><textarea id="bulkText" rows="6" placeholder="maria@correo.es&#10;Juan Pérez, Portal 1, 2º B, juan@correo.es"></textarea>
  <label>O subir archivo Excel, CSV, Word o texto</label><input id="bulkFile" type="file" accept=".csv,.txt,.xlsx,.xls,.docx,.doc">
  <div class="row"><button class="green" onclick="previewBulkText()">Ver vista previa de lo pegado</button><button class="soft" onclick="previewBulkFile()">Leer archivo y ver vista previa</button></div>
@@ -1646,7 +1642,7 @@ function importPreviewHtml(){const counts={new:0,update:0,duplicate:0,error:0};i
  <div class="tablewrap"><table><tr><th>Correo</th><th>Nombre</th><th>Vivienda</th><th>Estado</th></tr>
  ${importPreview.map(r=>`<tr><td>${esc(r.email||r.raw)}</td><td>${esc(r.name||"—")}</td><td>${esc(r.home||"—")}</td><td><span class="pill ${r.status==="new"?"free":r.status==="error"?"reserved":"pending"}">${label[r.status]}</span>${r.doubtful&&r.status!=="error"?' <span class="muted">revisar: falta nombre o vivienda</span>':""}${r.error?' <span class="muted">'+esc(r.error)+"</span>":""}</td></tr>`).join("")}</table></div>
  <div class="row" style="margin-top:12px"><button class="green" onclick="confirmImport()">Confirmar importación e invitar a todos</button><button class="soft" onclick="importPreview=null;render()">Cancelar</button></div>
- <p class="muted">Los nuevos quedan como invitados, cada uno con su enlace personal listo para enviar por correo o WhatsApp.</p>`}
+`}
 function previewBulkText(){const rows=parseNeighborText($("bulkText").value);if(!rows.length)return toast("Pega primero la lista de correos");buildImportPreview(rows)}
 function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 async function previewBulkFile(){const f=$("bulkFile").files[0];if(!f)return toast("Elige primero el archivo");
@@ -1713,32 +1709,30 @@ function viewMoney(){const c=comm();const all=S.reservations.filter(r=>!r._occ&&
  $("view").innerHTML=`<section class="card"><h2>Dinero de ${esc(c.name)}</h2>
  <div class="moneyMonthTotal"><div><b>Total cobrado este mes</b> · ${esc(periodName(collected.period))}</div><div class="amount">${money(collected.total)}</div>
  <div class="moneyBreakdown"><span>Sala: <b>${money(collected.sala)}</b></span><span>Pistas pago por reserva: <b>${money(collected.pistas)}</b></span><span>Cuentas mensuales pagadas: <b>${money(collected.cuentas)}</b></span></div>
- <p class="muted">Solo cuotas cobradas este mes. Las fianzas y las devoluciones no suman en este total.</p>
  ${LIVE&&!paymentDatesAvailable?`<p class="muted"><b>Falta la migración v4.11:</b> ejecútala en Supabase para guardar la fecha exacta de cada pago de sala/pista suelta.</p>`:""}</div>
  <p>Cuotas pagadas en total (histórico): <b>${money(fees)}</b><br>Cuentas mensuales acumulando: <b>${money(openSum)}</b> (${openAccounts.length}) · Cerradas pendientes de pago: <b>${money(closedSum)}</b> (${closedAccounts.length})<br>Fianzas de reservas activas pendientes de devolver: <b>${money(deps)}</b><br>Devoluciones de reservas canceladas pendientes: <b>${money(refundSum)}</b> (${refunds.length})<br>IBAN: <b>${esc(c.iban||"sin configurar")}</b></p>
  ${LIVE&&!monthlyAvailable?`<p class="muted"><b>Falta activar la cuenta mensual:</b> ejecuta la migración v4.10 en Supabase.</p>`:""}
  <div class="row noprint"><button onclick="exportCSV()">Exportar reservas (CSV)</button><button onclick="exportMonthlyCSV()">Exportar cuentas mensuales (CSV)</button><button class="soft" onclick="window.print()">Imprimir / PDF</button></div></section>
  <section class="card"><h2>Cuentas mensuales de pistas</h2>
- <p class="muted">Por vivienda y mes. Las pistas por horas no se cobran sueltas: al cerrar el mes se pide el total, el vecino sube el justificante del total y aquí confirmas el pago. Bloqueo por impago: <b>${c.debtBlockMode==="auto"?"automático":"manual"}</b>${c.debtBlockMode==="off"?" (desactivado)":""} · se configura en Ajustes &gt; Precios.</p>
+ <p class="muted">Bloqueo: <b>${c.debtBlockMode==="off"?"sin bloqueo":c.debtBlockMode==="auto"?"automático":"manual"}</b> · Ajustes &gt; Pago</p>
  ${endedOpen?`<div class="row"><button class="amber" onclick="closeEndedMonthlyAccounts()">Cerrar cuentas de meses terminados (${endedOpen})</button></div>`:""}
- ${closedAccounts.length?`<h3>Cerradas · pendientes de pago (${closedAccounts.length})</h3>${closedAccounts.map(a=>monthlyAccountCard(a,true)).join("")}`:'<p class="muted">No hay cuentas cerradas pendientes de pago.</p>'}
+ ${closedAccounts.length?`<h3>Cerradas · pendientes de pago (${closedAccounts.length})</h3>${closedAccounts.map(a=>monthlyAccountCard(a,true)).join("")}`:'<p class="muted">Sin cuentas cerradas pendientes.</p>'}
  ${openAccounts.length?`<h3>Abiertas · acumulando (${openAccounts.length})</h3>${openAccounts.map(a=>monthlyAccountCard(a,true)).join("")}`:""}
  ${paidAccounts.length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Cuentas mensuales pagadas (${paidAccounts.length})</summary>${paidAccounts.map(a=>monthlyAccountCard(a,true)).join("")}</details>`:""}
  </section>
  <section class="card"><h2>Devoluciones pendientes</h2>
- <p class="muted">Reservas canceladas que ya estaban pagadas. No desaparecen al cancelar: quedan aquí hasta que marques la transferencia hecha. Si no estaba pagada, no se crea devolución.</p>
- ${refunds.length?refunds.map(r=>refundCard(r)).join(""):'<p class="muted">No hay devoluciones pendientes.</p>'}
+ ${refunds.length?refunds.map(r=>refundCard(r)).join(""):'<p class="muted">Sin devoluciones pendientes.</p>'}
  ${refundsDone.length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Devoluciones hechas (${refundsDone.length})</summary>${refundsDone.map(r=>refundCard(r,true)).join("")}</details>`:""}
  </section>
- <section class="card"><h2>Anualidad CommonNest</h2><p class="muted">Lo que paga esta comunidad por usar la aplicación. No es un precio de reserva; los precios de la sala y las pistas están en Ajustes &gt; Zonas.</p>
-${c.subscription?`<p><b>${money(c.subscription.amount_year)}/año</b> · Estado <b>${esc(c.subscription.status)}</b><br>Inicio <b>${fmt(c.subscription.starts_on)}</b> · Renovación <b>${fmt(c.subscription.renews_on)}</b></p><p class="muted">La anualidad se gestiona desde CommonNest Studio.</p>`
-:LIVE?`<p>Plan <b>${esc(c.plan)}</b> · ${money(c.price)}/año · Estado <b>${esc(c.status)}</b><br>Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p><p class="muted">La anualidad se gestiona desde CommonNest Studio.</p>`
+ <section class="card"><h2>Anualidad CommonNest</h2>
+${c.subscription?`<p><b>${money(c.subscription.amount_year)}/año</b> · Estado <b>${esc(c.subscription.status)}</b><br>Inicio <b>${fmt(c.subscription.starts_on)}</b> · Renovación <b>${fmt(c.subscription.renews_on)}</b></p>`
+:LIVE?`<p>Plan <b>${esc(c.plan)}</b> · ${money(c.price)}/año · Estado <b>${esc(c.status)}</b><br>Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p>`
 :`<p>Plan <b>${esc(c.plan)}</b> · ${money(c.price)}/año · Estado <b>${esc(c.status)}</b><br>Mes gratis hasta <b>${fmt(c.trialEnds)}</b> · Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p>
 <div class="grid"><div><label>Estado</label><select id="subStatus">${["Mes gratis","Activa","Pausada","Cancelada"].map(x=>`<option ${x===c.status?"selected":""}>${x}</option>`).join("")}</select></div>
 <div><label>Precio suscripción (€/año)</label><input id="subPrice" type="number" value="${c.price}"></div>
 <div><label>Fecha de renovación</label><input id="subRenewal" type="date" value="${c.renewalDate||c.trialEnds||""}"></div></div>
 <button class="soft" onclick="saveSub()">Guardar suscripción</button>`}</section>
-<section class="card"><h2>Reservas</h2><p class="muted">Listado de consulta. Para decidir o cancelar, entra en Gestionar / Pendientes.</p>${list.length?list.map(r=>resCard(r,false,false,"view")).join(""):'<p class="muted">Sin reservas.</p>'}</section>`}
+<section class="card"><h2>Reservas</h2>${list.length?list.map(r=>resCard(r,false,false,"view")).join(""):'<p class="muted">Sin reservas.</p>'}</section>`}
 function saveSub(){const c=comm();c.status=$("subStatus").value;c.price=+$("subPrice").value||0;c.renewalDate=$("subRenewal").value||c.trialEnds;render();toast("Suscripción actualizada")}
 function exportCSV(){const c=comm();const rows=[["Comunidad","Zona","Fecha","Turno","Vecino","Vivienda","Estado","Cuota","Fianza","Cobro","Fecha pago","Cuenta mensual","Importe mensual","Cuota mensual retenida","Cuota mensual pagada el","Fianza devuelta","Justificante","Archivo justificante","Fecha subida justificante","Devolución cuota","Devolución fianza","Devolución total","Estado devolución","Transferencia devolución"]];
  S.reservations.filter(r=>r.communityId===c.id).forEach(r=>rows.push([c.name,r.zoneName,r.date,r.turnLabel,r.name,r.home,{waiting_margin:"En espera de margen",pending:"Pendiente",standby:"En espera",awaiting_payment:"Visto bueno pendiente de pago",confirmed:"Confirmada",cancelled:"Anulada",rejected:"Rechazada"}[r.status]||r.status,r.fee,r.deposit,r.billingMode==="monthly"?"Cuenta mensual":"Por reserva",r.paidAt?new Date(r.paidAt).toISOString():"",r.monthlyAccountId?periodLabel(periodOf(r.date)):"",r.monthlyAmount||0,r.monthlyRetained?"Sí":"No",r.monthlyPaidAt?new Date(r.monthlyPaidAt).toISOString():"",r.depositReturned?"Sí":"No",proofStatusLabel(r.paymentProof),r.paymentProof?.fileName||"",r.paymentProof?.uploadedAt?new Date(r.paymentProof.uploadedAt).toISOString():"",r.refundFee||0,r.refundDeposit||0,refundTotal(r),refundPending(r)?"Pendiente":refundDone(r)?"Hecha":"Sin devolución",r.refundTransferredAt?new Date(r.refundTransferredAt).toISOString():""]));
@@ -1750,24 +1744,24 @@ function setSettingsTab(t){settingsTab=t;render()}
 function viewSettings(){const c=comm();
  const tabs=[["normas","Normas"],["precios","Pago"],["avisos","Avisos"],["zonas","Zonas"],["comunidad","Comunidad"]];
  let body="";
- if(settingsTab==="normas")body=`<section class="card"><h2>Normas comunes y de sala común</h2><p class="muted">Aquí solo reglas comunes y de sala. Lo de cada pista está en Zonas.</p>
+ if(settingsTab==="normas")body=`<section class="card"><h2>Normas</h2>
  <h3>Sala común</h3><label>¿Cómo se adjudican las reservas de sala?</label><select id="sAlloc">
- <option value="priority" ${c.allocationMode==="priority"?"selected":""}>Prioridad, sin máximo: si varios quieren el mismo turno dentro del plazo, gana quien menos salas haya reservado ese año</option>
- <option value="limit" ${c.allocationMode==="limit"?"selected":""}>Límite: máximo de reservas de sala al año por vivienda</option></select>
- <details class="help"><summary aria-label="Ayuda">?</summary><p>Solo sala común. En prioridad no hay máximo anual: si nadie más quiere ese día, puede reservar 3, 4 o 5 veces. Si hay varias solicitudes para el mismo turno, gana quien menos salas lleve ese año. El pádel no usa esta norma: gana el primero que solicita.</p></details>
+ <option value="priority" ${c.allocationMode==="priority"?"selected":""}>Prioridad, sin máximo</option>
+ <option value="limit" ${c.allocationMode==="limit"?"selected":""}>Límite anual</option></select>
+ <details class="help"><summary aria-label="Ayuda">?</summary><p>Sala: prioridad sin máximo o límite anual. Pádel: primero que solicita.</p></details>
  <div class="grid"><div><label>Margen de confirmación de sala (días)</label><input id="sPriority" type="number" value="${c.priorityDays}"></div>
  <div><label>Máximo de sala al año por vivienda (modo límite)</label><input id="sLimit" type="number" value="${c.annualLimit}"></div>
  <div><label>Antelación mínima común (días)</label><input id="sMinAdv" type="number" value="${c.minAdvanceDays}"></div>
  <div><label>Antelación máxima de sala (días, salvo acto con fecha fija)</label><input id="sAdvance" type="number" value="${c.advanceDays}"></div>
  <div><label>Recordatorio común (días antes)</label><input id="sReminder" type="number" value="${c.reminderDays}"></div>
  <div><label>Anulación común: días para recuperar la cuota</label><input id="sCancelDays" type="number" value="${c.cancellationDays}"></div>
- <div><label>Modo de gestión común</label><select id="sManagement"><option value="auto" ${c.managementMode==="auto"?"selected":""}>Autogestionada: la app adjudica sola al entrar en el margen</option><option value="manual" ${c.managementMode==="manual"?"selected":""}>Confirmación manual: una persona confirma cada solicitud</option></select></div></div><details class="help"><summary aria-label="Ayuda">?</summary><p>Autogestionada: sala se adjudica al entrar en su margen y pista al primero que solicita. Manual: confirma una persona. Al cambiar el modo, las solicitudes en curso siguen con el nuevo.</p></details>
- <p class="muted">Anulación: avisando con esos días o más se devuelve cuota y fianza. Con menos antelación se devuelve la fianza, pero no la cuota. Revocar una solicitud aún pendiente siempre es gratis.</p>
+ <div><label>Modo de gestión común</label><select id="sManagement"><option value="auto" ${c.managementMode==="auto"?"selected":""}>Autogestionada</option><option value="manual" ${c.managementMode==="manual"?"selected":""}>Confirmación manual</option></select></div></div><details class="help"><summary aria-label="Ayuda">?</summary><p>Autogestionada o confirmación manual.</p></details>
+ <details class="help"><summary aria-label="Ayuda anulación">?</summary><p>Con antelación: cuota y fianza. Sin antelación: solo fianza. Revocar pendiente: gratis.</p></details>
  <label>Un turno al día por vivienda en salas</label><select id="sOneTurn"><option value="1" ${c.oneTurnPerDay?"selected":""}>Sí, solo mañana o tarde</option><option value="0" ${!c.oneTurnPerDay?"selected":""}>No, puede reservar los dos turnos</option></select>
- <label>Normas de conducta comunes (sin cifras ni horarios: esos salen de los ajustes)</label><textarea id="sRules" rows="12">${esc(String(c.rules||"").split(RULES_MARK)[0].trim())}</textarea><p class="muted">Debajo se añade automáticamente el resumen con los números que aplica la app, separado por sala y pista.</p><div class="preview rulesText">${esc(rulesSummary(c))}</div>
+ <label>Normas de conducta</label><textarea id="sRules" rows="12">${esc(String(c.rules||"").split(RULES_MARK)[0].trim())}</textarea><div class="preview rulesText">${esc(rulesSummary(c))}</div>
  <label>Aviso de privacidad</label><textarea id="sPrivacy" rows="3">${esc(c.privacy)}</textarea>
  <button class="green" onclick="saveSettings()">Guardar normas</button></section>`;
- else if(settingsTab==="precios")body=`<section class="card"><h2>Pago e impagos</h2><p class="muted">Precio y fianza están solo en cada zona, en la pestaña Zonas.</p>
+ else if(settingsTab==="precios")body=`<section class="card"><h2>Pago e impagos</h2>
  <div class="grid"><div><label>Plazo de pago tras el visto bueno (horas)</label><input id="sPayment" type="number" value="${c.paymentHours??48}"></div></div>
  <label>IBAN de cobro y fianza</label><input id="sIban" value="${esc(c.iban)}"><label>Concepto de la transferencia</label><input id="sConcept" value="${esc(c.paymentConcept||"Reserva zona común")}">
  ${c.zones.some(z=>z.type==="hourly")?`<h3>Cuenta mensual de pistas e impagos</h3>
@@ -1778,13 +1772,13 @@ function viewSettings(){const c=comm();
   <option value="off" ${c.debtBlockMode==="off"?"selected":""}>Sin bloqueo por impago</option></select></div>
  <div><label>Automático: deuda mayor de (€; 0 = cualquier importe)</label><input id="sDebtAmount" type="number" min="0" step="0.5" value="${c.debtBlockAmount??0}"></div>
  <div><label>Automático: días tras el vencimiento</label><input id="sDebtDays" type="number" min="0" value="${c.debtBlockAfterDays??0}"></div></div>
- <details class="help"><summary aria-label="Ayuda">?</summary><p>La cuota de pista por horas se suma a la cuenta mensual de la vivienda, con focos y extras prorrateados. Al terminar el mes se cierra sola y se pide el total; también puedes cerrarla antes en Dinero. El bloqueo automático solo mira meses anteriores ya cerrados y vencidos. Al ponerse al día, el bloqueo se levanta; el manual también puede quitarlo administración en Vecinos.</p></details>
- <details class="help"><summary aria-label="Ayuda">?</summary><p>Cada zona tiene su precio, fianza y extras en Zonas. Una pista puede ser gratis y cobrar solo extras por hora.</p></details>`:""}
+ <details class="help"><summary aria-label="Ayuda">?</summary><p>Cuenta mensual por vivienda. Bloqueo automático: meses cerrados vencidos.</p></details>
+`:""}
  <button class="green" onclick="saveSettings()">Guardar pago</button></section>`;
- else if(settingsTab==="avisos")body=`<section class="card"><h2>Avisos customizables</h2><p class="muted">Variables: {{nombre}} {{comunidad}} {{zona}} {{fecha}} {{turno}} {{cuota}} {{fianza}} {{total}} {{iban}} {{concepto}} {{horas}} {{plazo}}. La vista previa se actualiza al escribir.</p>
+ else if(settingsTab==="avisos")body=`<section class="card"><h2>Avisos</h2><p class="muted">{{nombre}} {{comunidad}} {{zona}} {{fecha}} {{turno}} {{cuota}} {{fianza}} {{total}} {{iban}} {{concepto}} {{horas}} {{plazo}}</p>
  ${tplField(c,"paymentRequest","Solicitud de pago tras el visto bueno (plazo configurado en Pago)")}${tplField(c,"confirmed","Confirmación")}${tplField(c,"rejected","Rechazo")}${tplField(c,"payment","Recordatorio de pago")}${tplField(c,"reminder","Recordatorio previo")}${tplField(c,"waitlist","Lista de espera")}
  <button class="green" onclick="saveSettings()">Guardar avisos</button></section>`;
- else if(settingsTab==="zonas")body=`<section class="card"><div class="zonesHelpRow"><details class="help"><summary aria-label="Ayuda sobre zonas">?</summary><p>Solo lo específico de cada zona: precio, fianza, días, horarios y, en pista, antelación, duraciones, máximo semanal, extras y cobro.</p></details></div>
+ else if(settingsTab==="zonas")body=`<section class="card"><div class="zonesHelpRow"><details class="help"><summary aria-label="Ayuda sobre zonas">?</summary><p>Precio, fianza, días y horarios por zona.</p></details></div>
  ${c.zones.map(z=>zoneSettingsCard(c,z)).join("")}
  <label>Nueva zona</label><input id="newZone" placeholder="Pista de pádel, piscina, sala…">
   <label>Tipo</label><select id="newZoneType" onchange="document.getElementById('newZoneDurWrap').style.display=this.value==='hourly'?'block':'none'"><option value="turns">Sala por turnos largos</option><option value="hourly">Pista por horas</option></select>
@@ -1795,11 +1789,10 @@ function viewSettings(){const c=comm();
  else body=`<section class="card"><h2>Comunidad</h2>
  <label>Nombre de la comunidad</label><input id="sName" value="${esc(c.name)}">
  <label>Color de esta comunidad</label><div class="colorRow">${Object.entries(COMMUNITY_COLORS).map(([k,col])=>`<button type="button" class="colorSwatch ${c.color===k?"on":""}" style="background:linear-gradient(180deg,${col.light},${col.dark})" title="${col.name}" aria-label="Color ${col.name}" onclick="setCommunityColor('${k}')"></button>`).join("")}</div>
- <p class="muted">Ahora: <b>${commColor(c).name}</b>. Tiñe la cabecera y las pestañas.</p>
+ <p class="muted"><b>${commColor(c).name}</b></p>
  <label>Correo del administrador</label><input id="sAdminEmail" value="${esc(c.adminEmail||"")}">
- <p class="muted">Los vecinos entran con su enlace personal desde la pestaña Vecinos.</p>
  <button class="green" onclick="saveSettings()">Guardar comunidad</button></section>`;
- $("view").innerHTML=`<h2 style="margin:6px 2px">Normas y ajustes de ${esc(c.name)}</h2>
+ $("view").innerHTML=`
  <nav class="subtabs">${tabs.map(t=>`<button class="${settingsTab===t[0]?"on":"soft"}" onclick="setSettingsTab('${t[0]}')">${t[1]}</button>`).join("")}</nav>${body}`}
 function zoneSettingsCard(c,z){return `<div class="card zoneCard"><div class="zoneHead"><h3 class="zoneTitle">${esc(z.name)}</h3><details class="zoneRename"><summary>Renombrar</summary><label>Nombre de la zona</label><input id="zName_${z.id}" value="${esc(z.name)}" aria-label="Nombre de la zona ${esc(z.name)}"></details></div>
  <label>Tipo de zona</label><select id="zType_${z.id}"><option value="turns" ${z.type==="turns"?"selected":""}>Sala por turnos largos</option><option value="hourly" ${z.type==="hourly"?"selected":""}>Pista por horas</option></select>
@@ -1807,21 +1800,20 @@ function zoneSettingsCard(c,z){return `<div class="card zoneCard"><div class="zo
  <div><label>Fianza de esta zona (€)</label><input id="zDeposit_${z.id}" type="number" min="0" value="${z.deposit??0}"></div>
  <div><label>Extra fin de semana</label><select id="zWeType_${z.id}"><option value="none" ${z.weekendExtraType==="none"?"selected":""}>Sin extra</option><option value="percent" ${z.weekendExtraType==="percent"?"selected":""}>Porcentaje %</option><option value="fixed" ${z.weekendExtraType==="fixed"?"selected":""}>Importe fijo €</option></select></div>
  <div><label>Valor del extra</label><input id="zWeVal_${z.id}" type="number" value="${z.weekendExtraValue||0}"></div></div>
- ${z.type==="hourly"?`<div class="grid"><div><label>Antelación máxima de esta pista (días)</label><input id="zAdvance_${z.id}" type="number" min="1" value="${z.advanceDays??14}"></div><div><p class="muted"><b>Primero que solicita.</b> Sin margen de confirmación ni máximo anual de sala.</p></div></div>`:`<p class="muted"><b>Sala común:</b> antelación, margen, adjudicación y máximo anual están en Normas.</p>`}
-${z.type==="hourly"?`<h3>Pista por horas (sin turnos)</h3>
+ ${z.type==="hourly"?`<div class="grid"><div><label>Antelación máxima de esta pista (días)</label><input id="zAdvance_${z.id}" type="number" min="1" value="${z.advanceDays??14}"></div></div>`:""}
+${z.type==="hourly"?`<h3>Pista por horas</h3>
  <label>¿Cómo se cobra la cuota de esta pista?</label><select id="zBilling_${z.id}">
-  <option value="monthly" ${z.billingMode==="monthly"?"selected":""}>Cuenta mensual por vivienda: se suma y se paga el total al cerrar el mes</option>
-  <option value="upfront" ${z.billingMode==="upfront"?"selected":""}>Por reserva: pago en el plazo configurado tras el visto bueno</option></select>
- <p class="muted">En cuenta mensual, los focos y extras se prorratean y entran en el acumulado. Si hay fianza, solo la fianza se paga en el plazo configurado.</p>
+  <option value="monthly" ${z.billingMode==="monthly"?"selected":""}>Cuenta mensual</option>
+  <option value="upfront" ${z.billingMode==="upfront"?"selected":""}>Por reserva</option></select>
  <div class="grid">
  <div><label>Abre</label><input id="zOpen_${z.id}" type="time" value="${z.openTime}"></div>
  <div><label>Cierra</label><input id="zClose_${z.id}" type="time" value="${z.closeTime}"></div>
  <div><label>Máx. reservas por semana y vivienda (0 = sin máximo)</label><input id="zMaxWeekly_${z.id}" type="number" value="${z.maxWeekly}"></div>
  <div><label>Precio por invitado de fuera (€)</label><input id="zGuestFee_${z.id}" type="number" value="${z.guestFee}"></div>
  <div><label>Invitados</label><select id="zGuests_${z.id}"><option value="0" ${!z.allowGuests?"selected":""}>No se cobran invitados</option><option value="1" ${z.allowGuests?"selected":""}>Permitir invitados con precio</option></select></div></div>
- <label>Duraciones permitidas en esta pista (según las normas de la comunidad)</label><div class="checks">${DURATION_OPTIONS.map(d=>`<label><input type="checkbox" class="zDur_${z.id}" value="${d}" ${z.durations.includes(d)?"checked":""}>${durationLabel(d)}</label>`).join("")}</div><p class="muted">El vecino solo verá las duraciones marcadas. Los inicios van cada 15 minutos.</p>
+ <label>Duraciones permitidas</label><div class="checks">${DURATION_OPTIONS.map(d=>`<label><input type="checkbox" class="zDur_${z.id}" value="${d}" ${z.durations.includes(d)?"checked":""}>${durationLabel(d)}</label>`).join("")}</div>
  <h3>Extras por hora</h3>
- <p class="muted">Clica las horas concretas en la parrilla, pon etiqueta e importe y pulsa «Aplicar extra». Ejemplo: clica 19:00, 19:30, 20:00… y aplica Focos +3 €/hora. Para quitar un extra, clica de nuevo una hora que ya lo tenga.</p>
+ <details class="help"><summary aria-label="Ayuda extras">?</summary><p>Clica horas y pulsa «Aplicar extra». Clica una hora con extra para quitarlo.</p></details>
  <div class="hourgrid extraGrid">${hourSlots(z,30).map(t=>extraHourBtn(z,t)).join("")}</div>
  <div class="grid" style="margin-top:12px">
  <div><label>Etiqueta del extra</label><input id="zExtraLabel_${z.id}" placeholder="Focos, Hora punta…" value="Focos"></div>
@@ -1830,7 +1822,7 @@ ${z.type==="hourly"?`<h3>Pista por horas (sin turnos)</h3>
  <label>Días en que se aplica</label>${dayChecks("zExtraDay_"+z.id,[0,1,2,3,4,5,6])}
  <div class="row"><button class="amber" onclick="applyHourExtra('${z.id}')">Aplicar extra a las horas clicadas</button>
  <span class="muted" id="zExtraSel_${z.id}">${(extraSel[z.id]||[]).length?"Horas clicadas: "+[...extraSel[z.id]].sort().join(", "):"Ninguna hora clicada todavía"}</span></div>
- ${(z.hourExtras||[]).length?`<h3>Extras aplicados</h3>${z.hourExtras.map(x=>`<div class="card turn"><div><b>${esc(x.label)}</b> · ${x.start}–${x.end} · ${x.type==="percent"?"+"+x.value+"%":"+"+money(x.value)+"/hora"}<br><span class="muted">${(x.days||[]).map(d=>DAYS[d].slice(0,3)).join(", ")}</span></div><button class="danger" onclick="removeHourExtra('${z.id}','${x.id}')">Quitar extra</button></div>`).join("")}`:'<p class="muted">Sin extras por hora: todas las horas cuestan lo mismo.</p>'}
+ ${(z.hourExtras||[]).length?`<h3>Extras aplicados</h3>${z.hourExtras.map(x=>`<div class="card turn"><div><b>${esc(x.label)}</b> · ${x.start}–${x.end} · ${x.type==="percent"?"+"+x.value+"%":"+"+money(x.value)+"/hora"}<br><span class="muted">${(x.days||[]).map(d=>DAYS[d].slice(0,3)).join(", ")}</span></div><button class="danger" onclick="removeHourExtra('${z.id}','${x.id}')">Quitar extra</button></div>`).join("")}`:'<p class="muted">Sin extras.</p>'}
 `:
  `<h3>Turnos</h3>${z.turns.map(t=>`<div class="grid"><div><label>Nombre</label><input id="tLabel_${t.id}" value="${esc(t.label)}"></div>
  <div><label>Inicio</label><input id="tStart_${t.id}" type="time" value="${t.start}"></div><div><label>Fin</label><input id="tEnd_${t.id}" type="time" value="${t.end}"></div></div>
@@ -2110,25 +2102,24 @@ home=function(){
  if(!LIVE)return _home();
  if(pendingInviteToken){
   const p=liveInvitePreview;
-  if(!p){$("app").innerHTML=`<section class="card"><h1>Enlace no válido</h1><p>Este enlace de invitación ya no está activo. Pide a la administración de tu comunidad que te lo reenvíe.</p><button class="green" onclick="clearInvite()">Ir al inicio</button></section>`;return}
+  if(!p){$("app").innerHTML=`<section class="card"><h1>Enlace no válido</h1><p>Pide a administración que te lo reenvíe.</p><button class="green" onclick="clearInvite()">Ir al inicio</button></section>`;return}
   $("app").innerHTML=`<section class="card"><h1>Bienvenido a ${esc(p.community_name||"tu comunidad")}</h1>
-  <p class="muted">Confirma tus datos y crea tu contraseña para entrar a reservar las zonas comunes. Este enlace es solo tuyo y se usa una vez.</p>
-  ${liveUser?`<p class="muted">Sesión abierta: <b>${esc(liveUser.email||"")}</b>. Si no es tu correo, sal y abre el enlace de nuevo.</p><button class="soft" onclick="logout()">Salir y usar otro correo</button>`:""}
+  <p class="muted">Enlace personal de un solo uso.</p>
+  ${liveUser?`<p class="muted">Sesión: <b>${esc(liveUser.email||"")}</b></p><button class="soft" onclick="logout()">Salir y usar otro correo</button>`:""}
   <label>Tu nombre</label><input id="iName" value="${esc(p.full_name||"")}" placeholder="Nombre y apellidos">
   <label>Vivienda</label><input id="iHome" value="${esc(p.home||"")}" placeholder="Portal, planta y puerta">
   <label>Móvil</label><input id="iMobile" type="tel" value="${esc(p.mobile||"")}" placeholder="600 000 000">
   <label>Correo</label><input id="iEmail" type="email" value="${esc(p.email||liveUser?.email||"")}" placeholder="tu@correo.es" ${liveUser?"disabled":""}>
   ${liveUser?"":`<label>Crea tu contraseña</label><input id="iPass" type="password" placeholder="Al menos 6 caracteres">`}
   <button class="green" onclick="acceptInvite()">Entrar a mi comunidad</button></section>`;return}
- $("app").innerHTML=`<section class="card"><h1>Reservas de zonas comunes, sin líos</h1><p class="muted">Sala, pista de pádel, piscina y demás zonas de tu comunidad: calendario claro, normas a la vista y confirmación ordenada.</p>
- <div class="grid"><div class="card"><h2>✓ Calendario claro</h2><p class="muted">Libre, pendiente y reservado de un vistazo.</p></div><div class="card"><h2>✓ Normas aplicadas</h2><p class="muted">Plazos, prioridad, fianza y pago según tu comunidad.</p></div><div class="card"><h2>✓ Vecinos al día</h2><p class="muted">Avisos de confirmación, pago y recordatorios en la app.</p></div></div></section>
+ $("app").innerHTML=`<section class="card"><h1>CommonNest</h1></section>
  <section class="card"><h2>Acceso administrador</h2>
  <label>Tu nombre (solo si creas la cuenta)</label><input id="aName" placeholder="Nombre y apellidos">
  <label>Correo</label><input id="aEmail" type="email" placeholder="tu@correo.es">
  <label>Contraseña</label><input id="aPass" type="password" placeholder="Tu contraseña">
  <div class="row"><button class="green grow" onclick="loginAdmin()">Entrar</button><button class="soft grow" onclick="createAdmin()">Crear cuenta y empezar</button></div>
- <p class="muted">Si es tu primera vez, crea la cuenta y después tu primera comunidad paso a paso.</p></section>
- <section class="card"><h2>¿Eres vecino?</h2><p>Entra desde el <b>enlace de invitación</b> que te envíe la administración de tu comunidad por correo o WhatsApp.</p></section>`;
+ </section>
+ <section class="card"><h2>¿Eres vecino?</h2><p>Entra desde tu <b>enlace de invitación</b>.</p></section>`;
 };
 createAdmin=async function(){
  if(!LIVE)return _createAdmin();
