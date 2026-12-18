@@ -3,6 +3,9 @@
 /* ===== Servicios de confianza (v4.12.30) ===== */
 const SVC_CATS=["Fontanería","Electricidad","Cerrajería","Pintura","Albañilería","Carpintería","Climatización","Limpieza","Jardinería","Empleadas de hogar","Otros"];
 let svcBoard=null,svcCat="Todas",svcEditId=null;
+/* URL pública de HomeControlPro: rellenar al publicar (sin barra final). Vacía = sin enlace externo todavía. */
+const HOMECONTROLPRO_URL="";
+const svcHomeLinkHtml=()=>HOMECONTROLPRO_URL?`<div class="row"><a class="btn green" href="${esc(HOMECONTROLPRO_URL)}" target="_blank" rel="noopener noreferrer">Abrir HomeControlPro</a></div>`:"";
 const SVC_HOME_PROFILES=["Limpieza","Cocina","Cuidado de niños","Cuidado de mayores","Plancha","Interna","Por horas"];
 const svcStars=n=>{const r=Math.round(+n||0);return "★".repeat(r)+"☆".repeat(Math.max(0,5-r))};
 const svcPeriod=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01"};
@@ -51,7 +54,9 @@ function viewServices(){const c=comm();if(!c)return;const admin=role==="admin";
    ${ms.n?`<button class="${ms.paid?"soft":"green"}" onclick="declareServiceMonth('${p.id}',${!ms.paid})">${ms.paid?"Marcar cuota pendiente":"Declarar cuota pagada"}</button>`:""}</div>`
   :`<div class="row">${p.phone?`<button class="green" onclick="contactService('${p.id}','phone')">Llamar ${esc(p.phone)}</button>`:""}
    ${p.whatsapp?`<button class="green" onclick="contactService('${p.id}','whatsapp')">WhatsApp</button>`:""}</div>`}
-  </div>`}).join(""):'<p class="muted">Todavía no hay profesionales en el tablón de tu urbanización.</p>';
+  </div>`}).join(""):(svcCat==="Empleadas de hogar"
+   ?`<section class="card"><h3>Todavía no hay empleadas de hogar en tu urbanización</h3><p class="muted">Cuando una empleada se apunte aparecerá aquí con su perfil: ${SVC_HOME_PROFILES.join(", ").toLowerCase()}. El contacto es gratis para las dos partes y a la empleada no se le cobra nada por aparecer ni por conseguir trabajo.</p><p class="muted">Si contratas a una, HomeControlPro te ayuda a gestionarlo: alta guiada en Seguridad Social, coste mensual según horas, nómina, vacaciones y avisos de cambios. CommonNest solo pone en contacto; la contratación y el alta son responsabilidad del propietario.</p>${svcHomeLinkHtml()}</section>`
+   :'<p class="muted">Todavía no hay profesionales en esta categoría en el tablón de tu urbanización.</p>');
  let extra="";
  if(admin){const p=d.providers.find(x=>x.id===svcEditId);
   extra=`<section class="card"><h2>${p?"Editar profesional":"Añadir profesional al tablón"}</h2>
@@ -71,9 +76,9 @@ function viewServices(){const c=comm();if(!c)return;const admin=role==="admin";
    <button class="green" onclick="submitServiceReview('${x.id}')">Publicar valoración</button></div>`}).join("")}</section>`;
  }
  $("view").innerHTML=`<section class="card"><h2>Servicios de confianza</h2>
- <p class="muted">Profesionales del tablón de ${esc(c.name)}. CommonNest solo pone en contacto: no garantiza el trabajo ni el precio, y la contratación y el alta en Seguridad Social son responsabilidad del propietario.</p><section class="card"><h3>Empleadas de hogar · HomeControlPro</h3><p class="muted">Perfiles: limpieza, cocina, cuidado de niños, cuidado de mayores, plancha, interna o por horas. Contacto gratis para las dos partes: a la empleada no se le cobra nada por aparecer ni por conseguir trabajo. Solo pagas la suscripción de HomeControlPro si decides usarlo para gestionar: alta guiada en Seguridad Social, coste mensual según horas, nómina, vacaciones y avisos de cambios de horas o sueldo.</p><div class="row"><button class="green" onclick="svcSetCatHome()">Ver empleadas de hogar</button></div></section>
+ <p class="muted">Profesionales del tablón de ${esc(c.name)}. CommonNest solo pone en contacto: no garantiza el trabajo ni el precio, y la contratación y el alta en Seguridad Social son responsabilidad del propietario.</p><section class="card"><h3>Empleadas de hogar · HomeControlPro</h3><p class="muted">Perfiles: limpieza, cocina, cuidado de niños, cuidado de mayores, plancha, interna o por horas. Contacto gratis para las dos partes: a la empleada no se le cobra nada por aparecer ni por conseguir trabajo. Solo pagas la suscripción de HomeControlPro si decides usarlo para gestionar: alta guiada en Seguridad Social, coste mensual según horas, nómina, vacaciones y avisos de cambios de horas o sueldo.</p><div class="row"><button class="green" onclick="svcSetCatHome()">Ver empleadas de hogar</button>${svcHomeLinkHtml()}</div></section>
  <div class="svcCats" role="group" aria-label="Categorías">${cats.map((x,i)=>`<button type="button" class="${svcCat===x?"on":"soft"}" aria-pressed="${svcCat===x}" onclick="svcSetCat(${i})">${esc(x)}</button>`).join("")}</div>
- ${cards}</section>${extra}`}
+ <div id="svcCards">${cards}</div></section>${extra}`}
 const svcPeriodOf=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01"};
 async function contactService(id,channel){const d=svcData();const p=d.providers.find(x=>x.id===id);if(!p)return;
  try{
@@ -94,7 +99,7 @@ async function submitServiceReview(contactId){const rating=+$("revRating_"+conta
    S.serviceReviews.unshift({id:uid(),communityId:currentId,contactId,providerId:x.providerId,name:x.name,home:x.home,rating,text,status:"visible",createdAt:Date.now()})}
   svcRefresh("Valoración publicada. Gracias por ayudar a tus vecinos.")
  }catch(e){liveErr(e)}}
-function svcSetCatHome(){svcCat="Empleadas de hogar";render()}
+function svcSetCatHome(){svcCat="Empleadas de hogar";render();setTimeout(()=>$("svcCards")?.scrollIntoView({behavior:"smooth",block:"start"}),50)}
 function svcSetCat(i){const d=svcData();const cats=["Todas",...new Set([...SVC_CATS,...d.providers.map(p=>p.category)])];svcCat=cats[i]||"Todas";render()}
 function editServiceProvider(id){svcEditId=id;render()}
 async function saveServiceProvider(){const c=comm();const name=$("svcName").value.trim(),category=$("svcCategory").value,
