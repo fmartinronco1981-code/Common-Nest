@@ -10,8 +10,8 @@ function boardAds(){const c=comm();if(!c)return[];
 function ensureBoard(){const c=comm();if(!LIVE||!c)return true;
  if(boardData&&boardData.communityId===c.id)return !boardData.loading;
  boardData={communityId:c.id,loading:true,data:{manager:false,me:null,ads:[]}};
- liveRpc("board_list",{p_community:c.id}).then(b=>{boardData={communityId:c.id,loading:false,data:boardMap(b||{})};if(tab==="tablon")render()})
- .catch(e=>{boardData={communityId:c.id,loading:false,error:true,data:{manager:false,me:null,ads:[]}};if(tab==="tablon")render();liveErr(e)});
+ liveRpc("board_list",{p_community:c.id}).then(b=>{boardData={communityId:c.id,loading:false,data:boardMap(b||{})};if(tab==="tablon"||adminInternalView==="tablon")render()})
+ .catch(e=>{boardData={communityId:c.id,loading:false,error:true,data:{manager:false,me:null,ads:[]}};if(tab==="tablon"||adminInternalView==="tablon")render();liveErr(e)});
  return false}
 async function boardRefresh(msg){boardData=null;if(msg)toast(msg);render()}
 const boardIsMine=a=>LIVE?!!(boardData&&boardData.data.me&&a.authorId===boardData.data.me):a.authorId===currentNeighborId;
