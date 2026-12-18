@@ -59,8 +59,11 @@ function enterNeighborDemo(){
  monthlyAccounts:[],debtBlocks:[],serviceProviders:[],serviceContacts:[],serviceReviews:[],serviceMonths:[],boardAds:[]});
  svcBoard={communityId:cid,loading:false,data:{providers:[
   {id:"demo-fontanero",communityId:cid,name:"Fontanería Ejemplo",category:"Fontanería",phone:"600 000 001",whatsapp:"600000001",zone:"Barrio",note:"Profesional de ejemplo para ver la tarjeta.",fee:10,status:"active"},
-  {id:"demo-pintor",communityId:cid,name:"Pintura Ejemplo",category:"Pintura",phone:"600 000 002",whatsapp:"600000002",zone:"Barrio",note:"Otro ejemplo local, sin datos reales.",fee:10,status:"active"}],
- reviews:[{id:"demo-review",contactId:"demo-contact",providerId:"demo-fontanero",name:"Vecina de ejemplo",home:"Portal 2",rating:5,text:"Valoración de ejemplo.",status:"visible",createdAt:Date.now()}],contacts:[],months:[]}};
+  {id:"demo-pintor",communityId:cid,name:"Pintura Ejemplo",category:"Pintura",phone:"600 000 002",whatsapp:"600000002",zone:"Barrio",note:"Otro ejemplo local, sin datos reales.",fee:10,status:"active"},
+  {id:"demo-empleada-1",communityId:cid,name:"María (ejemplo)",category:"Empleadas de hogar",phone:"600 000 011",whatsapp:"600000011",zone:"Barrio",note:"Limpieza y plancha · Lunes a viernes por las mañanas · Perfil de ejemplo, sin datos reales.",fee:0,status:"active"},
+  {id:"demo-empleada-2",communityId:cid,name:"Carmen (ejemplo)",category:"Empleadas de hogar",phone:"600 000 012",whatsapp:"600000012",zone:"Barrio",note:"Cocina y cuidado de niños · Tardes · Perfil de ejemplo, sin datos reales.",fee:0,status:"active"},
+  {id:"demo-empleada-3",communityId:cid,name:"Lucía (ejemplo)",category:"Empleadas de hogar",phone:"600 000 013",whatsapp:"600000013",zone:"Barrio",note:"Cuidado de mayores, interna o por horas · Perfil de ejemplo, sin datos reales.",fee:0,status:"active"}],
+ reviews:[{id:"demo-review-empleada",contactId:"demo-contact-empleada",providerId:"demo-empleada-1",name:"Vecina de ejemplo",home:"Portal 2",rating:5,text:"Valoración de ejemplo.",status:"visible",createdAt:Date.now()},{id:"demo-review",contactId:"demo-contact",providerId:"demo-fontanero",name:"Vecina de ejemplo",home:"Portal 2",rating:5,text:"Valoración de ejemplo.",status:"visible",createdAt:Date.now()}],contacts:[],months:[]}};
  boardData={communityId:cid,loading:false,data:{manager:false,me:nid,ads:[
   {id:"demo-ad1",communityId:cid,authorId:"demo-otro",name:"Vecino de ejemplo",home:"Portal 3",kind:"vendo",category:"Mobiliario",title:"Mesa de ejemplo",description:"Anuncio local para probar el tablón.",price:40,phone:"600 000 003",whatsapp:"600000003",status:"active",expiresAt:Date.now()+30*86400000,createdAt:Date.now()},
   {id:"demo-ad2",communityId:cid,authorId:nid,name:"Vecino de prueba",home:"Portal 1 · 1º A",kind:"busco",category:"Garaje",title:"Busco plaza de garaje (ejemplo)",description:"Publicado en modo PRUEBA, no se guarda.",price:null,phone:"",whatsapp:"",status:"active",expiresAt:Date.now()+30*86400000,createdAt:Date.now()}]}};
@@ -76,7 +79,9 @@ render=function(){_demoRender();if(neighborDemo){const app=$("app");if(app)app.i
 logout=function(){if(neighborDemo)return exitNeighborDemo();return _demoLogout()};
 loadLive=async function(){if(neighborDemo)return;return _demoLoadLive()};
 saveSession=function(){if(neighborDemo)return;return _demoSaveSession()};
-["contactService","submitServiceReview","contactBoardAd","saveBoardAd","setBoardStatus","renewBoardAd","editBoardAd"].forEach(fn=>{
+const _demoLiveErr=liveErr;
+liveErr=function(e){if(neighborDemo){console.info("[CommonNest] PRUEBA temporal: error en vivo ignorado",e);return}return _demoLiveErr(e)};
+["contactService","submitServiceReview","contactBoardAd","saveBoardAd","setBoardStatus","renewBoardAd","editBoardAd","saveBoardAlert","deleteBoardAlert","openBoardChat","loadBoardChat","sendBoardChat"].forEach(fn=>{
  const orig=window[fn];if(typeof orig==="function")window[fn]=function(){if(neighborDemo)return demoToast();return orig.apply(this,arguments)};
 });
 /* FIN TEMPORAL PRUEBA — QUITAR ANTES DE MERGE */
