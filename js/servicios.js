@@ -1,8 +1,9 @@
 "use strict";
 /* CommonNest servicios.js — Servicios de confianza. Orden de carga obligatorio: ver index.html. */
 /* ===== Servicios de confianza (v4.12.30) ===== */
-const SVC_CATS=["Fontanería","Electricidad","Cerrajería","Pintura","Albañilería","Carpintería","Climatización","Limpieza","Jardinería","Otros"];
+const SVC_CATS=["Fontanería","Electricidad","Cerrajería","Pintura","Albañilería","Carpintería","Climatización","Limpieza","Jardinería","Empleadas de hogar","Otros"];
 let svcBoard=null,svcCat="Todas",svcEditId=null;
+const SVC_HOME_PROFILES=["Limpieza","Cocina","Cuidado de niños","Cuidado de mayores","Plancha","Interna","Por horas"];
 const svcStars=n=>{const r=Math.round(+n||0);return "★".repeat(r)+"☆".repeat(Math.max(0,5-r))};
 const svcPeriod=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01"};
 function svcMapBoard(b){return{
@@ -59,7 +60,7 @@ function viewServices(){const c=comm();if(!c)return;const admin=role==="admin";
   <div><label for="svcPhone">Teléfono</label><input id="svcPhone" type="tel" value="${esc(p?.phone||"")}" placeholder="600 000 000"></div>
   <div><label for="svcWhatsapp">WhatsApp</label><input id="svcWhatsapp" type="tel" value="${esc(p?.whatsapp||"")}" placeholder="600 000 000"></div>
   <div><label for="svcZone">Zona</label><input id="svcZone" value="${esc(p?.zone||"")}" placeholder="Barrio o zona que cubre"></div>
-  <div><label for="svcFee">Cuota (€/mes, solo si hay aviso)</label><input id="svcFee" type="number" min="10" max="15" step="1" value="${p?p.fee:12}"></div></div>
+  <div><label for="svcFee">Cuota (€/mes, solo si hay aviso)</label><input id="svcFee" type="number" min="0" max="15" step="1" value="${p?p.fee:12}"></div></div>
   <label for="svcNote">Nota</label><input id="svcNote" value="${esc(p?.note||"")}" placeholder="Urgencias, horario, especialidad…">
   <div class="row"><button class="green" onclick="saveServiceProvider()">${p?"Guardar cambios":"Añadir al tablón"}</button>${p?'<button class="soft" onclick="editServiceProvider(null)">Cancelar edición</button>':""}</div></section>
   <section class="card"><h2>Avisos de este mes</h2>${d.contacts.filter(x=>x.createdAt&&svcPeriodOf(x.createdAt)===period).length?d.contacts.filter(x=>x.createdAt&&svcPeriodOf(x.createdAt)===period).map(x=>{const pr=d.providers.find(y=>y.id===x.providerId);return `<p><b>${esc(pr?.name||"Profesional")}</b> · ${esc(x.name||"Vecino")}${x.home?" · "+esc(x.home):""} · ${x.channel==="whatsapp"?"WhatsApp":"Teléfono"} · ${fmtDateTime(x.createdAt)}</p>`}).join(""):'<p class="muted">Sin avisos este mes: nadie paga cuota.</p>'}</section>`;
@@ -70,7 +71,7 @@ function viewServices(){const c=comm();if(!c)return;const admin=role==="admin";
    <button class="green" onclick="submitServiceReview('${x.id}')">Publicar valoración</button></div>`}).join("")}</section>`;
  }
  $("view").innerHTML=`<section class="card"><h2>Servicios de confianza</h2>
- <p class="muted">Profesionales del tablón de ${esc(c.name)}. CommonNest solo los presenta: no garantiza el trabajo ni el precio. Acuerda siempre el presupuesto antes de empezar.</p>
+ <p class="muted">Profesionales del tablón de ${esc(c.name)}. CommonNest solo pone en contacto: no garantiza el trabajo ni el precio, y la contratación y el alta en Seguridad Social son responsabilidad del propietario.</p><section class="card"><h3>Empleadas de hogar · HomeControlPro</h3><p class="muted">Perfiles: limpieza, cocina, cuidado de niños, cuidado de mayores, plancha, interna o por horas. Contacto gratis para las dos partes: a la empleada no se le cobra nada por aparecer ni por conseguir trabajo. Solo pagas la suscripción de HomeControlPro si decides usarlo para gestionar: alta guiada en Seguridad Social, coste mensual según horas, nómina, vacaciones y avisos de cambios de horas o sueldo.</p><div class="row"><button class="green" onclick="svcSetCatHome()">Ver empleadas de hogar</button></div></section>
  <div class="svcCats" role="group" aria-label="Categorías">${cats.map((x,i)=>`<button type="button" class="${svcCat===x?"on":"soft"}" aria-pressed="${svcCat===x}" onclick="svcSetCat(${i})">${esc(x)}</button>`).join("")}</div>
  ${cards}</section>${extra}`}
 const svcPeriodOf=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01"};
@@ -93,6 +94,7 @@ async function submitServiceReview(contactId){const rating=+$("revRating_"+conta
    S.serviceReviews.unshift({id:uid(),communityId:currentId,contactId,providerId:x.providerId,name:x.name,home:x.home,rating,text,status:"visible",createdAt:Date.now()})}
   svcRefresh("Valoración publicada. Gracias por ayudar a tus vecinos.")
  }catch(e){liveErr(e)}}
+function svcSetCatHome(){svcCat="Empleadas de hogar";render()}
 function svcSetCat(i){const d=svcData();const cats=["Todas",...new Set([...SVC_CATS,...d.providers.map(p=>p.category)])];svcCat=cats[i]||"Todas";render()}
 function editServiceProvider(id){svcEditId=id;render()}
 async function saveServiceProvider(){const c=comm();const name=$("svcName").value.trim(),category=$("svcCategory").value,
@@ -100,7 +102,8 @@ async function saveServiceProvider(){const c=comm();const name=$("svcName").valu
  note=$("svcNote").value.trim(),fee=+$("svcFee").value||0;
  if(name.length<2)return toast("Pon el nombre del profesional");
  if(!phone&&!whatsapp)return toast("Pon un teléfono o WhatsApp de contacto");
- if(fee<10||fee>15)return toast("La cuota debe estar entre 10 y 15 €/mes");
+ if(category==="Empleadas de hogar"&&fee!==0)return toast("Las empleadas de hogar no pagan cuota: pon 0");
+ if(category!=="Empleadas de hogar"&&(fee<10||fee>15))return toast("La cuota debe estar entre 10 y 15 €/mes");
  try{
   if(LIVE)await liveRpc("service_provider_save",{p_id:svcEditId,p_community:c.id,p_name:name,p_category:category,p_phone:phone,p_whatsapp:whatsapp,p_zone:zone,p_note:note,p_fee:fee});
   else if(svcEditId){Object.assign(S.serviceProviders.find(p=>p.id===svcEditId),{name,category,phone,whatsapp,zone,note,fee})}
