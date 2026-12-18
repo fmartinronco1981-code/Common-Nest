@@ -1,7 +1,7 @@
 "use strict";
 /* CommonNest reservas.js — Estado, navegación, calendario, reservas, pendientes, avisos y vecinos. Orden de carga obligatorio: ver index.html. */
 function renderTpl(c,key,v={}){let t=(c.templates&&c.templates[key])||defaultTemplates()[key]||"";
- const vals={nombre:v.nombre||"María García",comunidad:c.name||"Tu urbanización",zona:zoneNameText(v.zona||c.zones?.[0]?.name||"Sala común"),fecha:v.fecha?fmt(v.fecha):fmt(addD(7)),turno:v.turno||c.zones?.[0]?.turns?.[0]?.label||"Mañana",cuota:money(v.cuota??50),fianza:money(v.fianza??100),total:money((v.cuota??50)+(v.fianza??100)),iban:c.iban||"IBAN pendiente de configurar",concepto:(c.paymentConcept||"Reserva zona común")+" "+(v.fecha||addD(7)),horas:c.paymentHours??48,plazo:fmtDateTime(v.plazo||Date.now()+(c.paymentHours??48)*3600000)};
+ const vals={nombre:v.nombre||"María García",comunidad:c.name||"Tu urbanización",zona:zoneNameText(v.zona||c.zones?.[0]?.name||"Sala común"),fecha:v.fecha?fmt(v.fecha):fmt(addD(7)),turno:v.turno||c.zones?.[0]?.turns?.[0]?.label||"Mañana",cuota:money(v.cuota??50),fianza:money(v.fianza??100),total:money((v.cuota??50)+(v.fianza??100)),iban:c.iban||"pendiente de configurar",concepto:(c.paymentConcept||"Reserva zona común")+" "+fmtDMY(v.fecha||addD(7)),horas:c.paymentHours??48,plazo:fmtDateTime(v.plazo||Date.now()+(c.paymentHours??48)*3600000)};
  return t.replace(/\{\{(\w+)\}\}/g,(m,k)=>vals[k]??m)}
 function emptyState(){return{account:null,communities:[],neighbors:[],reservations:[],waitlist:[],blocks:[],notices:[],monthlyAccounts:[],debtBlocks:[]}}
 let S;try{S=JSON.parse(localStorage.getItem("communityhub_v4_1"))||emptyState()}catch(e){S=emptyState()} S=normalize(S);
@@ -45,8 +45,7 @@ function readNav(owner){try{return JSON.parse(localStorage.getItem(NAV_PREFIX+ow
 function saveSession(){try{if(role)localStorage.setItem("communityhub_v4_1_session",JSON.stringify({role,currentId,currentNeighborId,adminInside,tab,settingsTab}));else localStorage.removeItem("communityhub_v4_1_session")}catch(e){}saveNav()}
 function restoreSession(){try{const x=JSON.parse(localStorage.getItem("communityhub_v4_1_session"));
  if(x&&x.role==="admin"&&S.account){role="admin";const valid=S.communities.some(c=>c.id===x.currentId);currentId=valid?x.currentId:null;
-  adminInside=!!(x.adminInside&&valid);pendingFilter=adminInside?currentId:"all";
-  tab=adminInside&&ADMIN_TABS.includes(x.tab)?x.tab:"pendientes";
+  adminInside=false;pendingFilter="all";tab="pendientes"; /* auditoría: aterrizar en Todas */
   settingsTab=SETTINGS_TABS.includes(x.settingsTab)?x.settingsTab:"normas"}
  else if(x&&x.role==="neighbor"){const n=S.neighbors.find(n=>n.id===x.currentNeighborId&&n.status==="joined");
   if(n){role="neighbor";currentNeighborId=n.id;currentId=n.communityId;tab=NEIGHBOR_TABS.includes(x.tab)?x.tab:"calendario"}}
@@ -56,9 +55,7 @@ function restoreLiveNav(isAdmin,myMember,communities){
  const x=readNav(liveUser?.id);navReady=true;if(!x)return;
  if(isAdmin){if(x.role!=="admin"){clearNav();return}
   const valid=communities.some(c=>c.id===x.currentId);
-  if(x.adminInside&&valid){currentId=x.currentId;adminInside=true;pendingFilter=currentId;
-   tab=ADMIN_TABS.includes(x.tab)?x.tab:"pendientes";
-   settingsTab=SETTINGS_TABS.includes(x.settingsTab)?x.settingsTab:"normas"}
+  if(valid){currentId=x.currentId;adminInside=false;pendingFilter="all";tab="pendientes";settingsTab=SETTINGS_TABS.includes(x.settingsTab)?x.settingsTab:"normas"} /* auditoría: aterrizar en Todas */
   else{adminInside=false;tab="pendientes";pendingFilter="all";if(valid)currentId=x.currentId}}
  else if(myMember){if(x.role!=="neighbor"||x.currentId!==myMember.community_id){clearNav();return}
   tab=NEIGHBOR_TABS.includes(x.tab)?x.tab:"calendario"}
@@ -111,7 +108,7 @@ function giveApproval(r,now=Date.now()){const c=S.communities.find(x=>x.id===r.c
  if(r.billingMode==="monthly"){
   const a=ensureMonthlyAccountLocal(r);r.approvedAt=now;
   if((+r.deposit||0)>0){r.status="awaiting_payment";r.paid=false;r.paymentDeadline=now+(c.paymentHours??48)*3600000;
-   notice(c.id,r.home,"Visto bueno para "+r.zoneName+" el "+fmt(r.date)+". La cuota de "+money(r.fee)+" se suma a tu cuenta mensual de "+periodLabel(periodOf(r.date))+(a?" (acumulado: "+money(accountTotal(a))+")":"")+". La fianza de "+money(r.deposit)+" sí hay que pagarla en "+(c.paymentHours??48)+" horas por transferencia"+(c.iban?" al IBAN "+c.iban:"; administración te indicará cómo pagar la fianza")+", concepto: Fianza "+r.zoneName+" "+r.date+".");
+   notice(c.id,r.home,"Visto bueno para "+r.zoneName+" el "+fmt(r.date)+". La cuota de "+money(r.fee)+" se suma a tu cuenta mensual de "+periodLabel(periodOf(r.date))+(a?" (acumulado: "+money(accountTotal(a))+")":"")+". La fianza de "+money(r.deposit)+" sí hay que pagarla en "+(c.paymentHours??48)+" horas por transferencia"+(c.iban?" al IBAN "+c.iban:"; administración te indicará cómo pagar la fianza")+", concepto: Fianza "+r.zoneName+" "+fmtDMY(r.date)+".");
    notice(c.id,"admin","Visto bueno de pista el "+fmt(r.date)+" ("+r.home+"): cuota a cuenta mensual y fianza pendiente en "+(c.paymentHours??48)+" horas.")}
   else{r.status="confirmed";r.paid=false;r.paymentDeadline=null;
    notice(c.id,r.home,"Tu reserva de "+r.zoneName+" el "+fmt(r.date)+" está confirmada. "+((+r.fee||0)>0?"Se suman "+money(r.fee)+" a tu cuenta mensual de "+periodLabel(periodOf(r.date))+(a?" (acumulado: "+money(accountTotal(a))+")":"")+". No pagues esta reserva suelta: al cerrar el mes se te pedirá el total.":"Es gratis."))}
@@ -291,7 +288,7 @@ function openCommunity(id){resetCommunityState(id);tab="pendientes";saveSession(
 function backToAll(){adminInside=false;pendingFilter="all";adminCalendarOpen=false;tab="pendientes";render()}
 function openAdminInternal(t){if(role!=="admin"||!adminInside)return;tab="ajustes";settingsTab="gestion";adminInternalView=t;saveSession();render()}
 function viewAdminInternal(){const back='<section class="card"><button class="soft" onclick="adminInternalView=null;render()">← Gestión interna</button> <span class="muted">Módulo de vecinos: aquí solo gestión y moderación.</span></section>';if(adminInternalView==="servicios")viewServices();else if(adminInternalView==="tablon")viewBoard();const v=$("view");if(v)v.insertAdjacentHTML("afterbegin",back)}
-function setTab(t){adminCalendarOpen=false;if(role==="admin"&&(t==="servicios"||t==="tablon"))return openAdminInternal(t);if(t!=="ajustes")adminInternalView=null;if(role==="admin"&&!adminInside&&t!=="pendientes"){toast("Entra primero en una urbanización desde Gestionar");tab="pendientes";render();return}tab=(role==="admin"&&t==="calendario")?"pendientes":t;render()}
+function setTab(t){adminCalendarOpen=false;if(t==="servicios"&&typeof svcCat!=="undefined")svcCat="Todas";window.scrollTo(0,0);if(role==="admin"&&(t==="servicios"||t==="tablon"))return openAdminInternal(t);if(t!=="ajustes")adminInternalView=null;if(role==="admin"&&!adminInside&&t!=="pendientes"){toast("Entra primero en una urbanización desde Gestionar");tab="pendientes";render();return}tab=(role==="admin"&&t==="calendario")?"pendientes":t;render()}
 function communityView(){const c=comm();if(!c){role=null;return render()}const z=zone();selZone=z?.id;
  const tomorrow=S.reservations.filter(r=>!r._occ&&r.communityId===c.id&&r.date===addD(c.reminderDays??1)&&r.status==="confirmed");
   $("app").innerHTML=`
@@ -360,7 +357,7 @@ function viewCalendar(){const c=comm(),z=zone();if(isPastDate(selDate)){selDate=
   else{const[am0,pm0]=dayHalfStates(c,z,date);const am=past?"blocked":am0,pm=past?"blocked":pm0;
    const label=past?"Pasado":am==="free"&&pm==="free"?"Libre":(am==="free"||pm==="free")?"Huecos":(am==="pending"||pm==="pending")?"Pendiente":"Completo";
    cells+=`<button class="day ${past?"past":""} ${date===selDate&&!past?"sel":""} ${date===dk(new Date())?"today":""}" ${past?"disabled aria-disabled=\"true\"":""} title="${past?"Día pasado":`Mañana: ${stateLabel[am]} · Tarde: ${stateLabel[pm]}`}" ${past?"":`onclick="selDate='${date}';render()"`}><span class="half am ${am}"></span><span class="half pm ${pm}"></span><span class="dnum">${d}</span></button>`}}
- const modeTxt=z.type==="hourly"?`hasta ${z.advanceDays??14} días antes${z.billingMode==="monthly"?" · cuota a cuenta mensual":" · pago por reserva"}`:`máx. ${c.advanceDays} días · margen ${c.priorityDays} días · pago ${c.paymentHours??48} h`;
+ const modeTxt=z.type==="hourly"?`hasta ${z.advanceDays??14} días antes${z.billingMode==="monthly"?" · cuota a cuenta mensual":" · pago por reserva"}`:`máx. ${c.advanceDays??30} días · margen ${c.priorityDays??14} días · pago ${c.paymentHours??48} h`;
  const extrasTxt=z.type==="hourly"&&(z.hourExtras||[]).length?` · Extras: ${z.hourExtras.map(x=>esc(x.label)+" "+x.start+"–"+x.end+" "+(x.type==="percent"?"+"+x.value+"%":"+"+money(x.value)+"/hora")).join(", ")}`:"";
  const priceInfo=`${z.type==="hourly"?`${effFee(c,z)===0?"Pista gratis"+((z.hourExtras||[]).length?" · solo se pagan los extras indicados":""):"Precio de pista "+money(effFee(c,z))+" por reserva"}${effDeposit(c,z)?" · Fianza "+money(effDeposit(c,z)):" · Sin fianza"}${extrasTxt}`:`Cuota ${money(effFee(c,z))} · Fianza ${money(effDeposit(c,z))}`} · ${modeTxt}`;
  const monthLabel=monthYearLabel(base);const monthBar=`<div class="monthbar"><button class="soft monthbtn" aria-label="Mes anterior" onclick="monthOff--;render()">‹</button><h2>${monthLabel}</h2><button class="soft monthbtn" aria-label="Mes siguiente" onclick="monthOff++;render()">›</button></div>`;
@@ -467,7 +464,7 @@ function openReserveModal(t){const c=comm(),z=zone();const d=currentDebtStatus(c
 `}
  ${z.allowGuests?`<label>Invitados de fuera</label><input id="rGuests" type="number" min="0" value="0" oninput="updatePriceBox()">`:""}
  <div class="breakdown" id="priceBox">${priceBreakdownHtml(pb,z.billingMode,c.paymentHours??48)}</div>
- <p class="muted">El acceso a la app es solo para reservar: no abre cerraduras. ${z.type==="hourly"?`Primero que solicita · Máx. ${z.advanceDays??14} días`:`Máx. ${c.advanceDays} días · Margen ${c.priorityDays} días · Pago ${(c.paymentHours??48)} h`}${z.billingMode==="monthly"?` · Cuota a cuenta mensual${pb.deposit?" · Fianza en "+(c.paymentHours??48)+" h":""}`:""}${c.iban&&(z.billingMode!=="monthly"||pb.deposit)?`<br>IBAN <b>${esc(c.iban)}</b> · ${esc(c.paymentConcept||"Reserva zona común")}`:""}</p>
+ <p class="muted">El acceso a la app es solo para reservar: no abre cerraduras. ${z.type==="hourly"?`Primero que solicita · Máx. ${z.advanceDays??14} días`:`Máx. ${c.advanceDays??30} días · Margen ${c.priorityDays??14} días · Pago ${(c.paymentHours??48)} h`}${z.billingMode==="monthly"?` · Cuota a cuenta mensual${pb.deposit?" · Fianza en "+(c.paymentHours??48)+" h":""}`:""}${c.iban&&(z.billingMode!=="monthly"||pb.deposit)?`<br>IBAN <b>${esc(c.iban)}</b> · ${esc(c.paymentConcept||"Reserva zona común")}`:""}</p>
  <div class="accept" id="acceptRow"><input type="checkbox" id="acceptCheck" onchange="toggleAccept(event)"><label for="acceptCheck">Acepto las</label><button type="button" class="linkBtn" onclick="showRules(event)">normas de la comunidad</button><span aria-hidden="true">.</span></div>
  <div id="rulesBox"></div><p class="muted">${esc(c.privacy)}</p>
  <div class="row" style="margin-top:14px"><button class="green grow" id="reserveBtn" disabled onclick="confirmReserve()">Solicitar reserva</button><button class="soft" onclick="closeModal()">Cancelar</button></div>
@@ -487,7 +484,7 @@ function confirmReserve(){const c=comm(),z=zone(),name=$("rName").value.trim();
  const eventType=$("rEventType")?$("rEventType").value:"particular";
   if(eventType==="community")return toast("Un vecino no puede solicitar un acto comunitario: solo lo programa el administrador.");
  const diffDays=daysUntil(selDate);
- const maxAdvance=z.type==="hourly"?(z.advanceDays??14):c.advanceDays;
+ const maxAdvance=z.type==="hourly"?(z.advanceDays??14):(c.advanceDays??30);
  if((z.type==="hourly"||eventType!=="fixed")&&diffDays>maxAdvance)return toast("Este tipo de acto no se puede reservar con más de "+maxAdvance+" días de antelación ("+diffDays+" días). Solo está permitido si eliges \"Acto con fecha fija (Bautizo / Comunión / Evento señalado)\".");
  if(c.allocationMode==="limit"&&z.type!=="hourly"&&annualCount(c.id,home,selDate.slice(0,4))>=c.annualLimit)return toast("Has llegado al límite de "+c.annualLimit+" reservas de sala este año");
   const turnObj=pendingRange;
