@@ -548,3 +548,11 @@ button,input,select,textarea,a,[tabindex]{scroll-margin-top:90px}
 .card>button.green{display:block;width:100%;max-width:100%;margin-top:16px}
 .card .accessNote{text-align:center;margin:14px 0 0}
 @media(max-width:640px){.card>label{margin-top:12px}.card>button.green{min-height:48px}}
+
+/* Auditoría 18-12: móvil calendario y cabecera */
+html{scroll-padding-top:120px}
+.miniCalCard{box-sizing:border-box;overflow:hidden}
+.miniCalGrid{width:100%}
+@media(max-width:640px){.manageTop,.manageInside{grid-template-columns:minmax(0,1fr) 150px}.miniCalCard{width:150px;max-width:150px}.day{min-width:0}}
+@media(max-width:380px){.manageTop,.manageInside{grid-template-columns:minmax(0,1fr) 136px}.miniCalCard{width:136px;max-width:136px}}
+.bigCalSide,.calendarSide{max-width:100%;box-sizing:border-box}
