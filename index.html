@@ -541,6 +541,9 @@ button,input,select,textarea,a,[tabindex]{scroll-margin-top:90px}
 .accept label{cursor:pointer}.linkBtn{background:none;box-shadow:none;color:#0b5cad;text-decoration:underline;padding:0;min-height:44px;font-weight:850}
 @media (pointer:coarse){button,.btn,input,select,textarea{min-height:44px}.headbtn,.urbNavBtn,.miniCalDay,.day{min-height:44px;min-width:44px}.checks label,.accept{min-height:44px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}button:active,.btn:active{transform:none}}
+.svcCats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.svcCats button{border-radius:999px}
+.boardPrice{font-weight:900}.boardMine{display:flex;gap:8px;align-items:center;margin:10px 0}.boardMine input{width:auto}
+.svcStars{color:#b7791f;font-weight:900;letter-spacing:1px}.svcReview{border-top:1px solid var(--borde,#dbe4ee);padding:8px 0}
 </style></head><body>
 <div id="topbar"><header id="appHeader"></header><nav id="appTabs" class="tabs" aria-label="Secciones"></nav></div>
 <main id="app"></main><section id="accountsPrint" aria-hidden="true"></section><input id="proofFile" type="file" hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif" onchange="proofFileChosen(this)"><div id="modal"></div><div id="rulesModal"></div><div id="toast" aria-live="polite" aria-atomic="true"></div>
@@ -580,7 +583,7 @@ const friendlyError=(e,fallback="No se ha podido completar. Inténtalo otra vez.
  if(/permission|row-level|rls|not authorized|unauthorized|forbidden|401|403/i.test(raw))return"No tienes acceso a eso o tu sesión ha caducado. Sal y vuelve a entrar.";
  if(/supabase|migration|migraci|resend|verify jwt|edge function|sql|studio|token|jwt|api key|secret/i.test(raw))return fallback;
  return raw&&raw.length<=180?raw:fallback};
-const APP_VERSION="v4.12.29";
+const APP_VERSION="v4.12.31";
 const SUBSCRIPTION_MONTHLY_PRICE=20;
 function subscriptionMonthlyAmount(sub,fallbackYear=0,fallbackStatus=""){const status=sub?.status||fallbackStatus;const year=sub?+sub.amount_year||0:+fallbackYear||0;if((status==="Pendiente"||status==="Mes gratis")&&(!year||year===120||year===129||year===240))return SUBSCRIPTION_MONTHLY_PRICE;return Math.round((year/12)*100)/100}
 const zoneNameText=n=>{let x=String(n||"").trim();const low=x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
@@ -636,7 +639,7 @@ function syncRulesText(c){
  if(!base)base=DEFAULT_RULES;
  c.rules=base+"\n\n"+rulesSummary(c);return c;
 }
-function normalize(S){S.communities??=[];S.neighbors??=[];S.reservations??=[];S.waitlist??=[];S.blocks??=[];S.notices??=[];S.monthlyAccounts??=[];S.debtBlocks??=[];S.account??=null;(S.communities||[]).forEach(c=>{c.createdAt=c.createdAt||(c.created_at?new Date(c.created_at).getTime():null)||null;c.adminEmail??="";if(!COMMUNITY_COLORS[c.color])c.color="blue";c.confirmer??="admin";c.paymentDays??=2;c.paymentHours??=(c.paymentDays*24||48);c.paymentConcept??="Reserva zona común";c.renewalDate??=c.trialEnds;c.advanceDays??=30;if(c.advanceDays===90||c.advanceDays===60)c.advanceDays=30;c.minAdvanceDays??=0;c.reminderDays??=1;c.allowedDays??=[0,1,2,3,4,5,6];c.templates={...defaultTemplates(),...(c.templates||{})};
+function normalize(S){S.communities??=[];S.neighbors??=[];S.reservations??=[];S.waitlist??=[];S.blocks??=[];S.notices??=[];S.monthlyAccounts??=[];S.debtBlocks??=[];S.serviceProviders??=[];S.serviceContacts??=[];S.serviceReviews??=[];S.serviceMonths??=[];S.boardAds??=[];S.account??=null;(S.communities||[]).forEach(c=>{c.createdAt=c.createdAt||(c.created_at?new Date(c.created_at).getTime():null)||null;c.adminEmail??="";if(!COMMUNITY_COLORS[c.color])c.color="blue";c.confirmer??="admin";c.paymentDays??=2;c.paymentHours??=(c.paymentDays*24||48);c.paymentConcept??="Reserva zona común";c.renewalDate??=c.trialEnds;c.advanceDays??=30;if(c.advanceDays===90||c.advanceDays===60)c.advanceDays=30;c.minAdvanceDays??=0;c.reminderDays??=1;c.allowedDays??=[0,1,2,3,4,5,6];c.templates={...defaultTemplates(),...(c.templates||{})};
  c.allocationMode??="priority";c.cancellationDays??=7;c.monthlyDueDays??=7;if(!["off","manual","auto"].includes(c.debtBlockMode))c.debtBlockMode="manual";c.debtBlockAmount??=0;c.debtBlockAfterDays??=0;c.oneTurnPerDay??=true;c.managementMode??=(c.confirmer==="president"?"manual":"auto");if(!["auto","manual"].includes(c.managementMode))c.managementMode="auto";c.confirmer=c.managementMode==="manual"?"president":"auto";
  (c.zones||[]).forEach(z=>{z.type??="turns";if(z.fee===null||z.fee===undefined||z.fee==="")z.fee=+c.fee||0;if(z.deposit===null||z.deposit===undefined||z.deposit==="")z.deposit=+c.deposit||0;if(!Array.isArray(z.allowedDays)||!z.allowedDays.length)z.allowedDays=[...(c.allowedDays||[0,1,2,3,4,5,6])];z.durationMin??=90;z.openTime??="09:00";z.closeTime??="22:00";z.lightsFrom??="20:00";z.lightsFeePerHour??=0;z.weekendExtraType??="none";z.weekendExtraValue??=0;z.maxConsecutive??=2;z.maxWeekly??=0;z.allowGuests??=false;z.guestFee??=0;z.cancelHours??=2;z.advanceDays=z.type==="hourly"?(z.advanceDays??14):null;z.marginEnabled=z.type!=="hourly";
   z.durations=cleanDurations(z.durations);if(!["monthly","upfront"].includes(z.billingMode))z.billingMode=z.type==="hourly"?"monthly":"upfront";if(z.type!=="hourly")z.billingMode="upfront";
@@ -1006,7 +1009,7 @@ let role=null,currentId=null,currentNeighborId=null,pendingInviteToken=inviteTok
 const save=()=>{if(APP_CONFIG.backendUrl&&APP_CONFIG.publicKey)return;localStorage.setItem("communityhub_v4_1",JSON.stringify(S))};
 const currentNeighbor=()=>S.neighbors.find(n=>n.id===currentNeighborId)||null;
 let navReady=false,skipNavRestore=false,renderCache=null;
-const NAV_PREFIX="commonnest_nav_v1_",ADMIN_TABS=["pendientes","vecinos","dinero","ajustes"],NEIGHBOR_TABS=["calendario","mis","avisos"],SETTINGS_TABS=["normas","precios","avisos","zonas","comunidad"];
+const NAV_PREFIX="commonnest_nav_v1_",ADMIN_TABS=["pendientes","vecinos","servicios","tablon","dinero","ajustes"],NEIGHBOR_TABS=["calendario","mis","servicios","tablon","avisos"],SETTINGS_TABS=["normas","precios","avisos","zonas","comunidad"];
 function navOwner(){try{if(LIVE)return liveUser?.id||null}catch(e){}return role==="admin"?"local-admin":role==="neighbor"&&currentNeighborId?"local-neighbor-"+currentNeighborId:null}
 function saveNav(){if(!navReady||!role||pendingInviteToken||pendingAdminToken)return;const owner=navOwner();if(!owner)return;
  try{localStorage.setItem(NAV_PREFIX+owner,JSON.stringify({role,currentId,currentNeighborId,adminInside:role==="admin"?!!adminInside:false,tab,settingsTab}))}catch(e){}}
@@ -1189,7 +1192,7 @@ function openReservationDetail(id){const r=S.reservations.find(x=>x.id===id);if(
 function openManage(id,cid){if(id&&S.reservations.some(r=>r.id===id))return openReservationDetail(id);openCommunity(cid||currentId)}
 function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;const allComms=role==="admin"&&!adminInside;const shown=allComms?null:c;applyCommunityColor(shown);const z=c&&adminInside?zone():null;const nav=$("appTabs");const pend=pendingCount(role==="admin"?(adminInside?shown?.id:null):shown?.id);const urbNav=role==="admin"&&adminInside?urbanisationNavTargets():null;
  if(!c&&role!=="admin"){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div>${brandLockup("header-out")}</div>`;return}
- if(nav){const tabs=role==="admin"?(adminInside?[["pendientes","Gestionar / Pendientes"],["vecinos","Vecinos"],["dinero","Cuentas"],["ajustes","Ajustes"]]:[["pendientes","Gestionar / Pendientes"]]):[["calendario","Calendario"],["mis","Reservas"],["avisos","Avisos"]];
+ if(nav){const tabs=role==="admin"?(adminInside?[["pendientes","Gestionar / Pendientes"],["vecinos","Vecinos"],["servicios","Servicios"],["tablon","Tablón"],["dinero","Cuentas"],["ajustes","Ajustes"]]:[["pendientes","Gestionar / Pendientes"]]):[["calendario","Calendario"],["mis","Reservas"],["servicios","Servicios"],["tablon","Tablón"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]==="Gestionar / Pendientes"?'<span class="hfull">Gestionar / Pendientes</span><span class="hshort">Gestión</span>'+(pend?' ('+pend+')':''):t[1]}</button>`).join("")}
  h.innerHTML=`<span class="brandMark" title="CommonNest ${APP_VERSION}">${logoI2("header")}</span>${role==="admin"&&adminInside?`<button class="soft headbtn" onclick="backToAll()">←<span class="hfull"> Todas</span></button>`:""}
  ${role==="admin"?`<div class="grow managingHead"><span class="commDot"></span>${urbNav?`<button type="button" class="urbNavBtn" onclick="switchCommunity(-1)" aria-label="Urbanización anterior: ${esc(urbNav.prev.name)}" title="Anterior: ${esc(urbNav.prev.name)}">‹</button>`:""}<div class="managingText"><div class="headtitle">Gestionando: ${allComms?"Todas":esc((shown||c)?.name||"Todas")}</div><div class="headsub"><span class="roleBadge">Administrador</span> ${allComms?urbanisationCountText(S.communities.length)+" · "+reservationPendingText(pend):(z?esc(zoneNameText(z.name)):"")+" · "+((shown||c)?.managementMode==="manual"?"Confirmación manual":"Gestión automática")}</div></div>${urbNav?`<button type="button" class="urbNavBtn" onclick="switchCommunity(1)" aria-label="Urbanización siguiente: ${esc(urbNav.next.name)}" title="Siguiente: ${esc(urbNav.next.name)}">›</button>`:""}</div>`:`<div class="grow" style="min-width:0"><div class="headtitle">${esc(c.name)}</div><div class="headsub"><span class="roleBadge">Vecino</span> ${z?esc(zoneNameText(z.name)):""} · ${c.managementMode==="manual"?"Confirmación manual":"Gestión automática"}</div></div>
@@ -1256,7 +1259,7 @@ function dayChecks(id,sel){return `<div class="checks">${DAYS.map((d,i)=>`<label
 const readDays=cls=>[...document.querySelectorAll("."+cls+":checked")].map(x=>+x.value);
 function urbanisationNavTargets(){const list=urbSorted(false);if(list.length<2)return null;const i=list.findIndex(c=>c.id===currentId);if(i<0)return null;return{list,index:i,prev:list[(i-1+list.length)%list.length],next:list[(i+1)%list.length]}}
 function resetCommunityState(id){currentId=id;selZone=comm()?.zones[0]?.id||null;pendingFilter=id;adminInside=true;monthOff=0;adminCalendarOpen=false;selStart=null;pendingTurn=null;pendingRange=null;accepted=false;extraSel={};importPreview=null;pendingProofReservationId=null;pendingMonthlyProofAccountId=null;const m=$("modal");if(m)m.innerHTML="";const rm=$("rulesModal");if(rm)rm.innerHTML=""}
-function switchCommunity(dir){if(role!=="admin"||!adminInside)return;const nav=urbanisationNavTargets();if(!nav)return;const keepTab=["pendientes","vecinos","dinero","ajustes"].includes(tab)?tab:"pendientes";const target=dir<0?nav.prev:nav.next;resetCommunityState(target.id);tab=keepTab;saveSession();render()}
+function switchCommunity(dir){if(role!=="admin"||!adminInside)return;const nav=urbanisationNavTargets();if(!nav)return;const keepTab=["pendientes","vecinos","servicios","tablon","dinero","ajustes"].includes(tab)?tab:"pendientes";const target=dir<0?nav.prev:nav.next;resetCommunityState(target.id);tab=keepTab;saveSession();render()}
 function openCommunity(id){resetCommunityState(id);tab="pendientes";saveSession();render()}
 function backToAll(){adminInside=false;pendingFilter="all";adminCalendarOpen=false;tab="pendientes";render()}
 function setTab(t){adminCalendarOpen=false;if(role==="admin"&&!adminInside&&t!=="pendientes"){toast("Entra primero en una urbanización desde Gestionar");tab="pendientes";render();return}tab=(role==="admin"&&t==="calendario")?"pendientes":t;render()}
@@ -1273,6 +1276,8 @@ function communityView(){const c=comm();if(!c){role=null;return render()}const z
  else if(tab==="vecinos"&&adminInside)viewNeighbors();
  else if(tab==="dinero"&&adminInside)viewMoney();
  else if(tab==="ajustes"&&adminInside)viewSettings();
+ else if(tab==="servicios")viewServices();
+ else if(tab==="tablon")viewBoard();
  else if(tab==="mis")viewMine();
  else if(tab==="avisos")viewNotices();
  else viewCalendar()}
@@ -2934,6 +2939,237 @@ async function liveAction(fn,okMsg){if(liveBusy)return;liveBusy=true;
  try{await fn();await loadLive();if(okMsg)toast(okMsg)}
  catch(e){liveErr(e);try{await loadLive()}catch(_){}}
  finally{liveBusy=false}}
+
+
+/* ===== Servicios de confianza (v4.12.30) ===== */
+const SVC_CATS=["Fontanería","Electricidad","Cerrajería","Pintura","Albañilería","Carpintería","Climatización","Limpieza","Jardinería","Otros"];
+let svcBoard=null,svcCat="Todas",svcEditId=null;
+const svcStars=n=>{const r=Math.round(+n||0);return "★".repeat(r)+"☆".repeat(Math.max(0,5-r))};
+const svcPeriod=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01"};
+function svcMapBoard(b){return{
+ providers:(b.providers||[]).map(p=>({id:p.id,communityId:p.community_id,name:p.name,category:p.category,phone:p.phone||"",whatsapp:p.whatsapp||"",zone:p.zone_text||"",note:p.note||"",fee:+p.monthly_fee||0,status:p.status})),
+ reviews:(b.reviews||[]).map(r=>({id:r.id,contactId:r.contact_id,providerId:r.provider_id,name:r.neighbor_name||"",home:r.home||"",rating:+r.rating||0,text:r.review_text||"",status:r.status,createdAt:msOf(r.created_at)})),
+ contacts:(b.contacts||[]).map(c=>({id:c.id,providerId:c.provider_id,name:c.neighbor_name||"",home:c.home||"",channel:c.channel,createdAt:msOf(c.created_at)})),
+ months:(b.months||[]).map(m=>({providerId:m.provider_id,period:String(m.period_month).slice(0,10),status:m.payment_status}))}}
+function svcData(){const c=comm();if(!c)return{providers:[],reviews:[],contacts:[],months:[]};
+ if(LIVE)return svcBoard&&svcBoard.communityId===c.id?svcBoard.data:{providers:[],reviews:[],contacts:[],months:[]};
+ return{providers:S.serviceProviders.filter(p=>p.communityId===c.id),
+  reviews:S.serviceReviews.filter(r=>r.communityId===c.id),
+  contacts:S.serviceContacts.filter(x=>x.communityId===c.id),
+  months:S.serviceMonths.filter(m=>S.serviceProviders.some(p=>p.id===m.providerId&&p.communityId===c.id))}}
+function ensureServices(){const c=comm();if(!LIVE||!c)return true;
+ if(svcBoard&&svcBoard.communityId===c.id)return !svcBoard.loading;
+ svcBoard={communityId:c.id,loading:true,data:{providers:[],reviews:[],contacts:[],months:[]}};
+ liveRpc("services_board",{p_community:c.id}).then(b=>{svcBoard={communityId:c.id,loading:false,data:svcMapBoard(b||{})};if(tab==="servicios")render()})
+ .catch(e=>{svcBoard={communityId:c.id,loading:false,error:true,data:{providers:[],reviews:[],contacts:[],months:[]}};if(tab==="servicios")render();liveErr(e)});
+ return false}
+async function svcRefresh(msg){svcBoard=null;if(msg)toast(msg);render()}
+function svcReviewsHtml(p,reviews,admin){const list=reviews.filter(r=>r.providerId===p.id&&(admin||r.status==="visible"));
+ if(!list.length)return '<p class="muted">Sin valoraciones todavía.</p>';
+ return list.map(r=>`<div class="svcReview"><span class="svcStars" aria-label="${r.rating} de 5">${svcStars(r.rating)}</span> <b>${esc(r.name||"Vecino")}</b>${r.home?" · "+esc(r.home):""}${r.status==="hidden"?' <span class="pill pending">Oculta</span>':""}${r.text?`<br>${esc(r.text)}`:""}${admin?`<div class="row"><button class="soft" onclick="moderateServiceReview('${r.id}',${r.status!=="hidden"})">${r.status==="hidden"?"Mostrar valoración":"Ocultar valoración"}</button></div>`:""}</div>`).join("")}
+function svcAvg(p,reviews){const list=reviews.filter(r=>r.providerId===p.id&&r.status==="visible");
+ return list.length?{avg:list.reduce((a,r)=>a+r.rating,0)/list.length,n:list.length}:null}
+function viewServices(){const c=comm();if(!c)return;const admin=role==="admin";
+ if(!ensureServices()){$("view").innerHTML='<section class="card"><h2>Servicios de confianza</h2><p class="muted">Cargando…</p></section>';return}
+ const d=svcData();
+ if(svcBoard&&svcBoard.error&&LIVE){$("view").innerHTML='<section class="card"><h2>Servicios de confianza</h2><p class="muted">No se ha podido cargar el tablón. Inténtalo otra vez en unos minutos.</p></section>';return}
+ const cats=["Todas",...new Set([...SVC_CATS,...d.providers.map(p=>p.category)])];
+ const visible=d.providers.filter(p=>(admin||p.status==="active")&&(svcCat==="Todas"||p.category===svcCat));
+ const period=svcPeriod();
+ const monthState=p=>{const n=d.contacts.filter(x=>x.providerId===p.id&&x.createdAt&&svcPeriodOf(x.createdAt)===period).length;
+  const m=d.months.find(x=>x.providerId===p.id&&x.period===period);
+  return{n,label:!n?"Sin avisos este mes · no cobra":m&&m.status==="declared_paid"?"Con avisos · cuota declarada pagada":"Con avisos · cuota pendiente",paid:!!(m&&m.status==="declared_paid")}};
+ const cards=visible.length?visible.map(p=>{const a=svcAvg(p,d.reviews);const ms=admin?monthState(p):null;
+  return `<div class="card turn"><div><b>${esc(p.name)}</b> <span class="pill free">${esc(p.category)}</span>${p.status!=="active"?` <span class="pill pending">${p.status==="paused"?"En pausa":"Retirado"}</span>`:""}
+  <br><span class="muted">${a?`<span class="svcStars">${svcStars(a.avg)}</span> ${a.avg.toFixed(1).replace(".",",")} (${a.n} ${a.n===1?"valoración":"valoraciones"})`:"Sin valoraciones todavía"}${p.zone?" · "+esc(p.zone):""}</span>
+  ${p.note?`<br>${esc(p.note)}`:""}
+  ${admin?`<br><span class="muted">Cuota ${money(p.fee)}/mes solo si hay aviso · ${ms.label} (${ms.n} ${ms.n===1?"aviso":"avisos"})</span>`:""}
+  <details><summary>Valoraciones de vecinos</summary>${svcReviewsHtml(p,d.reviews,admin)}</details></div>
+  ${admin?`<div class="row"><button class="soft" onclick="editServiceProvider('${p.id}')">Editar</button>
+   ${p.status==="active"?`<button class="soft" onclick="setServiceStatus('${p.id}','paused')">Pausar</button>`:`<button class="green" onclick="setServiceStatus('${p.id}','active')">Volver al tablón</button>`}
+   ${p.status!=="removed"?`<button class="dangerSoft" onclick="setServiceStatus('${p.id}','removed')">Retirar del tablón</button>`:""}
+   ${ms.n?`<button class="${ms.paid?"soft":"green"}" onclick="declareServiceMonth('${p.id}',${!ms.paid})">${ms.paid?"Marcar cuota pendiente":"Declarar cuota pagada"}</button>`:""}</div>`
+  :`<div class="row">${p.phone?`<button class="green" onclick="contactService('${p.id}','phone')">Llamar ${esc(p.phone)}</button>`:""}
+   ${p.whatsapp?`<button class="green" onclick="contactService('${p.id}','whatsapp')">WhatsApp</button>`:""}</div>`}
+  </div>`}).join(""):'<p class="muted">Todavía no hay profesionales en el tablón de tu urbanización.</p>';
+ let extra="";
+ if(admin){const p=d.providers.find(x=>x.id===svcEditId);
+  extra=`<section class="card"><h2>${p?"Editar profesional":"Añadir profesional al tablón"}</h2>
+  <div class="grid"><div><label for="svcName">Nombre</label><input id="svcName" value="${esc(p?.name||"")}" placeholder="Nombre o empresa"></div>
+  <div><label for="svcCategory">Categoría</label><select id="svcCategory">${SVC_CATS.map(x=>`<option ${x===(p?.category||"Fontanería")?"selected":""}>${x}</option>`).join("")}</select></div>
+  <div><label for="svcPhone">Teléfono</label><input id="svcPhone" type="tel" value="${esc(p?.phone||"")}" placeholder="600 000 000"></div>
+  <div><label for="svcWhatsapp">WhatsApp</label><input id="svcWhatsapp" type="tel" value="${esc(p?.whatsapp||"")}" placeholder="600 000 000"></div>
+  <div><label for="svcZone">Zona</label><input id="svcZone" value="${esc(p?.zone||"")}" placeholder="Barrio o zona que cubre"></div>
+  <div><label for="svcFee">Cuota (€/mes, solo si hay aviso)</label><input id="svcFee" type="number" min="10" max="15" step="1" value="${p?p.fee:12}"></div></div>
+  <label for="svcNote">Nota</label><input id="svcNote" value="${esc(p?.note||"")}" placeholder="Urgencias, horario, especialidad…">
+  <div class="row"><button class="green" onclick="saveServiceProvider()">${p?"Guardar cambios":"Añadir al tablón"}</button>${p?'<button class="soft" onclick="editServiceProvider(null)">Cancelar edición</button>':""}</div></section>
+  <section class="card"><h2>Avisos de este mes</h2>${d.contacts.filter(x=>x.createdAt&&svcPeriodOf(x.createdAt)===period).length?d.contacts.filter(x=>x.createdAt&&svcPeriodOf(x.createdAt)===period).map(x=>{const pr=d.providers.find(y=>y.id===x.providerId);return `<p><b>${esc(pr?.name||"Profesional")}</b> · ${esc(x.name||"Vecino")}${x.home?" · "+esc(x.home):""} · ${x.channel==="whatsapp"?"WhatsApp":"Teléfono"} · ${fmtDateTime(x.createdAt)}</p>`}).join(""):'<p class="muted">Sin avisos este mes: nadie paga cuota.</p>'}</section>`;
+ }else{const mine=d.contacts.filter(x=>!d.reviews.some(r=>r.contactId===x.id));
+  if(mine.length)extra=`<section class="card"><h2>Valora el servicio</h2><p class="muted">Solo puedes valorar un profesional al que hayas contactado desde aquí. Sé honesto: ayuda a tus vecinos.</p>${mine.map(x=>{const pr=d.providers.find(y=>y.id===x.providerId);return `<div class="card turn"><div><b>${esc(pr?.name||"Profesional")}</b> · contactado el ${fmtDateTime(x.createdAt)}</div>
+   <label for="revRating_${x.id}">Valoración</label><select id="revRating_${x.id}"><option value="5">★★★★★ Muy bien</option><option value="4">★★★★ Bien</option><option value="3">★★★ Regular</option><option value="2">★★ Mal</option><option value="1">★ Muy mal</option></select>
+   <label for="revText_${x.id}">Tu experiencia</label><textarea id="revText_${x.id}" rows="2" maxlength="500" placeholder="Cómo fue el trato y el servicio"></textarea>
+   <button class="green" onclick="submitServiceReview('${x.id}')">Publicar valoración</button></div>`}).join("")}</section>`;
+ }
+ $("view").innerHTML=`<section class="card"><h2>Servicios de confianza</h2>
+ <p class="muted">Profesionales del tablón de ${esc(c.name)}. CommonNest solo los presenta: no garantiza el trabajo ni el precio. Acuerda siempre el presupuesto antes de empezar.</p>
+ <div class="svcCats" role="group" aria-label="Categorías">${cats.map((x,i)=>`<button type="button" class="${svcCat===x?"on":"soft"}" aria-pressed="${svcCat===x}" onclick="svcSetCat(${i})">${esc(x)}</button>`).join("")}</div>
+ ${cards}</section>${extra}`}
+const svcPeriodOf=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01"};
+async function contactService(id,channel){const d=svcData();const p=d.providers.find(x=>x.id===id);if(!p)return;
+ try{
+  if(LIVE)await liveRpc("service_contact_register",{p_provider:id,p_channel:channel});
+  else{const me=currentNeighbor();const recent=S.serviceContacts.find(x=>x.providerId===id&&x.neighborId===currentNeighborId&&Date.now()-x.createdAt<86400000);
+   if(!recent)S.serviceContacts.unshift({id:uid(),communityId:currentId,providerId:id,neighborId:currentNeighborId,name:me?.name||"",home:me?.home||"",channel,createdAt:Date.now()})}
+ }catch(e){liveErr(e);return}
+ if(channel==="whatsapp"){const phone=normalizeWhatsAppPhone(p.whatsapp||p.phone);
+  if(phone)window.open("https://wa.me/"+phone+"?text="+encodeURIComponent("Hola, te contacto desde el tablón de servicios de mi urbanización en CommonNest."),"_blank","noopener")}
+ else if(p.phone)location.href="tel:"+p.phone.replace(/[^+0-9]/g,"");
+ svcRefresh("Aviso registrado. Cuando termine el servicio, podrás valorarlo aquí.")}
+async function submitServiceReview(contactId){const rating=+$("revRating_"+contactId)?.value||0;
+ const text=($("revText_"+contactId)?.value||"").trim();
+ try{
+  if(LIVE)await liveRpc("service_review_create",{p_contact:contactId,p_rating:rating,p_text:text});
+  else{const x=S.serviceContacts.find(y=>y.id===contactId);if(!x)return;
+   if(S.serviceReviews.some(r=>r.contactId===contactId))return toast("Ya valoraste este aviso");
+   S.serviceReviews.unshift({id:uid(),communityId:currentId,contactId,providerId:x.providerId,name:x.name,home:x.home,rating,text,status:"visible",createdAt:Date.now()})}
+  svcRefresh("Valoración publicada. Gracias por ayudar a tus vecinos.")
+ }catch(e){liveErr(e)}}
+function svcSetCat(i){const d=svcData();const cats=["Todas",...new Set([...SVC_CATS,...d.providers.map(p=>p.category)])];svcCat=cats[i]||"Todas";render()}
+function editServiceProvider(id){svcEditId=id;render()}
+async function saveServiceProvider(){const c=comm();const name=$("svcName").value.trim(),category=$("svcCategory").value,
+ phone=$("svcPhone").value.trim(),whatsapp=$("svcWhatsapp").value.trim(),zone=$("svcZone").value.trim(),
+ note=$("svcNote").value.trim(),fee=+$("svcFee").value||0;
+ if(name.length<2)return toast("Pon el nombre del profesional");
+ if(!phone&&!whatsapp)return toast("Pon un teléfono o WhatsApp de contacto");
+ if(fee<10||fee>15)return toast("La cuota debe estar entre 10 y 15 €/mes");
+ try{
+  if(LIVE)await liveRpc("service_provider_save",{p_id:svcEditId,p_community:c.id,p_name:name,p_category:category,p_phone:phone,p_whatsapp:whatsapp,p_zone:zone,p_note:note,p_fee:fee});
+  else if(svcEditId){Object.assign(S.serviceProviders.find(p=>p.id===svcEditId),{name,category,phone,whatsapp,zone,note,fee})}
+  else S.serviceProviders.unshift({id:uid(),communityId:c.id,name,category,phone,whatsapp,zone,note,fee,status:"active"});
+  svcEditId=null;svcRefresh("Profesional guardado en el tablón")
+ }catch(e){liveErr(e)}}
+async function setServiceStatus(id,status){
+ if(status==="removed"&&!confirm("¿Retirar a este profesional del tablón? Dejará de verse para los vecinos."))return;
+ try{
+  if(LIVE)await liveRpc("service_provider_set_status",{p_id:id,p_status:status});
+  else{const p=S.serviceProviders.find(x=>x.id===id);if(p)p.status=status}
+  svcRefresh(status==="active"?"Profesional de vuelta en el tablón":status==="paused"?"Profesional en pausa":"Profesional retirado del tablón")
+ }catch(e){liveErr(e)}}
+async function declareServiceMonth(id,paid){const period=svcPeriod();
+ try{
+  if(LIVE)await liveRpc("service_month_declare",{p_provider:id,p_period:period,p_paid:paid});
+  else{const m=S.serviceMonths.find(x=>x.providerId===id&&x.period===period);
+   if(m)m.status=paid?"declared_paid":"pending";
+   else S.serviceMonths.push({providerId:id,period,status:paid?"declared_paid":"pending"})}
+  svcRefresh(paid?"Cuota declarada pagada":"Cuota marcada pendiente")
+ }catch(e){liveErr(e)}}
+async function moderateServiceReview(id,hidden){
+ try{
+  if(LIVE)await liveRpc("service_review_moderate",{p_review:id,p_hidden:hidden});
+  else{const r=S.serviceReviews.find(x=>x.id===id);if(r)r.status=hidden?"hidden":"visible"}
+  svcRefresh(hidden?"Valoración oculta":"Valoración visible")
+ }catch(e){liveErr(e)}}
+
+/* ===== Tablón de anuncios / mercadillo (v4.12.31) ===== */
+const BOARD_KINDS={vendo:"Vendo",alquilo:"Alquilo",busco:"Busco",regalo:"Regalo"};
+const BOARD_CATS={garaje:"Garaje",mobiliario:"Mobiliario",electrodomesticos:"Electrodomésticos",otros:"Otros"};
+let boardData=null,boardKind="todos",boardCat="todas",boardQuery="",boardMine=false,boardEditId=null;
+function boardMap(b){return{manager:!!b.manager,me:b.me||null,ads:(b.ads||[]).map(a=>({id:a.id,communityId:a.community_id,authorId:a.author_user_id,name:a.author_name||"",home:a.home||"",kind:a.kind,category:a.category,title:a.title||"",description:a.description||"",price:a.price==null?null:+a.price,phone:a.contact_phone||"",whatsapp:a.contact_whatsapp||"",status:a.status,expiresAt:msOf(a.expires_at),createdAt:msOf(a.created_at)}))}}
+function boardAds(){const c=comm();if(!c)return[];
+ if(LIVE)return boardData&&boardData.communityId===c.id?boardData.data.ads:[];
+ return S.boardAds.filter(a=>a.communityId===c.id&&(role==="admin"||a.authorId===currentNeighborId||(a.status==="active"&&a.expiresAt>Date.now())))}
+function ensureBoard(){const c=comm();if(!LIVE||!c)return true;
+ if(boardData&&boardData.communityId===c.id)return !boardData.loading;
+ boardData={communityId:c.id,loading:true,data:{manager:false,me:null,ads:[]}};
+ liveRpc("board_list",{p_community:c.id}).then(b=>{boardData={communityId:c.id,loading:false,data:boardMap(b||{})};if(tab==="tablon")render()})
+ .catch(e=>{boardData={communityId:c.id,loading:false,error:true,data:{manager:false,me:null,ads:[]}};if(tab==="tablon")render();liveErr(e)});
+ return false}
+async function boardRefresh(msg){boardData=null;if(msg)toast(msg);render()}
+const boardIsMine=a=>LIVE?!!(boardData&&boardData.data.me&&a.authorId===boardData.data.me):a.authorId===currentNeighborId;
+const boardPrice=a=>a.kind==="regalo"?"Gratis":a.price==null?"Precio a convenir":money(a.price)+(a.kind==="alquilo"?"/mes":"");
+const boardStatusLabel=a=>a.status==="sold"?(a.kind==="alquilo"?"Alquilado":a.kind==="busco"?"Conseguido":a.kind==="regalo"?"Entregado":"Vendido"):a.status==="hidden"?"Oculto por administración":a.status==="removed"?"Retirado":a.expiresAt<=Date.now()?"Caducado":"Activo";
+function boardCard(a,admin){const mine=boardIsMine(a),expired=a.expiresAt<=Date.now();
+ return `<div class="card turn"><div><span class="pill free">${BOARD_KINDS[a.kind]||esc(a.kind)}</span> <span class="pill pending">${BOARD_CATS[a.category]||esc(a.category)}</span> <b>${esc(a.title)}</b>
+ <br><span class="boardPrice">${boardPrice(a)}</span> <span class="muted">· ${esc(a.name||"Vecino")}${a.home?" · "+esc(a.home):""} · ${fmtDateTime(a.createdAt)}</span>
+ ${a.description?`<br>${esc(a.description)}`:""}
+ <br><span class="muted">${mine||admin?boardStatusLabel(a)+" · ":""}${a.status==="active"&&!expired?"Caduca el "+fmtDateTime(a.expiresAt):""}</span></div>
+ <div class="row">${!mine&&a.status==="active"&&!expired?`${a.phone?`<button class="green" onclick="contactBoardAd('${a.id}','phone')">Llamar ${esc(a.phone)}</button>`:""}${a.whatsapp?`<button class="green" onclick="contactBoardAd('${a.id}','whatsapp')">WhatsApp</button>`:""}`:""}
+ ${mine&&a.status!=="removed"?`<button class="soft" onclick="editBoardAd('${a.id}')">Editar</button>
+ ${a.status==="active"?`<button class="soft" onclick="setBoardStatus('${a.id}','sold')">Marcar ${a.kind==="alquilo"?"alquilado":a.kind==="regalo"?"entregado":"vendido"}</button>`:""}
+ ${a.status==="active"||a.status==="sold"?`<button class="soft" onclick="renewBoardAd('${a.id}')">${expired||a.status==="sold"?"Volver a publicar":"Renovar 30 días"}</button>`:""}
+ <button class="dangerSoft" onclick="setBoardStatus('${a.id}','removed')">Retirar anuncio</button>`:""}
+ ${admin&&!mine?`${a.status!=="hidden"&&a.status!=="removed"?`<button class="soft" onclick="setBoardStatus('${a.id}','hidden')">Ocultar anuncio</button>`:""}
+ ${a.status==="hidden"?`<button class="green" onclick="setBoardStatus('${a.id}','active')">Mostrar anuncio</button>`:""}
+ ${a.status!=="removed"?`<button class="dangerSoft" onclick="setBoardStatus('${a.id}','removed')">Retirar anuncio</button>`:""}`:""}
+ </div></div>`}
+function viewBoard(){const c=comm();if(!c)return;const admin=role==="admin";
+ if(!ensureBoard()){$("view").innerHTML='<section class="card"><h2>Tablón de anuncios</h2><p class="muted">Cargando…</p></section>';return}
+ if(boardData&&boardData.error&&LIVE){$("view").innerHTML='<section class="card"><h2>Tablón de anuncios</h2><p class="muted">No se ha podido cargar el tablón. Inténtalo otra vez en unos minutos.</p></section>';return}
+ const q=foldText(boardQuery);
+ const ads=boardAds().filter(a=>(boardKind==="todos"||a.kind===boardKind)&&(boardCat==="todas"||a.category===boardCat)
+  &&(!boardMine||boardIsMine(a))
+  &&(!q||foldText(a.title+" "+a.description+" "+(BOARD_CATS[a.category]||"")).includes(q)));
+ const edit=boardAds().find(a=>a.id===boardEditId&&boardIsMine(a));
+ const form=admin?"":`<section class="card" id="boardForm"><h2>${edit?"Editar anuncio":"Publicar anuncio"}</h2>
+ <div class="grid"><div><label for="bdKind">Tipo</label><select id="bdKind">${Object.entries(BOARD_KINDS).map(([k,v])=>`<option value="${k}" ${k===(edit?.kind||"vendo")?"selected":""}>${v}</option>`).join("")}</select></div>
+ <div><label for="bdCategory">Categoría</label><select id="bdCategory">${Object.entries(BOARD_CATS).map(([k,v])=>`<option value="${k}" ${k===(edit?.category||"otros")?"selected":""}>${v}</option>`).join("")}</select></div>
+ <div><label for="bdTitle">Título</label><input id="bdTitle" maxlength="80" value="${esc(edit?.title||"")}" placeholder="Plaza de garaje, sofá, nevera…"></div>
+ <div><label for="bdPrice">Precio (€, opcional)</label><input id="bdPrice" type="number" min="0" step="1" inputmode="decimal" value="${edit&&edit.price!=null?edit.price:""}" placeholder="Sin precio = a convenir"></div>
+ <div><label for="bdPhone">Teléfono de contacto</label><input id="bdPhone" type="tel" value="${esc(edit?.phone||"")}" placeholder="600 000 000"></div>
+ <div><label for="bdWhatsapp">WhatsApp</label><input id="bdWhatsapp" type="tel" value="${esc(edit?.whatsapp||"")}" placeholder="600 000 000"></div></div>
+ <label for="bdDescription">Descripción</label><textarea id="bdDescription" rows="3" maxlength="1000" placeholder="Estado, medidas, planta del garaje, cuándo se puede ver…">${esc(edit?.description||"")}</textarea>
+ <p class="muted">Tu contacto solo lo ven los vecinos de ${esc(c.name)}. El anuncio caduca a los 30 días y puedes renovarlo. Máximo 5 anuncios activos.</p>
+ <div class="row"><button class="green" onclick="saveBoardAd()">${edit?"Guardar cambios":"Publicar anuncio"}</button>${edit?'<button class="soft" onclick="editBoardAd(null)">Cancelar edición</button>':""}</div></section>`;
+ $("view").innerHTML=`<section class="card"><h2>Tablón de anuncios</h2>
+ <p class="muted">Mercadillo entre vecinos de ${esc(c.name)}: se vende, se alquila, se busca y se regala. CommonNest no intermedia en el pago ni en la entrega. <b>No pagues por adelantado</b> a quien no conozcas: queda en persona y revisa lo que compras.</p>
+ <div class="grid"><div><label for="bdSearch">Buscar</label><input id="bdSearch" type="search" value="${esc(boardQuery)}" placeholder="Garaje, sofá, bici…" oninput="boardSearch(this)"></div>
+ <div><label for="bdKindFilter">Tipo</label><select id="bdKindFilter" onchange="boardSetFilter()"><option value="todos">Todos</option>${Object.entries(BOARD_KINDS).map(([k,v])=>`<option value="${k}" ${k===boardKind?"selected":""}>${v}</option>`).join("")}</select></div>
+ <div><label for="bdCatFilter">Categoría</label><select id="bdCatFilter" onchange="boardSetFilter()"><option value="todas">Todas</option>${Object.entries(BOARD_CATS).map(([k,v])=>`<option value="${k}" ${k===boardCat?"selected":""}>${v}</option>`).join("")}</select></div></div>
+ ${admin?"":`<label class="boardMine"><input type="checkbox" id="bdMine" ${boardMine?"checked":""} onchange="boardSetFilter()"> Solo mis anuncios</label>`}
+ <div id="boardList">${ads.length?ads.map(a=>boardCard(a,admin)).join(""):'<p class="muted">No hay anuncios con ese filtro. Sé el primero en publicar.</p>'}</div></section>${form}`}
+function boardSearch(el){boardQuery=el.value;const box=$("boardList");if(!box)return;
+ const admin=role==="admin",q=foldText(boardQuery);
+ const ads=boardAds().filter(a=>(boardKind==="todos"||a.kind===boardKind)&&(boardCat==="todas"||a.category===boardCat)
+  &&(!boardMine||boardIsMine(a))&&(!q||foldText(a.title+" "+a.description+" "+(BOARD_CATS[a.category]||"")).includes(q)));
+ box.innerHTML=ads.length?ads.map(a=>boardCard(a,admin)).join(""):'<p class="muted">No hay anuncios con ese filtro.</p>'}
+function boardSetFilter(){boardKind=$("bdKindFilter")?.value||"todos";boardCat=$("bdCatFilter")?.value||"todas";
+ boardMine=!!$("bdMine")?.checked;render()}
+function editBoardAd(id){boardEditId=id;render();
+ if(id)setTimeout(()=>$("boardForm")?.scrollIntoView({behavior:"smooth",block:"start"}),50)}
+async function saveBoardAd(){const c=comm();const kind=$("bdKind").value,category=$("bdCategory").value,
+ title=$("bdTitle").value.trim(),description=$("bdDescription").value.trim(),
+ priceRaw=$("bdPrice").value.trim(),price=priceRaw===""?null:+priceRaw,
+ phone=$("bdPhone").value.trim(),whatsapp=$("bdWhatsapp").value.trim();
+ if(title.length<3)return toast("Pon un título claro al anuncio");
+ if(price!==null&&(!(price>=0)||price>999999))return toast("Precio no válido");
+ if(!phone&&!whatsapp)return toast("Pon un teléfono o WhatsApp de contacto");
+ try{
+  if(LIVE)await liveRpc("board_ad_save",{p_id:boardEditId,p_community:c.id,p_kind:kind,p_category:category,p_title:title,p_description:description,p_price:price,p_phone:phone,p_whatsapp:whatsapp});
+  else if(boardEditId){const a=S.boardAds.find(x=>x.id===boardEditId);if(a)Object.assign(a,{kind,category,title,description,price:kind==="regalo"?null:price,phone,whatsapp})}
+  else{if(S.boardAds.filter(a=>a.communityId===c.id&&a.authorId===currentNeighborId&&a.status==="active"&&a.expiresAt>Date.now()).length>=5)
+    return toast("Tienes 5 anuncios activos: retira o marca vendido alguno antes");
+   const me=currentNeighbor();
+   S.boardAds.unshift({id:uid(),communityId:c.id,authorId:currentNeighborId,name:me?.name||"",home:me?.home||"",kind,category,title,description,price:kind==="regalo"?null:price,phone,whatsapp,status:"active",expiresAt:Date.now()+30*86400000,createdAt:Date.now()})}
+  boardEditId=null;boardRefresh("Anuncio publicado en el tablón")
+ }catch(e){liveErr(e)}}
+async function setBoardStatus(id,status){
+ if(status==="removed"&&!confirm("¿Retirar este anuncio del tablón? Dejará de verse para los vecinos."))return;
+ try{
+  if(LIVE)await liveRpc("board_ad_set_status",{p_id:id,p_status:status});
+  else{const a=S.boardAds.find(x=>x.id===id);if(a){a.status=status;if(status==="active"&&a.expiresAt<=Date.now())a.expiresAt=Date.now()+30*86400000}}
+  boardRefresh(status==="sold"?"Anuncio marcado como vendido":status==="hidden"?"Anuncio oculto":status==="active"?"Anuncio visible otra vez":"Anuncio retirado")
+ }catch(e){liveErr(e)}}
+async function renewBoardAd(id){
+ try{
+  if(LIVE)await liveRpc("board_ad_renew",{p_id:id});
+  else{const a=S.boardAds.find(x=>x.id===id);if(a){a.status="active";a.expiresAt=Date.now()+30*86400000}}
+  boardRefresh("Anuncio renovado 30 días")
+ }catch(e){liveErr(e)}}
+function contactBoardAd(id,channel){const a=boardAds().find(x=>x.id===id);if(!a)return;
+ if(channel==="whatsapp"){const phone=normalizeWhatsAppPhone(a.whatsapp||a.phone);
+  if(phone)window.open("https://wa.me/"+phone+"?text="+encodeURIComponent("Hola, te escribo por tu anuncio «"+a.title+"» del tablón de la urbanización en CommonNest."),"_blank","noopener")}
+ else if(a.phone)location.href="tel:"+a.phone.replace(/[^+0-9]/g,"")}
+
 
 /* --- Entrada en vivo --- */
 const _home=home,_createAdmin=createAdmin,_loginAdmin=loginAdmin,_logout=logout,_acceptInvite=acceptInvite;
