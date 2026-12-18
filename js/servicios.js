@@ -4,7 +4,12 @@
 const SVC_CATS=["Fontanería","Electricidad","Cerrajería","Pintura","Albañilería","Carpintería","Climatización","Limpieza","Jardinería","Empleadas de hogar","Otros"];
 let svcBoard=null,svcCat="Todas",svcEditId=null;
 /* URL pública de HomeControlPro: rellenar al publicar (sin barra final). Vacía = sin enlace externo todavía. */
-const HOMECONTROLPRO_URL="";
+const HOMECONTROLPRO_URL=""; /* Rellenar con la dirección pública de HomeControlPro al publicarla. */
+const HCP_BACKEND_URL="https://bxpptrxwmjyaqtpxagoa.supabase.co";
+const HCP_BACKEND_KEY="sb_publishable_-H5GGzFvfO09AsE7NM2CRw_nB01fD9O"; /* clave pública/publishable de HomeControlPro: solo lee disponibilidad opt-in */
+let svcHcp=[];
+async function svcFetchHcp(){try{const r=await fetch(HCP_BACKEND_URL+"/rest/v1/disponibilidad_commonnest?optin=eq.true&select=nombre,perfil,dias,desde,hasta,comunidad",{headers:{apikey:HCP_BACKEND_KEY,Authorization:"Bearer "+HCP_BACKEND_KEY}});if(r.ok)svcHcp=await r.json()}catch(e){}}
+const svcHcpProviders=()=>{const c=comm();const norm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();return svcHcp.filter(x=>!x.comunidad||norm(x.comunidad)===norm(c&&c.name)).map((x,i)=>({id:"hcp-"+i,communityId:c&&c.id,name:x.nombre,category:"Empleadas de hogar",phone:"",whatsapp:"",zone:x.comunidad||"",note:"",availability:[x.dias,x.desde&&x.hasta?x.desde+"–"+x.hasta:""].filter(Boolean).join(" · "),profiles:x.perfil||"",optIn:true,fee:0,status:"active"}))};
 const svcHomeLinkHtml=()=>HOMECONTROLPRO_URL?`<div class="row"><a class="btn green" href="${esc(HOMECONTROLPRO_URL)}" target="_blank" rel="noopener noreferrer">Abrir HomeControlPro</a></div>`:"";
 const SVC_HOME_PROFILES=["Limpieza","Cocina","Cuidado de niños","Cuidado de mayores","Plancha","Interna","Por horas"];
 const svcStars=n=>{const r=Math.round(+n||0);return "★".repeat(r)+"☆".repeat(Math.max(0,5-r))};
@@ -15,7 +20,7 @@ function svcMapBoard(b){return{
  contacts:(b.contacts||[]).map(c=>({id:c.id,providerId:c.provider_id,name:c.neighbor_name||"",home:c.home||"",channel:c.channel,createdAt:msOf(c.created_at)})),
  months:(b.months||[]).map(m=>({providerId:m.provider_id,period:String(m.period_month).slice(0,10),status:m.payment_status}))}}
 function svcData(){const c=comm();if(!c)return{providers:[],reviews:[],contacts:[],months:[]};
- if(LIVE)return svcBoard&&svcBoard.communityId===c.id?svcBoard.data:{providers:[],reviews:[],contacts:[],months:[]};
+ if(LIVE){const base=svcBoard&&svcBoard.communityId===c.id?svcBoard.data:{providers:[],reviews:[],contacts:[],months:[]};return{...base,providers:[...base.providers,...svcHcpProviders()]}}
  return{providers:S.serviceProviders.filter(p=>p.communityId===c.id),
   reviews:S.serviceReviews.filter(r=>r.communityId===c.id),
   contacts:S.serviceContacts.filter(x=>x.communityId===c.id),
@@ -23,7 +28,7 @@ function svcData(){const c=comm();if(!c)return{providers:[],reviews:[],contacts:
 function ensureServices(){const c=comm();if(!LIVE||!c)return true;
  if(svcBoard&&svcBoard.communityId===c.id)return !svcBoard.loading;
  svcBoard={communityId:c.id,loading:true,data:{providers:[],reviews:[],contacts:[],months:[]}};
- liveRpc("services_board",{p_community:c.id}).then(b=>{svcBoard={communityId:c.id,loading:false,data:svcMapBoard(b||{})};if(tab==="servicios"||adminInternalView==="servicios")render()})
+ Promise.all([liveRpc("services_board",{p_community:c.id}),svcFetchHcp()]).then(([b])=>b).then(b=>{svcBoard={communityId:c.id,loading:false,data:svcMapBoard(b||{})};if(tab==="servicios"||adminInternalView==="servicios")render()})
  .catch(e=>{svcBoard={communityId:c.id,loading:false,error:true,data:{providers:[],reviews:[],contacts:[],months:[]}};if(tab==="servicios"||adminInternalView==="servicios")render();liveErr(e)});
  return false}
 async function svcRefresh(msg){svcBoard=null;if(msg)toast(msg);render()}
