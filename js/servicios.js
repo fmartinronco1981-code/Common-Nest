@@ -10,7 +10,7 @@ const SVC_HOME_PROFILES=["Limpieza","Cocina","Cuidado de niños","Cuidado de may
 const svcStars=n=>{const r=Math.round(+n||0);return "★".repeat(r)+"☆".repeat(Math.max(0,5-r))};
 const svcPeriod=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01"};
 function svcMapBoard(b){return{
- providers:(b.providers||[]).map(p=>({id:p.id,communityId:p.community_id,name:p.name,category:p.category,phone:p.phone||"",whatsapp:p.whatsapp||"",zone:p.zone_text||"",note:p.note||"",fee:+p.monthly_fee||0,status:p.status})),
+ providers:(b.providers||[]).map(p=>({id:p.id,communityId:p.community_id,name:p.name,category:p.category,phone:p.phone||"",whatsapp:p.whatsapp||"",zone:p.zone_text||"",note:p.note||"",availability:p.availability_text||"",profiles:p.home_profiles||"",optIn:p.home_opt_in!==false,fee:+p.monthly_fee||0,status:p.status})),
  reviews:(b.reviews||[]).map(r=>({id:r.id,contactId:r.contact_id,providerId:r.provider_id,name:r.neighbor_name||"",home:r.home||"",rating:+r.rating||0,text:r.review_text||"",status:r.status,createdAt:msOf(r.created_at)})),
  contacts:(b.contacts||[]).map(c=>({id:c.id,providerId:c.provider_id,name:c.neighbor_name||"",home:c.home||"",channel:c.channel,createdAt:msOf(c.created_at)})),
  months:(b.months||[]).map(m=>({providerId:m.provider_id,period:String(m.period_month).slice(0,10),status:m.payment_status}))}}
@@ -45,14 +45,14 @@ function viewServices(){const c=comm();if(!c)return;const admin=role==="admin";
  const cards=visible.length?visible.map(p=>{const a=svcAvg(p,d.reviews);const ms=admin?monthState(p):null;
   return `<div class="card turn"><div><b>${esc(p.name)}</b> <span class="pill free">${esc(p.category)}</span>${p.status!=="active"?` <span class="pill pending">${p.status==="paused"?"En pausa":"Retirado"}</span>`:""}
   <br><span class="muted">${a?`<span class="svcStars">${svcStars(a.avg)}</span> ${a.avg.toFixed(1).replace(".",",")} (${a.n} ${a.n===1?"valoración":"valoraciones"})`:"Sin valoraciones todavía"}${p.zone?" · "+esc(p.zone):""}</span>
-  ${p.note?`<br>${esc(p.note)}`:""}
+  ${p.note?`<br>${esc(p.note)}`:""}${p.category==="Empleadas de hogar"&&p.availability?`<br><span class="muted">Disponibilidad: ${esc(p.availability)}</span>`:""}${p.category==="Empleadas de hogar"&&p.profiles?`<br><span class="muted">Perfil: ${esc(p.profiles)}</span>`:""}
   ${admin?`<br><span class="muted">Cuota ${money(p.fee)}/mes solo si hay aviso · ${ms.label} (${ms.n} ${ms.n===1?"aviso":"avisos"})</span>`:""}
   <details><summary>Valoraciones de vecinos</summary>${svcReviewsHtml(p,d.reviews,admin)}</details></div>
   ${admin?`<div class="row"><button class="soft" onclick="editServiceProvider('${p.id}')">Editar</button>
    ${p.status==="active"?`<button class="soft" onclick="setServiceStatus('${p.id}','paused')">Pausar</button>`:`<button class="green" onclick="setServiceStatus('${p.id}','active')">Volver al tablón</button>`}
    ${p.status!=="removed"?`<button class="dangerSoft" onclick="setServiceStatus('${p.id}','removed')">Retirar del tablón</button>`:""}
    ${ms.n?`<button class="${ms.paid?"soft":"green"}" onclick="declareServiceMonth('${p.id}',${!ms.paid})">${ms.paid?"Marcar cuota pendiente":"Declarar cuota pagada"}</button>`:""}</div>`
-  :`<div class="row">${p.phone?`<button class="green" onclick="contactService('${p.id}','phone')">Llamar ${esc(p.phone)}</button>`:""}
+  :`<div class="row">${p.category==="Empleadas de hogar"?`<button class="green" onclick="svcSelectHomeEmployee('${p.id}')">Seleccionar empleada</button>`:""}${p.phone?`<button class="green" onclick="contactService('${p.id}','phone')">Llamar ${esc(p.phone)}</button>`:""}
    ${p.whatsapp?`<button class="green" onclick="contactService('${p.id}','whatsapp')">WhatsApp</button>`:""}</div>`}
   </div>`}).join(""):(svcCat==="Empleadas de hogar"
    ?`<section class="card"><h3>Todavía no hay empleadas de hogar en tu urbanización</h3><p class="muted">Cuando una empleada se apunte aparecerá aquí con su perfil: ${SVC_HOME_PROFILES.join(", ").toLowerCase()}. El contacto es gratis para las dos partes y a la empleada no se le cobra nada por aparecer ni por conseguir trabajo.</p><p class="muted">Si contratas a una, HomeControlPro te ayuda a gestionarlo: alta guiada en Seguridad Social, coste mensual según horas, nómina, vacaciones y avisos de cambios. CommonNest solo pone en contacto; la contratación y el alta son responsabilidad del propietario.</p>${svcHomeLinkHtml()}</section>`
@@ -99,6 +99,7 @@ async function submitServiceReview(contactId){const rating=+$("revRating_"+conta
    S.serviceReviews.unshift({id:uid(),communityId:currentId,contactId,providerId:x.providerId,name:x.name,home:x.home,rating,text,status:"visible",createdAt:Date.now()})}
   svcRefresh("Valoración publicada. Gracias por ayudar a tus vecinos.")
  }catch(e){liveErr(e)}}
+function svcSelectHomeEmployee(id){if(!HOMECONTROLPRO_URL)return toast("HomeControlPro todavía no está enlazado: falta su dirección pública");window.open(HOMECONTROLPRO_URL+"/?empleada="+encodeURIComponent(id),"_blank","noopener")}
 function svcSetCatHome(){svcCat="Empleadas de hogar";render();setTimeout(()=>$("svcCards")?.scrollIntoView({behavior:"smooth",block:"start"}),50)}
 function svcSetCat(i){const d=svcData();const cats=["Todas",...new Set([...SVC_CATS,...d.providers.map(p=>p.category)])];svcCat=cats[i]||"Todas";render()}
 function editServiceProvider(id){svcEditId=id;render()}
