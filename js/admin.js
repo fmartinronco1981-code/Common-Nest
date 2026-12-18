@@ -592,8 +592,8 @@ function viewMoney(){const c=comm();const all=S.reservations.filter(r=>!r._occ&&
  </section>
  <section class="card"><h2>Suscripción CommonNest</h2><p class="muted">Precio por urbanización.</p>
 ${c.subscription?`<p><b>${money(subscriptionMonthlyAmount(c.subscription))}/mes</b> · Estado <b>${esc(c.subscription.status)}</b><br>Inicio <b>${fmt(c.subscription.starts_on)}</b> · Renovación <b>${fmt(c.subscription.renews_on)}</b></p>`
-:LIVE?`<p><b>${money(subscriptionMonthlyAmount(null,c.price,c.status))}/mes</b> · Estado <b>${esc(c.status==="Mes gratis"?"Pendiente":c.status)}</b><br>Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p>`
-:`<p><b>${money(subscriptionMonthlyAmount(null,c.price,c.status))}/mes</b> · Estado <b>${esc(c.status==="Mes gratis"?"Pendiente":c.status)}</b><br>Renovación <b>${fmt(c.renewalDate||c.trialEnds)}</b></p>
+:LIVE?`<p><b>${money(subscriptionMonthlyAmount(null,c.price,c.status))}/mes</b> · Estado <b>${esc(c.status==="Mes gratis"?"Pendiente":c.status)}</b><br>Renovación <b>${fmtY(c.renewalDate||c.trialEnds)}</b></p>`
+:`<p><b>${money(subscriptionMonthlyAmount(null,c.price,c.status))}/mes</b> · Estado <b>${esc(c.status==="Mes gratis"?"Pendiente":c.status)}</b><br>Renovación <b>${fmtY(c.renewalDate||c.trialEnds)}</b></p>
 <div class="grid"><div><label>Estado</label><select id="subStatus">${["Pendiente","Activa","Pausada","Cancelada"].map(x=>`<option ${x===(c.status==="Mes gratis"?"Pendiente":c.status)?"selected":""}>${x}</option>`).join("")}</select></div>
 <div><label>Precio suscripción (€/mes)</label><input id="subPrice" type="number" min="0" step="0.01" value="${subscriptionMonthlyAmount(null,c.price,c.status)}"></div>
 <div><label>Fecha de renovación</label><input id="subRenewal" type="date" value="${c.renewalDate||c.trialEnds||""}"></div></div>
