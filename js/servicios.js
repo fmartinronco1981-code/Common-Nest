@@ -19,8 +19,8 @@ function svcData(){const c=comm();if(!c)return{providers:[],reviews:[],contacts:
 function ensureServices(){const c=comm();if(!LIVE||!c)return true;
  if(svcBoard&&svcBoard.communityId===c.id)return !svcBoard.loading;
  svcBoard={communityId:c.id,loading:true,data:{providers:[],reviews:[],contacts:[],months:[]}};
- liveRpc("services_board",{p_community:c.id}).then(b=>{svcBoard={communityId:c.id,loading:false,data:svcMapBoard(b||{})};if(tab==="servicios")render()})
- .catch(e=>{svcBoard={communityId:c.id,loading:false,error:true,data:{providers:[],reviews:[],contacts:[],months:[]}};if(tab==="servicios")render();liveErr(e)});
+ liveRpc("services_board",{p_community:c.id}).then(b=>{svcBoard={communityId:c.id,loading:false,data:svcMapBoard(b||{})};if(tab==="servicios"||adminInternalView==="servicios")render()})
+ .catch(e=>{svcBoard={communityId:c.id,loading:false,error:true,data:{providers:[],reviews:[],contacts:[],months:[]}};if(tab==="servicios"||adminInternalView==="servicios")render();liveErr(e)});
  return false}
 async function svcRefresh(msg){svcBoard=null;if(msg)toast(msg);render()}
 function svcReviewsHtml(p,reviews,admin){const list=reviews.filter(r=>r.providerId===p.id&&(admin||r.status==="visible"));
