@@ -32,11 +32,11 @@ function normalizeInviteUrl(){
  if(pendingAdminToken&&q.get("admin")!==pendingAdminToken){q.set("admin",pendingAdminToken);changed=true}
  if(changed||location.hash)history.replaceState(null,"",location.pathname+"?"+q.toString());
 }
-let role=null,currentId=null,currentNeighborId=null,pendingInviteToken=inviteTokenFromUrl("invitacion"),pendingAdminToken=inviteTokenFromUrl("admin"),liveAdminPreview=null,liveAdminPreviewState=pendingAdminToken?"loading":"none",liveInvitePreviewState=pendingInviteToken?"loading":"none",pendingFilter="all",tab="pendientes",selDate=addD(1),selZone=null,monthOff=0,accepted=false,pendingTurn=null,pendingRange=null,selStart=null,selDuration=90,extraSel={},settingsTab="normas",importPreview=null,adminCalendarOpen=false,adminInside=false,urbSearch="",urbSort="pendientes";
+let role=null,currentId=null,currentNeighborId=null,pendingInviteToken=inviteTokenFromUrl("invitacion"),pendingAdminToken=inviteTokenFromUrl("admin"),liveAdminPreview=null,liveAdminPreviewState=pendingAdminToken?"loading":"none",liveInvitePreviewState=pendingInviteToken?"loading":"none",pendingFilter="all",tab="pendientes",selDate=addD(1),selZone=null,monthOff=0,accepted=false,pendingTurn=null,pendingRange=null,selStart=null,selDuration=90,extraSel={},settingsTab="normas",importPreview=null,adminCalendarOpen=false,adminInside=false,urbSearch="",urbSort="pendientes",adminInternalView=null;
 const save=()=>{if(APP_CONFIG.backendUrl&&APP_CONFIG.publicKey)return;localStorage.setItem("communityhub_v4_1",JSON.stringify(S))};
 const currentNeighbor=()=>S.neighbors.find(n=>n.id===currentNeighborId)||null;
 let navReady=false,skipNavRestore=false,renderCache=null;
-const NAV_PREFIX="commonnest_nav_v1_",ADMIN_TABS=["pendientes","vecinos","servicios","tablon","dinero","ajustes"],NEIGHBOR_TABS=["calendario","mis","servicios","tablon","avisos"],SETTINGS_TABS=["normas","precios","avisos","zonas","comunidad"];
+const NAV_PREFIX="commonnest_nav_v1_",ADMIN_TABS=["pendientes","vecinos","dinero","ajustes"],NEIGHBOR_TABS=["calendario","mis","servicios","tablon","avisos"],SETTINGS_TABS=["normas","precios","avisos","zonas","comunidad","gestion"];
 function navOwner(){try{if(LIVE)return liveUser?.id||null}catch(e){}return role==="admin"?"local-admin":role==="neighbor"&&currentNeighborId?"local-neighbor-"+currentNeighborId:null}
 function saveNav(){if(!navReady||!role||pendingInviteToken||pendingAdminToken)return;const owner=navOwner();if(!owner)return;
  try{localStorage.setItem(NAV_PREFIX+owner,JSON.stringify({role,currentId,currentNeighborId,adminInside:role==="admin"?!!adminInside:false,tab,settingsTab}))}catch(e){}}
@@ -219,7 +219,7 @@ function openReservationDetail(id){const r=S.reservations.find(x=>x.id===id);if(
 function openManage(id,cid){if(id&&S.reservations.some(r=>r.id===id))return openReservationDetail(id);openCommunity(cid||currentId)}
 function updateHeader(){const h=$("appHeader");if(!h)return;const c=currentId?comm():null;const allComms=role==="admin"&&!adminInside;const shown=allComms?null:c;applyCommunityColor(shown);const z=c&&adminInside?zone():null;const nav=$("appTabs");const pend=pendingCount(role==="admin"?(adminInside?shown?.id:null):shown?.id);const urbNav=role==="admin"&&adminInside?urbanisationNavTargets():null;
  if(!c&&role!=="admin"){if(nav){nav.className="tabs";nav.innerHTML=""}h.innerHTML=`<div>${brandLockup("header-out")}</div>`;return}
- if(nav){const tabs=role==="admin"?(adminInside?[["pendientes","Gestionar / Pendientes"],["vecinos","Vecinos"],["servicios","Servicios"],["tablon","Tablón"],["dinero","Cuentas"],["ajustes","Ajustes"]]:[["pendientes","Gestionar / Pendientes"]]):[["calendario","Calendario"],["mis","Reservas"],["servicios","Servicios"],["tablon","Tablón"],["avisos","Avisos"]];
+ if(nav){const tabs=role==="admin"?(adminInside?[["pendientes","Gestionar / Pendientes"],["vecinos","Vecinos"],["dinero","Cuentas"],["ajustes","Ajustes"]]:[["pendientes","Gestionar / Pendientes"]]):[["calendario","Calendario"],["mis","Reservas"],["servicios","Servicios"],["tablon","Tablón"],["avisos","Avisos"]];
   nav.className="tabs show";nav.innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":"soft"}" onclick="setTab('${t[0]}')">${t[1]==="Gestionar / Pendientes"?'<span class="hfull">Gestionar / Pendientes</span><span class="hshort">Gestión</span>'+(pend?' ('+pend+')':''):t[1]}</button>`).join("")}
  h.innerHTML=`<span class="brandMark" title="CommonNest ${APP_VERSION}">${logoI2("header")}</span>${role==="admin"&&adminInside?`<button class="soft headbtn" onclick="backToAll()">←<span class="hfull"> Todas</span></button>`:""}
  ${role==="admin"?`<div class="grow managingHead"><span class="commDot"></span>${urbNav?`<button type="button" class="urbNavBtn" onclick="switchCommunity(-1)" aria-label="Urbanización anterior: ${esc(urbNav.prev.name)}" title="Anterior: ${esc(urbNav.prev.name)}">‹</button>`:""}<div class="managingText"><div class="headtitle">Gestionando: ${allComms?"Todas":esc((shown||c)?.name||"Todas")}</div><div class="headsub"><span class="roleBadge">Administrador</span> ${allComms?urbanisationCountText(S.communities.length)+" · "+reservationPendingText(pend):(z?esc(zoneNameText(z.name)):"")+" · "+((shown||c)?.managementMode==="manual"?"Confirmación manual":"Gestión automática")}</div></div>${urbNav?`<button type="button" class="urbNavBtn" onclick="switchCommunity(1)" aria-label="Urbanización siguiente: ${esc(urbNav.next.name)}" title="Siguiente: ${esc(urbNav.next.name)}">›</button>`:""}</div>`:`<div class="grow" style="min-width:0"><div class="headtitle">${esc(c.name)}</div><div class="headsub"><span class="roleBadge">Vecino</span> ${z?esc(zoneNameText(z.name)):""} · ${c.managementMode==="manual"?"Confirmación manual":"Gestión automática"}</div></div>
@@ -286,10 +286,12 @@ function dayChecks(id,sel){return `<div class="checks">${DAYS.map((d,i)=>`<label
 const readDays=cls=>[...document.querySelectorAll("."+cls+":checked")].map(x=>+x.value);
 function urbanisationNavTargets(){const list=urbSorted(false);if(list.length<2)return null;const i=list.findIndex(c=>c.id===currentId);if(i<0)return null;return{list,index:i,prev:list[(i-1+list.length)%list.length],next:list[(i+1)%list.length]}}
 function resetCommunityState(id){currentId=id;selZone=comm()?.zones[0]?.id||null;pendingFilter=id;adminInside=true;monthOff=0;adminCalendarOpen=false;selStart=null;pendingTurn=null;pendingRange=null;accepted=false;extraSel={};importPreview=null;pendingProofReservationId=null;pendingMonthlyProofAccountId=null;const m=$("modal");if(m)m.innerHTML="";const rm=$("rulesModal");if(rm)rm.innerHTML=""}
-function switchCommunity(dir){if(role!=="admin"||!adminInside)return;const nav=urbanisationNavTargets();if(!nav)return;const keepTab=["pendientes","vecinos","servicios","tablon","dinero","ajustes"].includes(tab)?tab:"pendientes";const target=dir<0?nav.prev:nav.next;resetCommunityState(target.id);tab=keepTab;saveSession();render()}
+function switchCommunity(dir){if(role!=="admin"||!adminInside)return;const nav=urbanisationNavTargets();if(!nav)return;const keepTab=["pendientes","vecinos","dinero","ajustes"].includes(tab)?tab:"pendientes";if(tab!=="ajustes")adminInternalView=null;const target=dir<0?nav.prev:nav.next;resetCommunityState(target.id);tab=keepTab;saveSession();render()}
 function openCommunity(id){resetCommunityState(id);tab="pendientes";saveSession();render()}
 function backToAll(){adminInside=false;pendingFilter="all";adminCalendarOpen=false;tab="pendientes";render()}
-function setTab(t){adminCalendarOpen=false;if(role==="admin"&&!adminInside&&t!=="pendientes"){toast("Entra primero en una urbanización desde Gestionar");tab="pendientes";render();return}tab=(role==="admin"&&t==="calendario")?"pendientes":t;render()}
+function openAdminInternal(t){if(role!=="admin"||!adminInside)return;tab="ajustes";settingsTab="gestion";adminInternalView=t;saveSession();render()}
+function viewAdminInternal(){const back='<section class="card"><button class="soft" onclick="adminInternalView=null;render()">← Gestión interna</button> <span class="muted">Módulo de vecinos: aquí solo gestión y moderación.</span></section>';if(adminInternalView==="servicios")viewServices();else if(adminInternalView==="tablon")viewBoard();const v=$("view");if(v)v.insertAdjacentHTML("afterbegin",back)}
+function setTab(t){adminCalendarOpen=false;if(role==="admin"&&(t==="servicios"||t==="tablon"))return openAdminInternal(t);if(t!=="ajustes")adminInternalView=null;if(role==="admin"&&!adminInside&&t!=="pendientes"){toast("Entra primero en una urbanización desde Gestionar");tab="pendientes";render();return}tab=(role==="admin"&&t==="calendario")?"pendientes":t;render()}
 function communityView(){const c=comm();if(!c){role=null;return render()}const z=zone();selZone=z?.id;
  const tomorrow=S.reservations.filter(r=>!r._occ&&r.communityId===c.id&&r.date===addD(c.reminderDays??1)&&r.status==="confirmed");
   $("app").innerHTML=`
@@ -302,9 +304,10 @@ function communityView(){const c=comm();if(!c){role=null;return render()}const z
  else if(tab==="pendientes")viewPending();
  else if(tab==="vecinos"&&adminInside)viewNeighbors();
  else if(tab==="dinero"&&adminInside)viewMoney();
+ else if(tab==="ajustes"&&adminInside&&adminInternalView)viewAdminInternal();
  else if(tab==="ajustes"&&adminInside)viewSettings();
- else if(tab==="servicios")viewServices();
- else if(tab==="tablon")viewBoard();
+ else if(tab==="servicios"&&role==="neighbor")viewServices();
+ else if(tab==="tablon"&&role==="neighbor")viewBoard();
  else if(tab==="mis")viewMine();
  else if(tab==="avisos")viewNotices();
  else viewCalendar()}
