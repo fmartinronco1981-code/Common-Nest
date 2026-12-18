@@ -26,7 +26,7 @@ home=function(){
   <label>Vivienda</label><input id="iHome" value="${esc(p.home||"")}" placeholder="Portal, planta y puerta">
   <label>Móvil</label><input id="iMobile" type="tel" value="${esc(p.mobile||"")}" placeholder="600 000 000">
   <label>Correo</label><input id="iEmail" type="email" value="${esc(p.email||liveUser?.email||"")}" placeholder="tu@correo.es" ${liveUser?"disabled":""}>
-  ${liveUser?"":`<label>Crea tu contraseña</label><input id="iPass" type="password" placeholder="Al menos 10 caracteres" autocomplete="new-password">`}
+  ${liveUser?"":`<label>Contraseña</label><input id="iPass" type="password" placeholder="La de tu cuenta; si es nueva, al menos 10 caracteres" autocomplete="current-password">`}
   <button class="green" onclick="acceptInvite()">Entrar a mi comunidad</button>${legalLinksHtml()}</section>`;return}
  $("app").innerHTML=`<section class="card brandHero">${brandLockup("login")}<p class="introLine">Reservas de sala y pádel con las normas de tu comunidad, pagos y justificantes en un solo sitio. Para administradores y vecinos.</p></section>
  <section class="card"><h2>Acceso administrador</h2>
@@ -62,6 +62,16 @@ logout=async function(){
  clearNav(owner);navReady=false;liveUser=null;role=null;currentId=null;currentNeighborId=null;adminInside=false;S=normalize(emptyState());render();
  if(pendingInviteToken||pendingAdminToken)reloadInvitePreview();
 };
+async function signInOrCreateForInvite(email,pass,name){
+ let{data,error}=await sb.auth.signInWithPassword({email,password:pass});
+ if(!error&&data.session)return data;
+ if(pass.length<10)throw new Error("Correo o contraseña incorrectos. Si todavía no tienes cuenta, crea una contraseña de al menos 10 caracteres.");
+ ({data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name}}}));
+ if(error&&/already|registered|exists/i.test(error.message))throw new Error("Correo o contraseña incorrectos.");
+ if(!error&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)throw new Error("Correo o contraseña incorrectos.");
+ if(error)throw error;
+ return data;
+}
 acceptInvite=async function(){
  if(!LIVE)return _acceptInvite();
  const name=$("iName").value.trim(),homeV=$("iHome").value.trim(),mobile=$("iMobile").value.trim();
@@ -71,12 +81,8 @@ acceptInvite=async function(){
  try{
   if(!liveUser){
    const email=$("iEmail").value.trim().toLowerCase(),pass=$("iPass").value;
-   if(!email.includes("@")||pass.length<10)return toast("Pon tu correo y una contraseña de al menos 10 caracteres");
-   let{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
-   if(error&&/already|registered|exists/i.test(error.message)){
-    ({data,error}=await sb.auth.signInWithPassword({email,password:pass}));
-   }
-   if(error)throw error;
+   if(!email.includes("@")||!pass)return toast("Pon tu correo y tu contraseña");
+   const data=await signInOrCreateForInvite(email,pass,name);
    if(!data.session){toast("Revisa tu correo para confirmar la cuenta y abre este enlace otra vez.");return}
    liveUser=data.session.user;
   }
@@ -96,10 +102,8 @@ async function acceptAdminInvite(){
  try{
   if(!liveUser){
    const pass=$("admPass").value;
-   if(pass.length<10)return toast("Pon una contraseña de al menos 10 caracteres");
-   let{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
-   if(error&&/already|registered|exists/i.test(error.message))({data,error}=await sb.auth.signInWithPassword({email,password:pass}));
-   if(error)throw error;
+   if(!pass)return toast("Pon tu contraseña");
+   const data=await signInOrCreateForInvite(email,pass,name);
    if(!data.session){toast("Revisa tu correo para confirmar la cuenta y abre este enlace otra vez.");return}
    liveUser=data.session.user;
   }
