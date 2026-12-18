@@ -609,7 +609,7 @@ function tplField(c,key,label){return `<label>${label}</label><div class="tplChi
 function previewTpl(key){const c=comm();c.templates[key]=tplStored($("tpl_"+key).value);$("prev_"+key).textContent=renderTpl(c,key,tplPreviewVars(c))}
 function setSettingsTab(t){settingsTab=t;render()}
 function viewSettings(){const c=comm();
- const tabs=[["normas","Normas"],["precios","Pago"],["avisos","Avisos"],["zonas","Zonas"],["comunidad","Comunidad"]];
+ const tabs=[["normas","Normas"],["precios","Pago"],["avisos","Avisos"],["zonas","Zonas"],["comunidad","Comunidad"],["gestion","Gestión interna"]];
  let body="";
  if(settingsTab==="normas")body=`<section class="card"><h2>Normas</h2>
  <h3>Sala común</h3><label>¿Cómo se adjudican las reservas de sala?</label><select id="sAlloc" onchange="document.getElementById('sLimitWrap').hidden=this.value!=='limit'">
@@ -653,6 +653,7 @@ function viewSettings(){const c=comm();
   <button onclick="addZone()">Añadir zona</button></section>
  <section class="card"><h2>Bloquear una fecha completa</h2><label>Fecha</label><input id="blockDate" type="date" value="${selDate}">
  <label>Motivo</label><input id="blockReason" placeholder="Mantenimiento, acto de la comunidad…"><button class="amber" onclick="blockDay()">Bloquear día en la zona elegida</button></section>`;
+ else if(settingsTab==="gestion")body=`<section class="card"><h2>Gestión interna</h2><p class="muted">Servicios y Tablón son módulos del portal de vecinos. Desde aquí solo gestionas profesionales y moderas anuncios.</p><div class="row"><button class="green grow" onclick="openAdminInternal('servicios')">Profesionales y valoraciones</button><button class="green grow" onclick="openAdminInternal('tablon')">Moderación del tablón</button></div></section>`;
  else body=`<section class="card"><h2>Comunidad</h2>
  <label>Nombre de la comunidad</label><input id="sName" value="${esc(c.name)}">
  <label>Color de esta comunidad</label><div class="colorRow">${Object.entries(COMMUNITY_COLORS).map(([k,col])=>`<button type="button" class="colorSwatch ${c.color===k?"on":""}" style="background:linear-gradient(180deg,${col.light},${col.dark})" title="${col.name}" aria-label="Color ${col.name}" onclick="setCommunityColor('${k}')"></button>`).join("")}</div>
