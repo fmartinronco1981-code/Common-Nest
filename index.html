@@ -534,7 +534,7 @@ button.danger{background:#fff1f0;color:#a52a20;border:1px solid #f0b8b2;box-shad
 }
 
 /* Fase 2 accesibilidad */
-.muted{color:#3f5a6e}.headsub{color:#3f5a6e}.dow{color:#3f5a6e}
+.muted{color:#3f5a6e}.dow{color:#3f5a6e}header .headsub,.managingHead .headsub{color:#eaf6ff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 :focus-visible{outline:3px solid #0b5cad!important;outline-offset:2px}
 button,input,select,textarea,a,[tabindex]{scroll-margin-top:90px}
 .accept input[type=checkbox]{width:27px;height:27px;min-width:27px;margin:0;accent-color:#159947;cursor:pointer}
@@ -580,7 +580,7 @@ const friendlyError=(e,fallback="No se ha podido completar. Inténtalo otra vez.
  if(/permission|row-level|rls|not authorized|unauthorized|forbidden|401|403/i.test(raw))return"No tienes acceso a eso o tu sesión ha caducado. Sal y vuelve a entrar.";
  if(/supabase|migration|migraci|resend|verify jwt|edge function|sql|studio|token|jwt|api key|secret/i.test(raw))return fallback;
  return raw&&raw.length<=180?raw:fallback};
-const APP_VERSION="v4.12.28";
+const APP_VERSION="v4.12.29";
 const SUBSCRIPTION_MONTHLY_PRICE=20;
 function subscriptionMonthlyAmount(sub,fallbackYear=0,fallbackStatus=""){const status=sub?.status||fallbackStatus;const year=sub?+sub.amount_year||0:+fallbackYear||0;if((status==="Pendiente"||status==="Mes gratis")&&(!year||year===120||year===129||year===240))return SUBSCRIPTION_MONTHLY_PRICE;return Math.round((year/12)*100)/100}
 const zoneNameText=n=>{let x=String(n||"").trim();const low=x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
@@ -895,7 +895,7 @@ function chooseMonthlyProof(id){
 async function uploadMonthlyProof(id,file){
  const a=accountById(id);
  if(!canUploadMonthlyProof(a))return toast("Este justificante ya no se puede subir o reemplazar desde aquí");
- let checked;try{checked=validatePaymentProofFile(file)}catch(e){return toast(e.message)}
+ let checked;try{checked=validatePaymentProofFile(file);await validatePaymentProofSignature(file,checked.ext)}catch(e){return toast(e.message)}
  if(LIVE){
   if(liveBusy)return;liveBusy=true;
   const path=a.communityId+"/"+a.id+"/"+crypto.randomUUID()+"."+checked.ext;
@@ -1607,6 +1607,18 @@ let pendingProofReservationId=null,paymentProofsAvailable=true;
 const proofAmount=r=>r.billingMode==="monthly"?(+r.deposit||0):(+r.fee||0)+(+r.deposit||0);
 const proofStatusLabel=p=>!p?"Sin justificante":p.status==="accepted"?"Justificante aceptado ✓":p.status==="rejected"?"Justificante no válido":"Justificante subido · pendiente de revisar";
 const proofSize=n=>{n=+n||0;return n>=1048576?(n/1048576).toLocaleString("es-ES",{maximumFractionDigits:1})+" MB":Math.max(1,Math.round(n/1024))+" KB"};
+async function validatePaymentProofSignature(file,ext){
+ const b=new Uint8Array(await file.slice(0,16).arrayBuffer());
+ const ascii=(a,z)=>String.fromCharCode(...b.slice(a,z));
+ const hex=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+ let ok=false;
+ if(ext==="pdf")ok=ascii(0,5)==="%PDF-";
+ else if(ext==="jpg"||ext==="jpeg")ok=hex.startsWith("ffd8ff");
+ else if(ext==="png")ok=hex.startsWith("89504e470d0a1a0a");
+ else if(ext==="webp")ok=ascii(0,4)==="RIFF"&&ascii(8,12)==="WEBP";
+ else if(ext==="heic"||ext==="heif")ok=ascii(4,8)==="ftyp"&&/heic|heix|hevc|mif1|mif2|heim|heis|avif/.test(ascii(8,12));
+ if(!ok)throw new Error("Ese archivo no es de verdad una foto o un PDF. Sube el original, sin renombrar");
+}
 function validatePaymentProofFile(file){
  if(!file)throw new Error("Elige una foto o un PDF del justificante");
  if(!file.size)throw new Error("Ese archivo está vacío");
@@ -1679,7 +1691,7 @@ async function uploadPaymentProof(id,file){
  const r=S.reservations.find(x=>x.id===id);
  if(!canUploadProof(r))return toast("Este justificante ya no se puede subir o reemplazar desde aquí");
  let checked;
- try{checked=validatePaymentProofFile(file)}catch(e){return toast(e.message)}
+ try{checked=validatePaymentProofFile(file);await validatePaymentProofSignature(file,checked.ext)}catch(e){return toast(e.message)}
  if(LIVE){
   if(liveBusy)return;liveBusy=true;
   const path=r.communityId+"/"+r.id+"/"+crypto.randomUUID()+"."+checked.ext;
@@ -2879,7 +2891,9 @@ async function syncAll(){
   return row});
  for(const row of commRows){
    if(liveSnapshot?.communities?.has(row.id)){
-     const{error}=await sb.from("communities").update(row).eq("id",row.id);if(error)throw error;
+     const safe={...row};delete safe.manager_id;delete safe.admin_email;delete safe.plan;
+     delete safe.price_year;delete safe.subscription_status;delete safe.trial_ends;delete safe.renewal_date;
+     const{error}=await sb.from("communities").update(safe).eq("id",row.id);if(error)throw error;
    }else{
      const{error}=await sb.from("communities").insert(row);if(error)throw error;
    }
@@ -2902,7 +2916,7 @@ async function syncAll(){
  await upsertRows("community_members",S.neighbors.map(n=>{const row={id:n.id,community_id:n.communityId,
    role:"neighbor",full_name:n.name||"",home:n.home||"",email:n.email||"",mobile:n.mobile||"",
    invite_status:n.status==="joined"?"joined":"invited"};
-   if(n._userId)row.user_id=n._userId;return row}));
+   return row}));
  await upsertRows("blocks",S.blocks.map(b=>({id:b.id,community_id:b.communityId,zone_id:b.zoneId,
   turn_id:b.turnId&&/^[0-9a-f-]{36}$/i.test(b.turnId)?b.turnId:null,date:b.date,
   start_time:b.start||null,end_time:b.end||null,reason:b.reason||""})));
@@ -2910,7 +2924,8 @@ async function syncAll(){
   await deleteRows("zone_hour_extras",removed(liveSnapshot.extras,new Set(extraRows.map(x=>x.id))));
   await deleteRows("turns",removed(liveSnapshot.turns,new Set(turnRows.map(x=>x.id))));
   await deleteRows("blocks",removed(liveSnapshot.blocks,new Set(S.blocks.map(b=>b.id))));
-  await deleteRows("community_members",removed(liveSnapshot.members,new Set(S.neighbors.map(n=>n.id))));
+  /* Vecinos: nunca borrar por ausencia en local (otro admin pudo darlos de alta);
+     el borrado es explícito con deleteNeighbor. */
   await deleteRows("zones",removed(liveSnapshot.zones,new Set(zoneRows.map(z=>z.id))));
  }
 }
@@ -3043,10 +3058,15 @@ confirmReserve=function(){
  const guests=$("rGuests")?+$("rGuests").value||0:0;
  const hourly=z.type==="hourly";
  liveAction(async()=>{
-  await liveRpc("create_reservation",{p_zone:z.id,p_turn:hourly?null:pendingTurn,p_date:selDate,
+  const payload={p_zone:z.id,p_turn:hourly?null:pendingTurn,p_date:selDate,
    p_name:name,p_home:homeV,p_reason:$("rReason").value.trim(),
    p_start_time:hourly?pendingRange.start:null,p_guests:guests,
-   p_duration_minutes:hourly?selDuration:null,p_event_type:eventType});
+   p_duration_minutes:hourly?selDuration:null,p_event_type:eventType};
+  const sig=JSON.stringify(payload);
+  let idem=null;try{idem=JSON.parse(sessionStorage.getItem("cnReserveIdem")||"null")}catch(_){}
+  if(!idem||idem.sig!==sig){idem={sig,key:crypto.randomUUID()};try{sessionStorage.setItem("cnReserveIdem",JSON.stringify(idem))}catch(_){}}
+  await liveRpc("create_reservation_idempotent",{p_key:idem.key,...payload});
+  try{sessionStorage.removeItem("cnReserveIdem")}catch(_){}
   closeModal();selStart=null;tab="mis";
  },z.billingMode==="monthly"?"Solicitud registrada. Si se confirma, la cuota se sumará a tu cuenta mensual.":"Solicitud registrada. Revisa su estado en Reservas y tus avisos.");
 };
@@ -3372,6 +3392,15 @@ async function sendAllInviteEmails(){
  if(ok)await loadLive();
 }
 
+/* Refresco al volver a la pestaña: no trabajar con datos obsoletos */
+let lastLiveRefresh=Date.now();
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState!=="visible"||!LIVE||!liveUser||liveBusy)return;
+ if(Date.now()-lastLiveRefresh<30000)return;
+ if(document.querySelector("#modal .modal, #rulesModal .modal"))return;
+ lastLiveRefresh=Date.now();loadLive().catch(()=>{});
+});
+window.addEventListener("focus",()=>document.dispatchEvent(new Event("visibilitychange")));
 /* --- Arranque --- */
 function inviteStateHtml(kind){
  const admin=kind==="admin";
