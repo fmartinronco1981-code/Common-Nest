@@ -22,9 +22,9 @@ function boardCard(a,admin){const mine=boardIsMine(a),expired=a.expiresAt<=Date.
  <br><span class="boardPrice">${boardPrice(a)}</span> <span class="muted">· ${esc(a.name||"Vecino")}${a.home?" · "+esc(a.home):""} · ${fmtDateTime(a.createdAt)}</span>
  ${a.description?`<br>${esc(a.description)}`:""}
  <br><span class="muted">${mine||admin?boardStatusLabel(a)+" · ":""}${a.status==="active"&&!expired?"Caduca el "+fmtDateTime(a.expiresAt):""}</span></div>
- <div class="row">${!mine&&a.status==="active"&&!expired?`${a.phone?`<button class="green" onclick="contactBoardAd('${a.id}','phone')">Llamar ${esc(a.phone)}</button>`:""}${a.whatsapp?`<button class="green" onclick="contactBoardAd('${a.id}','whatsapp')">WhatsApp</button>`:""}`:""}
+ <div class="row">${!mine&&a.status==="active"&&!expired?`<button class="green" onclick="openBoardChat('${a.id}')">Chat interno</button>`:""}
  ${mine&&a.status!=="removed"?`<button class="soft" onclick="editBoardAd('${a.id}')">Editar</button>
- ${a.status==="active"?`<button class="soft" onclick="setBoardStatus('${a.id}','sold')">Marcar ${a.kind==="alquilo"?"alquilado":a.kind==="regalo"?"entregado":"vendido"}</button>`:""}
+ ${a.status==="active"?`<button class="soft" onclick="setBoardStatus('${a.id}','sold')">${a.kind==="alquilo"?"Alquilado / ya no disponible":a.kind==="regalo"?"Entregado":"Vendido / ya no disponible"}</button>`:""}
  ${a.status==="active"||a.status==="sold"?`<button class="soft" onclick="renewBoardAd('${a.id}')">${expired||a.status==="sold"?"Volver a publicar":"Renovar 30 días"}</button>`:""}
  <button class="dangerSoft" onclick="setBoardStatus('${a.id}','removed')">Retirar anuncio</button>`:""}
  ${admin&&!mine?`${a.status!=="hidden"&&a.status!=="removed"?`<button class="soft" onclick="setBoardStatus('${a.id}','hidden')">Ocultar anuncio</button>`:""}
@@ -44,10 +44,9 @@ function viewBoard(){const c=comm();if(!c)return;const admin=role==="admin";
  <div><label for="bdCategory">Categoría</label><select id="bdCategory">${Object.entries(BOARD_CATS).map(([k,v])=>`<option value="${k}" ${k===(edit?.category||"otros")?"selected":""}>${v}</option>`).join("")}</select></div>
  <div><label for="bdTitle">Título</label><input id="bdTitle" maxlength="80" value="${esc(edit?.title||"")}" placeholder="Plaza de garaje, sofá, nevera…"></div>
  <div><label for="bdPrice">Precio (€, opcional)</label><input id="bdPrice" type="number" min="0" step="1" inputmode="decimal" value="${edit&&edit.price!=null?edit.price:""}" placeholder="Sin precio = a convenir"></div>
- <div><label for="bdPhone">Teléfono de contacto</label><input id="bdPhone" type="tel" value="${esc(edit?.phone||"")}" placeholder="600 000 000"></div>
- <div><label for="bdWhatsapp">WhatsApp</label><input id="bdWhatsapp" type="tel" value="${esc(edit?.whatsapp||"")}" placeholder="600 000 000"></div></div>
+ </div>
  <label for="bdDescription">Descripción</label><textarea id="bdDescription" rows="3" maxlength="1000" placeholder="Estado, medidas, planta del garaje, cuándo se puede ver…">${esc(edit?.description||"")}</textarea>
- <p class="muted">Tu contacto solo lo ven los vecinos de ${esc(c.name)}. El anuncio caduca a los 30 días y puedes renovarlo. Máximo 5 anuncios activos.</p>
+ <p class="muted">El contacto es por chat interno, sin enseñar tu teléfono. El anuncio caduca a los 30 días y puedes renovarlo. Máximo 5 anuncios activos.</p>
  <div class="row"><button class="green" onclick="saveBoardAd()">${edit?"Guardar cambios":"Publicar anuncio"}</button>${edit?'<button class="soft" onclick="editBoardAd(null)">Cancelar edición</button>':""}</div></section>`;
  $("view").innerHTML=`<section class="card"><h2>Tablón de anuncios</h2>
  <p class="muted">Mercadillo entre vecinos de ${esc(c.name)}: se vende, se alquila, se busca y se regala. CommonNest no intermedia en el pago ni en la entrega. <b>No pagues por adelantado</b> a quien no conozcas: queda en persona y revisa lo que compras.</p>
@@ -55,7 +54,7 @@ function viewBoard(){const c=comm();if(!c)return;const admin=role==="admin";
  <div><label for="bdKindFilter">Tipo</label><select id="bdKindFilter" onchange="boardSetFilter()"><option value="todos">Todos</option>${Object.entries(BOARD_KINDS).map(([k,v])=>`<option value="${k}" ${k===boardKind?"selected":""}>${v}</option>`).join("")}</select></div>
  <div><label for="bdCatFilter">Categoría</label><select id="bdCatFilter" onchange="boardSetFilter()"><option value="todas">Todas</option>${Object.entries(BOARD_CATS).map(([k,v])=>`<option value="${k}" ${k===boardCat?"selected":""}>${v}</option>`).join("")}</select></div></div>
  ${admin?"":`<label class="boardMine"><input type="checkbox" id="bdMine" ${boardMine?"checked":""} onchange="boardSetFilter()"> Solo mis anuncios</label>`}
- <div id="boardList">${ads.length?ads.map(a=>boardCard(a,admin)).join(""):'<p class="muted">No hay anuncios con ese filtro. Sé el primero en publicar.</p>'}</div></section>${form}`}
+ <div id="boardList">${ads.length?ads.map(a=>boardCard(a,admin)).join(""):'<p class="muted">No hay anuncios con ese filtro. Sé el primero en publicar.</p>'}</div></section><section class="card"><h2>Avisos por palabra clave</h2><p class="muted">Te avisamos aquí cuando salga un anuncio que coincida, por ejemplo «plaza de garaje».</p><div class="row"><input id="bdAlertWord" maxlength="60" placeholder="plaza de garaje"><button class="green" onclick="saveBoardAlert()">Crear aviso</button></div><div id="boardAlerts"></div></section><section class="card" id="boardChatBox" hidden><h2>Chat interno</h2><div id="boardChatMsgs"></div><div class="row"><input id="bdChatText" maxlength="1000" placeholder="Escribe sin compartir tu teléfono"><button class="green" onclick="sendBoardChat()">Enviar</button></div></section>${form}`;loadBoardAlerts()}
 function boardSearch(el){boardQuery=el.value;const box=$("boardList");if(!box)return;
  const admin=role==="admin",q=foldText(boardQuery);
  const ads=boardAds().filter(a=>(boardKind==="todos"||a.kind===boardKind)&&(boardCat==="todas"||a.category===boardCat)
@@ -71,7 +70,7 @@ async function saveBoardAd(){const c=comm();const kind=$("bdKind").value,categor
  phone=$("bdPhone").value.trim(),whatsapp=$("bdWhatsapp").value.trim();
  if(title.length<3)return toast("Pon un título claro al anuncio");
  if(price!==null&&(!(price>=0)||price>999999))return toast("Precio no válido");
- if(!phone&&!whatsapp)return toast("Pon un teléfono o WhatsApp de contacto");
+ 
  try{
   if(LIVE)await liveRpc("board_ad_save",{p_id:boardEditId,p_community:c.id,p_kind:kind,p_category:category,p_title:title,p_description:description,p_price:price,p_phone:phone,p_whatsapp:whatsapp});
   else if(boardEditId){const a=S.boardAds.find(x=>x.id===boardEditId);if(a)Object.assign(a,{kind,category,title,description,price:kind==="regalo"?null:price,phone,whatsapp})}
@@ -98,3 +97,12 @@ function contactBoardAd(id,channel){const a=boardAds().find(x=>x.id===id);if(!a)
  if(channel==="whatsapp"){const phone=normalizeWhatsAppPhone(a.whatsapp||a.phone);
   if(phone)window.open("https://wa.me/"+phone+"?text="+encodeURIComponent("Hola, te escribo por tu anuncio «"+a.title+"» del tablón de la urbanización en CommonNest."),"_blank","noopener")}
  else if(a.phone)location.href="tel:"+a.phone.replace(/[^+0-9]/g,"")}
+
+
+let boardChatId=null;
+async function loadBoardAlerts(){const c=comm();if(!LIVE||!c)return;try{const r=await liveRpc("board_alerts_list",{p_community:c.id});const box=$("boardAlerts");if(box)box.innerHTML=(r.alerts||[]).map(a=>`<p><b>${esc(a.keyword)}</b> <button class="soft" onclick="deleteBoardAlert('${a.id}')">Quitar</button></p>`).join("")+(r.hits||[]).map(h=>`<p class="muted">Nuevo anuncio para «${esc(h.keyword)}»: ${esc(h.title)}</p>`).join("")}catch(e){}}
+async function saveBoardAlert(){const c=comm(),w=$("bdAlertWord").value.trim();if(w.length<3)return toast("Escribe una palabra clave");try{if(LIVE)await liveRpc("board_alert_save",{p_community:c.id,p_keyword:w});toast("Aviso creado");loadBoardAlerts()}catch(e){liveErr(e)}}
+async function deleteBoardAlert(id){try{if(LIVE)await liveRpc("board_alert_delete",{p_id:id});loadBoardAlerts()}catch(e){liveErr(e)}}
+async function openBoardChat(adId){try{const r=LIVE?await liveRpc("board_chat_open",{p_ad:adId}):{chat_id:adId};boardChatId=r.chat_id||r;const box=$("boardChatBox");if(box){box.hidden=false;box.scrollIntoView({behavior:"smooth"})}loadBoardChat()}catch(e){liveErr(e)}}
+async function loadBoardChat(){if(!LIVE||!boardChatId)return;try{const r=await liveRpc("board_chat_messages",{p_chat:boardChatId});const box=$("boardChatMsgs");if(box)box.innerHTML=(r.messages||[]).map(m=>`<p><b>${esc(m.author_name||"Vecino")}</b>: ${esc(m.body)}</p>`).join("")||'<p class="muted">Sin mensajes todavía.</p>'}catch(e){liveErr(e)}}
+async function sendBoardChat(){const txt=$("bdChatText").value.trim();if(!txt||!boardChatId)return;try{if(LIVE)await liveRpc("board_chat_send",{p_chat:boardChatId,p_body:txt});$("bdChatText").value="";loadBoardChat()}catch(e){liveErr(e)}}
