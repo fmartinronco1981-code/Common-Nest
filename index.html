@@ -571,7 +571,7 @@ const friendlyError=(e,fallback="No se ha podido completar. Inténtalo otra vez.
  if(/permission|row-level|rls|not authorized|unauthorized|forbidden|401|403/i.test(raw))return"No tienes acceso a eso o tu sesión ha caducado. Sal y vuelve a entrar.";
  if(/supabase|migration|migraci|resend|verify jwt|edge function|sql|studio|token|jwt|api key|secret/i.test(raw))return fallback;
  return raw&&raw.length<=180?raw:fallback};
-const APP_VERSION="v4.12.26";
+const APP_VERSION="v4.12.27";
 const SUBSCRIPTION_MONTHLY_PRICE=20;
 function subscriptionMonthlyAmount(sub,fallbackYear=0,fallbackStatus=""){const status=sub?.status||fallbackStatus;const year=sub?+sub.amount_year||0:+fallbackYear||0;if((status==="Pendiente"||status==="Mes gratis")&&(!year||year===120||year===129||year===240))return SUBSCRIPTION_MONTHLY_PRICE;return Math.round((year/12)*100)/100}
 const zoneNameText=n=>{let x=String(n||"").trim();const low=x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
@@ -2745,7 +2745,7 @@ function commFromRow(c,zones,turns,extras){return{id:c.id,_managerId:c.manager_i
 
 async function loadLive(){
  if(!sb||!liveUser)return;
- try{await liveRpc("process_reservations")}catch(e){console.warn(e)}
+ try{await liveRpc("process_reservations_if_manager")}catch(e){console.warn(e)}
  const[profiles,comms,zones,turns,extras,members,reservations,blocks,notices,waitlist]=await Promise.all([
   liveQuery(sb.from("profiles").select("*").eq("id",liveUser.id)),
   liveQuery(sb.from("communities").select("*").order("created_at")),
@@ -3049,15 +3049,14 @@ decide=function(id,status){
 togglePaid=function(id){
  if(!LIVE)return _togglePaid(id);
  const r=S.reservations.find(x=>x.id===id);
-  liveAction(()=>liveRpc("set_reservation_payment",{p_reservation:id,p_paid:!r.paid}),
+  liveAction(()=>liveRpc("set_reservation_payment_expected",{p_reservation:id,p_expected_paid:!!r.paid,p_paid:!r.paid}),
   r.billingMode==="monthly"?(r.paid?"Fianza desmarcada":"Fianza confirmada: reserva confirmada")
    :(r.paid?"Pago desmarcado":"Pago confirmado: reserva confirmada"));
 };
 toggleDeposit=function(id){
  if(!LIVE)return _toggleDeposit(id);
  const r=S.reservations.find(x=>x.id===id);
- liveAction(async()=>{const{error}=await sb.from("reservations")
-   .update({deposit_returned:!r.depositReturned}).eq("id",id);if(error)throw error});
+ liveAction(()=>liveRpc("set_deposit_returned_expected",{p_reservation:id,p_expected:!!r.depositReturned,p_returned:!r.depositReturned}));
 };
 revokeReservation=function(id){
  if(!LIVE)return _revoke(id);
