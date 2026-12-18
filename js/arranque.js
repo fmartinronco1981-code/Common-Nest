@@ -35,8 +35,52 @@ home=function(){
  <label>Contraseña</label><input id="aPass" type="password" placeholder="Tu contraseña">
  <button class="green" onclick="loginAdmin()">Entrar</button><p class="accessNote">El acceso de administrador y vecino es por invitación.</p><div class="legalLinks"><button type="button" onclick="forgotPassword()">He olvidado mi contraseña</button></div>
  </section>
- <section class="card"><h2>¿Eres vecino?</h2><p>Entra desde tu <b>enlace de invitación</b>. Si ya tienes cuenta y olvidaste la contraseña, escribe tu correo arriba y pulsa «He olvidado mi contraseña».</p></section>${legalLinksHtml()}`;
+ <section class="card"><h2>¿Eres vecino?</h2><p>Entra desde tu <b>enlace de invitación</b>. Si ya tienes cuenta y olvidaste la contraseña, escribe tu correo arriba y pulsa «He olvidado mi contraseña».</p><button class="amber" onclick="enterNeighborDemo()">Entrar como vecino (temporal)</button><p class="muted">PRUEBA local: datos de ejemplo, sin contraseña y sin tocar datos reales.</p></section>${legalLinksHtml()}`;
 };
+
+/* ============================================================
+   TEMPORAL PRUEBA — QUITAR ANTES DE MERGE A MAIN
+   Botón «Entrar como vecino (temporal)»: demo 100% local.
+   No usa Supabase, no guarda sesión y Salir vuelve al login.
+   Para retirarlo: borrar este bloque y el botón en home().
+   ============================================================ */
+let neighborDemo=false,_demoBackup=null;
+const _demoRender=render,_demoLogout=logout,_demoLoadLive=loadLive,_demoSaveSession=saveSession;
+function demoToast(){toast("Modo PRUEBA: esto no se guarda ni toca datos reales")}
+function enterNeighborDemo(){
+ _demoBackup={S,role,currentId,currentNeighborId,tab,svcBoard,boardData};
+ neighborDemo=true;
+ const cid="demo-prueba",nid="demo-vecino";
+ S=normalize({account:null,communities:[{id:cid,name:"Urbanización de prueba",color:"blue",managementMode:"auto",rules:"Normas de ejemplo para probar el portal de vecino.",zones:[
+  {id:"demo-sala",name:"Sala común",type:"turns",fee:50,deposit:100,turns:[{id:"demo-manana",label:"Mañana",start:"10:00",end:"16:30"},{id:"demo-tarde",label:"Tarde",start:"17:30",end:"22:00"}]},
+  {id:"demo-padel",name:"Pista pádel",type:"hourly",fee:4,deposit:0,openTime:"09:00",closeTime:"22:00",durationMin:90,durations:[60,90],billingMode:"monthly",turns:[]}]}],
+ neighbors:[{id:nid,communityId:cid,name:"Vecino de prueba",home:"Portal 1 · 1º A",email:"",status:"joined"}],
+ reservations:[],waitlist:[],blocks:[],notices:[{id:"demo-aviso",communityId:cid,to:"__mine__",text:"Aviso de ejemplo del modo PRUEBA.",read:false,createdAt:Date.now()}],
+ monthlyAccounts:[],debtBlocks:[],serviceProviders:[],serviceContacts:[],serviceReviews:[],serviceMonths:[],boardAds:[]});
+ svcBoard={communityId:cid,loading:false,data:{providers:[
+  {id:"demo-fontanero",communityId:cid,name:"Fontanería Ejemplo",category:"Fontanería",phone:"600 000 001",whatsapp:"600000001",zone:"Barrio",note:"Profesional de ejemplo para ver la tarjeta.",fee:10,status:"active"},
+  {id:"demo-pintor",communityId:cid,name:"Pintura Ejemplo",category:"Pintura",phone:"600 000 002",whatsapp:"600000002",zone:"Barrio",note:"Otro ejemplo local, sin datos reales.",fee:10,status:"active"}],
+ reviews:[{id:"demo-review",contactId:"demo-contact",providerId:"demo-fontanero",name:"Vecina de ejemplo",home:"Portal 2",rating:5,text:"Valoración de ejemplo.",status:"visible",createdAt:Date.now()}],contacts:[],months:[]}};
+ boardData={communityId:cid,loading:false,data:{manager:false,me:nid,ads:[
+  {id:"demo-ad1",communityId:cid,authorId:"demo-otro",name:"Vecino de ejemplo",home:"Portal 3",kind:"vendo",category:"Mobiliario",title:"Mesa de ejemplo",description:"Anuncio local para probar el tablón.",price:40,phone:"600 000 003",whatsapp:"600000003",status:"active",expiresAt:Date.now()+30*86400000,createdAt:Date.now()},
+  {id:"demo-ad2",communityId:cid,authorId:nid,name:"Vecino de prueba",home:"Portal 1 · 1º A",kind:"busco",category:"Garaje",title:"Busco plaza de garaje (ejemplo)",description:"Publicado en modo PRUEBA, no se guarda.",price:null,phone:"",whatsapp:"",status:"active",expiresAt:Date.now()+30*86400000,createdAt:Date.now()}]}};
+ role="neighbor";currentId=cid;currentNeighborId=nid;adminInside=false;adminInternalView=null;selZone="demo-sala";tab="servicios";
+ render();toast("PRUEBA local de vecino: Servicios y Tablón con datos de ejemplo");
+}
+function exitNeighborDemo(){
+ neighborDemo=false;
+ if(_demoBackup){S=_demoBackup.S;svcBoard=_demoBackup.svcBoard;boardData=_demoBackup.boardData;_demoBackup=null}
+ role=null;currentId=null;currentNeighborId=null;adminInside=false;adminInternalView=null;tab="pendientes";render();
+}
+render=function(){_demoRender();if(neighborDemo){const app=$("app");if(app)app.insertAdjacentHTML("afterbegin",'<section class="card notice"><b>PRUEBA TEMPORAL</b> · Portal de vecino con datos de ejemplo locales. Nada se guarda ni toca datos reales. Pulsa <b>Salir</b> para volver al login.</section>')}};
+logout=function(){if(neighborDemo)return exitNeighborDemo();return _demoLogout()};
+loadLive=async function(){if(neighborDemo)return;return _demoLoadLive()};
+saveSession=function(){if(neighborDemo)return;return _demoSaveSession()};
+["contactService","submitServiceReview","contactBoardAd","saveBoardAd","setBoardStatus","renewBoardAd","editBoardAd"].forEach(fn=>{
+ const orig=window[fn];if(typeof orig==="function")window[fn]=function(){if(neighborDemo)return demoToast();return orig.apply(this,arguments)};
+});
+/* FIN TEMPORAL PRUEBA — QUITAR ANTES DE MERGE */
+
 createAdmin=async function(){
  if(!LIVE)return _createAdmin();
  const name=$("aName").value.trim(),email=$("aEmail").value.trim().toLowerCase(),pass=$("aPass").value;
