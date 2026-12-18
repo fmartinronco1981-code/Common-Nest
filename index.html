@@ -532,10 +532,19 @@ button.danger{background:#fff1f0;color:#a52a20;border:1px solid #f0b8b2;box-shad
  .brandEntry .brandMark{width:42px;height:42px}
  .brandEntry .brandWord{font-size:24px}
 }
+
+/* Fase 2 accesibilidad */
+.muted{color:#3f5a6e}.headsub{color:#3f5a6e}.dow{color:#3f5a6e}
+:focus-visible{outline:3px solid #0b5cad!important;outline-offset:2px}
+button,input,select,textarea,a,[tabindex]{scroll-margin-top:90px}
+.accept input[type=checkbox]{width:27px;height:27px;min-width:27px;margin:0;accent-color:#159947;cursor:pointer}
+.accept label{cursor:pointer}.linkBtn{background:none;box-shadow:none;color:#0b5cad;text-decoration:underline;padding:0;min-height:44px;font-weight:850}
+@media (pointer:coarse){button,.btn,input,select,textarea{min-height:44px}.headbtn,.urbNavBtn,.miniCalDay,.day{min-height:44px;min-width:44px}.checks label,.accept{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}button:active,.btn:active{transform:none}}
 </style></head><body>
 <div id="topbar"><header id="appHeader"></header><nav id="appTabs" class="tabs" aria-label="Secciones"></nav></div>
-<main id="app"></main><section id="accountsPrint" aria-hidden="true"></section><input id="proofFile" type="file" hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif" onchange="proofFileChosen(this)"><div id="modal"></div><div id="rulesModal"></div><div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<main id="app"></main><section id="accountsPrint" aria-hidden="true"></section><input id="proofFile" type="file" hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif" onchange="proofFileChosen(this)"><div id="modal"></div><div id="rulesModal"></div><div id="toast" aria-live="polite" aria-atomic="true"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -571,7 +580,7 @@ const friendlyError=(e,fallback="No se ha podido completar. Inténtalo otra vez.
  if(/permission|row-level|rls|not authorized|unauthorized|forbidden|401|403/i.test(raw))return"No tienes acceso a eso o tu sesión ha caducado. Sal y vuelve a entrar.";
  if(/supabase|migration|migraci|resend|verify jwt|edge function|sql|studio|token|jwt|api key|secret/i.test(raw))return fallback;
  return raw&&raw.length<=180?raw:fallback};
-const APP_VERSION="v4.12.27";
+const APP_VERSION="v4.12.28";
 const SUBSCRIPTION_MONTHLY_PRICE=20;
 function subscriptionMonthlyAmount(sub,fallbackYear=0,fallbackStatus=""){const status=sub?.status||fallbackStatus;const year=sub?+sub.amount_year||0:+fallbackYear||0;if((status==="Pendiente"||status==="Mes gratis")&&(!year||year===120||year===129||year===240))return SUBSCRIPTION_MONTHLY_PRICE;return Math.round((year/12)*100)/100}
 const zoneNameText=n=>{let x=String(n||"").trim();const low=x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
@@ -590,8 +599,8 @@ async function forgotPassword(){const email=($("aEmail")?.value||"").trim().toLo
  catch(e){toast(friendlyError(e,"No se pudo pedir el correo de recuperación. Inténtalo otra vez o pide ayuda a administración."))}}
 
 let passwordRecovery=false;
-function renderPasswordRecovery(){try{updateHeader()}catch(e){}$("app").innerHTML=`<section class="card brandHero">${brandLockup("recovery")}</section><section class="card"><h2>Crea una contraseña nueva</h2><p class="muted">Has abierto el enlace de recuperación de tu correo.</p><label>Nueva contraseña</label><input id="newPass" type="password" placeholder="Al menos 6 caracteres"><label>Repite la contraseña</label><input id="newPass2" type="password" placeholder="La misma otra vez"><button class="green" onclick="updateRecoveredPassword()">Guardar contraseña y entrar</button>${legalLinksHtml()}</section>`}
-async function updateRecoveredPassword(){const a=$("newPass")?.value||"",b=$("newPass2")?.value||"";if(a.length<6)return toast("Pon una contraseña de al menos 6 caracteres");if(a!==b)return toast("Las contraseñas no coinciden");
+function renderPasswordRecovery(){try{updateHeader()}catch(e){}$("app").innerHTML=`<section class="card brandHero">${brandLockup("recovery")}</section><section class="card"><h2>Crea una contraseña nueva</h2><p class="muted">Has abierto el enlace de recuperación de tu correo.</p><label>Nueva contraseña</label><input id="newPass" type="password" placeholder="Al menos 10 caracteres" autocomplete="new-password"><label>Repite la contraseña</label><input id="newPass2" type="password" placeholder="La misma otra vez" autocomplete="new-password"><button class="green" onclick="updateRecoveredPassword()">Guardar contraseña y entrar</button>${legalLinksHtml()}</section>`}
+async function updateRecoveredPassword(){const a=$("newPass")?.value||"",b=$("newPass2")?.value||"";if(a.length<10)return toast("Pon una contraseña de al menos 10 caracteres");if(a!==b)return toast("Las contraseñas no coinciden");
  try{const{error}=await sb.auth.updateUser({password:a});if(error)throw error;passwordRecovery=false;stripInviteParams();const{data}=await sb.auth.getSession();liveUser=data.session?.user||liveUser;navReady=false;await loadLive();toast("Contraseña actualizada")}
  catch(e){toast("No se pudo guardar la contraseña: "+((e&&e.message)||e))}}
 const DURATION_OPTIONS=[30,45,60,90];
@@ -1026,7 +1035,7 @@ function restoreLiveNav(isAdmin,myMember,communities){
  else clearNav()}
 const comm=()=>S.communities.find(c=>c.id===currentId);
 const zone=()=>{const c=comm();return c&&(c.zones.find(z=>z.id===selZone)||c.zones[0])};
-function toast(t){const msg=/supabase|migraci|resend|verify jwt|edge function|sql|rls|studio|token|jwt/i.test(String(t))?"No se ha podido completar. Inténtalo otra vez o pide ayuda a administración.":String(t);$("toast").innerHTML='<div class="toast">'+esc(msg)+'</div>';setTimeout(()=>$("toast").innerHTML="",msg.length>90?12000:3600)}
+function toast(t){const msg=/supabase|migraci|resend|verify jwt|edge function|sql|rls|studio|token|jwt/i.test(String(t))?"No se ha podido completar. Inténtalo otra vez o pide ayuda a administración.":String(t);const isErr=/no se|no puedes|incorrect|error|falta|pon |elige|revisa|inválid|no válido|ya no|debes|bloquead/i.test(msg);const box=$("toast");box.setAttribute("aria-live",isErr?"assertive":"polite");box.innerHTML='<div class="toast" role="+(isErr?"alert":"status")+"">'+esc(msg)+'</div>';clearTimeout(toast._t);toast._t=setTimeout(()=>box.innerHTML="",msg.length>90?12000:3600)}
 function notice(cid,to,text){S.notices.unshift({id:uid(),communityId:cid,to,text,read:false,createdAt:Date.now()})}
 const ACTIVE=["waiting_margin","pending","standby","awaiting_payment","confirmed"];
 const daysUntil=(date,now=Date.now())=>Math.round((new Date(date+"T12:00")-new Date(dk(now)+"T12:00"))/86400000);
@@ -1143,7 +1152,7 @@ function acceptInvite(){const n=inviteNeighbor();if(!n)return toast("Este enlace
  role="neighbor";currentNeighborId=n.id;currentId=n.communityId;selZone=comm()?.zones[0]?.id;tab="calendario";pendingInviteToken=null;
  stripInviteParams();saveSession();render();toast("Ya estás dentro de tu comunidad")}
 function createAdmin(){const name=$("aName").value.trim(),email=$("aEmail").value.trim().toLowerCase(),pass=$("aPass").value;
- if(!name||!email.includes("@")||pass.length<6)return toast("Pon nombre, correo válido y contraseña de al menos 6 caracteres");
+ if(!name||!email.includes("@")||pass.length<10)return toast("Pon nombre, correo válido y contraseña de al menos 10 caracteres");
  S.account={name,email,passHash:passHash(email+":"+pass)};role="admin";currentId=null;saveSession();render();toast("Cuenta creada")}
 function loginAdmin(){const email=$("aEmail").value.trim().toLowerCase(),pass=$("aPass").value;
  if(!S.account||email!==S.account.email||passHash(email+":"+pass)!==S.account.passHash)return toast("Correo o contraseña incorrectos");
@@ -1424,12 +1433,12 @@ function openReserveModal(t){const c=comm(),z=zone();const d=currentDebtStatus(c
  ${z.allowGuests?`<label>Invitados de fuera</label><input id="rGuests" type="number" min="0" value="0" oninput="updatePriceBox()">`:""}
  <div class="breakdown" id="priceBox">${priceBreakdownHtml(pb,z.billingMode,c.paymentHours??48)}</div>
  <p class="muted">El acceso a la app es solo para reservar: no abre cerraduras. ${z.type==="hourly"?`Primero que solicita · Máx. ${z.advanceDays??14} días`:`Máx. ${c.advanceDays} días · Margen ${c.priorityDays} días · Pago ${(c.paymentHours??48)} h`}${z.billingMode==="monthly"?` · Cuota a cuenta mensual${pb.deposit?" · Fianza en "+(c.paymentHours??48)+" h":""}`:""}${c.iban&&(z.billingMode!=="monthly"||pb.deposit)?`<br>IBAN <b>${esc(c.iban)}</b> · ${esc(c.paymentConcept||"Reserva zona común")}`:""}</p>
- <div class="accept" id="acceptRow" onclick="toggleAccept(event)"><span class="circle" id="acceptCircle"></span><span>Acepto las <span class="link" onclick="showRules(event)">normas de la comunidad</span>.</span></div>
+ <div class="accept" id="acceptRow"><input type="checkbox" id="acceptCheck" onchange="toggleAccept(event)"><label for="acceptCheck">Acepto las</label><button type="button" class="linkBtn" onclick="showRules(event)">normas de la comunidad</button><span aria-hidden="true">.</span></div>
  <div id="rulesBox"></div><p class="muted">${esc(c.privacy)}</p>
  <div class="row" style="margin-top:14px"><button class="green grow" id="reserveBtn" disabled onclick="confirmReserve()">Solicitar reserva</button><button class="soft" onclick="closeModal()">Cancelar</button></div>
  </div></div>`}
 function updatePriceBox(){const c=comm(),z=zone();const g=$("rGuests")?+$("rGuests").value||0:0;$("priceBox").innerHTML=priceBreakdownHtml(priceBreakdown(c,z,selDate,pendingRange,g),z.billingMode,c.paymentHours??48)}
-function toggleAccept(e){if(e.target.classList.contains("link"))return;accepted=!accepted;$("acceptRow").classList.toggle("on",accepted);$("acceptCircle").textContent=accepted?"✓":"";$("reserveBtn").disabled=!accepted}
+function toggleAccept(e){accepted=!!(e&&e.target&&e.target.checked);$("acceptRow").classList.toggle("on",accepted);$("reserveBtn").disabled=!accepted}
 function showRules(e){e.stopPropagation();openRulesModal()}
 function closeModal(){$("modal").innerHTML=""}
 function confirmReserve(){const c=comm(),z=zone(),name=$("rName").value.trim();
@@ -2936,7 +2945,7 @@ home=function(){
   <label>Vivienda</label><input id="iHome" value="${esc(p.home||"")}" placeholder="Portal, planta y puerta">
   <label>Móvil</label><input id="iMobile" type="tel" value="${esc(p.mobile||"")}" placeholder="600 000 000">
   <label>Correo</label><input id="iEmail" type="email" value="${esc(p.email||liveUser?.email||"")}" placeholder="tu@correo.es" ${liveUser?"disabled":""}>
-  ${liveUser?"":`<label>Crea tu contraseña</label><input id="iPass" type="password" placeholder="Al menos 6 caracteres">`}
+  ${liveUser?"":`<label>Crea tu contraseña</label><input id="iPass" type="password" placeholder="Al menos 10 caracteres" autocomplete="new-password">`}
   <button class="green" onclick="acceptInvite()">Entrar a mi comunidad</button>${legalLinksHtml()}</section>`;return}
  $("app").innerHTML=`<section class="card brandHero">${brandLockup("login")}<p class="introLine">Reservas de sala y pádel con las normas de tu comunidad, pagos y justificantes en un solo sitio. Para administradores y vecinos.</p></section>
  <section class="card"><h2>Acceso administrador</h2>
@@ -2950,7 +2959,7 @@ home=function(){
 createAdmin=async function(){
  if(!LIVE)return _createAdmin();
  const name=$("aName").value.trim(),email=$("aEmail").value.trim().toLowerCase(),pass=$("aPass").value;
- if(!name||!email.includes("@")||pass.length<6)return toast("Pon nombre, correo válido y contraseña de al menos 6 caracteres");
+ if(!name||!email.includes("@")||pass.length<10)return toast("Pon nombre, correo válido y contraseña de al menos 10 caracteres");
  try{const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
   if(error)throw error;
   if(!data.session){toast("Cuenta creada. Revisa tu correo para confirmarla y después entra aquí.");return}
@@ -2981,7 +2990,7 @@ acceptInvite=async function(){
  try{
   if(!liveUser){
    const email=$("iEmail").value.trim().toLowerCase(),pass=$("iPass").value;
-   if(!email.includes("@")||pass.length<6)return toast("Pon tu correo y una contraseña de al menos 6 caracteres");
+   if(!email.includes("@")||pass.length<10)return toast("Pon tu correo y una contraseña de al menos 10 caracteres");
    let{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
    if(error&&/already|registered|exists/i.test(error.message)){
     ({data,error}=await sb.auth.signInWithPassword({email,password:pass}));
@@ -3006,7 +3015,7 @@ async function acceptAdminInvite(){
  try{
   if(!liveUser){
    const pass=$("admPass").value;
-   if(pass.length<6)return toast("Pon una contraseña de al menos 6 caracteres");
+   if(pass.length<10)return toast("Pon una contraseña de al menos 10 caracteres");
    let{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
    if(error&&/already|registered|exists/i.test(error.message))({data,error}=await sb.auth.signInWithPassword({email,password:pass}));
    if(error)throw error;
@@ -3413,4 +3422,109 @@ async function boot(){
   liveErr(e);S=normalize(emptyState());render()}
 }
 boot();
+
+/* --- Fase 2: accesibilidad (etiquetas, modales, calendario, foco) --- */
+(function(){
+ let lastFocus=null,uidN=0;
+ const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+ function autoComplete(el){
+  if(el.getAttribute('autocomplete'))return;
+  const id=(el.id||'').toLowerCase(),type=(el.type||'').toLowerCase(),ph=(el.placeholder||'').toLowerCase();
+  let v='';
+  if(type==='email'||/email|correo/.test(id))v='email';
+  else if(type==='password')v=/newpass|ipass|admpass|apass/.test(id)&&!/login/.test(document.body.textContent.slice(0,0))?(id==='apass'?'current-password':'new-password'):'current-password';
+  else if(type==='tel'||/mobile|movil|phone|telefono/.test(id))v='tel';
+  else if(/name|nombre/.test(id))v='name';
+  else if(/iban/.test(id))v='off';
+  else if(/home|vivienda|piso/.test(id))v='street-address';
+  if(v)el.setAttribute('autocomplete',v);
+ }
+ function enhanceLabels(root){
+  (root||document).querySelectorAll('label').forEach(lb=>{
+   if(lb.htmlFor)return;
+   let el=lb.querySelector('input,select,textarea');
+   if(!el){const n=lb.nextElementSibling;if(n){el=/INPUT|SELECT|TEXTAREA/.test(n.tagName)?n:(n.querySelector?n.querySelector('input,select,textarea'):null)}}
+   if(el){if(!el.id)el.id='fld-'+(++uidN);lb.htmlFor=el.id}
+  });
+  (root||document).querySelectorAll('input,select,textarea').forEach(el=>{
+   autoComplete(el);
+   if(el.type==='hidden'||el.type==='checkbox'||el.type==='radio'||el.type==='file')return;
+   if(!el.id)el.id='fld-'+(++uidN);
+   if(!document.querySelector('label[for="'+CSS.escape(el.id)+'"]')&&!el.getAttribute('aria-label')&&!el.closest('label')){
+    const t=el.placeholder||el.name||el.id;el.setAttribute('aria-label',t);
+   }
+  });
+ }
+ function stateText(el){
+  const c=el.className||'',t=(el.getAttribute('title')||'').trim();
+  if(t)return t;
+  if(/\bfree\b/.test(c))return 'libre';
+  if(/\bpending\b/.test(c))return 'pendiente';
+  if(/\breserved\b/.test(c))return 'reservado';
+  if(/\bblocked\b/.test(c))return 'bloqueado';
+  if(/\bpast\b/.test(c))return 'pasado';
+  return '';
+ }
+ function enhanceCalendar(root){
+  (root||document).querySelectorAll('.day,.miniCalDay,.hourbtn').forEach(el=>{
+   if(el.getAttribute('aria-label'))return;
+   const txt=(el.textContent||'').replace(/\s+/g,' ').trim(),st=stateText(el);
+   if(txt)el.setAttribute('aria-label',txt+(st?', '+st:''));
+   if(el.disabled)el.setAttribute('aria-disabled','true');
+  });
+  (root||document).querySelectorAll('button').forEach(el=>{
+   if(!el.getAttribute('aria-label')&&!(el.textContent||'').trim()&&el.title)el.setAttribute('aria-label',el.title);
+  });
+ }
+ function enhanceModal(box){
+  if(!box||!box.innerHTML.trim())return;
+  const sheet=box.querySelector('.sheet')||box.firstElementChild;
+  if(!sheet||sheet.dataset.a11y)return;
+  sheet.dataset.a11y='1';
+  sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');
+  const h=sheet.querySelector('h1,h2,h3');
+  if(h){if(!h.id)h.id='dlg-title-'+(++uidN);sheet.setAttribute('aria-labelledby',h.id);h.setAttribute('tabindex','-1')}
+  if(!lastFocus||!document.contains(lastFocus))lastFocus=document.activeElement;
+  enhanceLabels(sheet);enhanceCalendar(sheet);
+  const first=sheet.querySelector('input:not([type=hidden]),select,textarea')||h||sheet.querySelector(FOCUSABLE);
+  setTimeout(()=>{try{first&&first.focus({preventScroll:true})}catch(e){first&&first.focus()}},30);
+ }
+ function closeBox(box){
+  if(!box||!box.innerHTML.trim())return false;
+  box.innerHTML='';
+  if(lastFocus&&document.contains(lastFocus)){try{lastFocus.focus({preventScroll:true})}catch(e){lastFocus.focus()}}
+  lastFocus=null;return true;
+ }
+ document.addEventListener('keydown',e=>{
+  const open=['modal','rulesModal'].map(id=>document.getElementById(id)).filter(b=>b&&b.innerHTML.trim());
+  if(!open.length)return;
+  const box=open[open.length-1];
+  if(e.key==='Escape'){e.preventDefault();closeBox(box);return}
+  if(e.key!=='Tab')return;
+  const sheet=box.querySelector('.sheet')||box;
+  const items=[...sheet.querySelectorAll(FOCUSABLE)].filter(el=>el.offsetParent!==null||el===document.activeElement);
+  if(!items.length)return;
+  const first=items[0],last=items[items.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ },true);
+ document.addEventListener('focusin',e=>{
+  const inModal=e.target.closest&&e.target.closest('#modal,#rulesModal');
+  if(!inModal&&e.target!==document.body)lastFocus=e.target;
+ },true);
+ // Restaurar foco tras re-render si el elemento enfocado desaparece
+ let focusKey=null;
+ document.addEventListener('focusin',e=>{const el=e.target;focusKey=el.id?('#'+el.id):null},true);
+ try{const _cm=closeModal;closeModal=function(){const b=document.getElementById('modal');if(b&&b.innerHTML.trim()){closeBox(b)}else _cm()}}catch(e){}
+ try{const _crm=closeRulesModal;closeRulesModal=function(){const b=document.getElementById('rulesModal');if(b&&b.innerHTML.trim()){closeBox(b)}else _crm()}}catch(e){}
+ const obs=new MutationObserver(()=>{
+  enhanceLabels(document);enhanceCalendar(document);
+  ['modal','rulesModal'].forEach(id=>enhanceModal(document.getElementById(id)));
+  if(focusKey&&document.activeElement===document.body&&!document.querySelector('#modal .sheet,#rulesModal .sheet')){
+   const el=document.querySelector(focusKey);if(el&&el.offsetParent!==null){/* no robar foco tras render completo salvo que siga existiendo el mismo control */try{el.focus({preventScroll:true})}catch(e){}}
+  }
+ });
+ obs.observe(document.body,{childList:true,subtree:true});
+ enhanceLabels(document);enhanceCalendar(document);
+})();
 </script></body></html>
